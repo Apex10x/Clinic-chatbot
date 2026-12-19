@@ -775,4 +775,17 @@ if st.session_state.get("step") == "done" and st.session_state.get("patient_data
     pdf.set_font("Helvetica", "I", 10)
     pdf.cell(0, 10, txt="Please show this digital slip at the clinic reception.", ln=True, align="C")
     st.download_button("Download Appointment Slip (PDF)", bytes(pdf.output()), "Appointment_Slip.pdf", "application/pdf")
-       
+st.markdown("---")
+st.markdown(
+    "<div style='text-align: center; font-size: 13px; color: #555;'>"
+    "🔒 <b>100% Private & Secure:</b> Your appointment details and personal data are encrypted and strictly used only for clinic visits."
+    "</div>",
+    unsafe_allow_html=True
+)
+
+with st.expander(" Privacy Policy"):
+    st.markdown("""
+    * **1. Minimal Data:** We only collect your name, phone number, and preferred visit time to book your appointment.
+    * **2. Strict Confidentiality:** Your details are encrypted and never sold, rented, or shared with any third parties.
+    * **3. Clinic Use Only:** Data is used solely for managing your clinic visit and generating your appointment slip.
+    """)   
