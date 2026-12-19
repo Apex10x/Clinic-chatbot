@@ -3,23 +3,7 @@ import json
 import os
 import re
 import uuid
-import smtplib
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from email.mime.application import MIMEApplication
-from datetime import datetime
-from fpdf import FPDF
-
-# ---------------------------------------------------------
-# 1. Page Configuration & Security Keys
-# ---------------------------------------------------------
-st.set_page_config(
-    page_title="Private Luxury Clinic Portal",
-    page_icon="🌿",
-    layout="centered",
-)
-
-SHOPS_FILE = "usa_clinics_1000.json"
+import s
 BOOKINGS_FILE = "usa_private_bookings.json"
 BILLS_FILE = "usa_billing_ledger.json"
 EMAIL_LIST_FILE = "usa_notification_emails.json"
