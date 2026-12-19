@@ -1,3 +1,3 @@
 streamlit
-tzdata
 fpdf2
+pyGithub
