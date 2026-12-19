@@ -736,7 +736,7 @@ elif step == "ask_phone":
                 "Please enter a valid **10-digit US phone number** starting with digits **2–9** (for example: **5552345678** or **+1 555-234-5678**)."
             )
 
-    elif step == "ask_time":
+ elif step == "ask_time":
         day_label, formatted_time, auto_note = smart_auto_book_slot(shop, user_reply)
         data["day"] = day_label
         data["time"] = formatted_time
