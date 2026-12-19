@@ -756,7 +756,7 @@ elif step == "ask_time":
             rev_link = shop.get("review_url", "https://google.com")
             st.link_button(L_TXT["rev_btn"], rev_link)
             bot_reply = build_confirmation_slip(data, auto_note)
- elif step == "ask_final_issue":
+elif step == "ask_final_issue":
         detected_final = analyze_and_fix_symptom(user_reply)
         data["issue"] = detected_final if detected_final else "General Consultation"
         st.session_state.step = "done"
