@@ -771,7 +771,6 @@ elif step == "ask_final_issue":
             bot_reply = f"Hi! Welcome to **{clinic_name}** ✨\n\nWhat pain or health issue are you dealing with right now? Tell me quickly so I can get you booked with our specialist."
         else:
             bot_reply = f"Your appointment is already confirmed for **{data.get('day', '')}** at **{data.get('time', '')}**. Type **'New'** to book the next patient."
-
     st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
     with st.chat_message("assistant", avatar="👩‍⚕️"):
         st.markdown(bot_reply)
