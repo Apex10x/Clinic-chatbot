@@ -694,7 +694,7 @@ if user_reply:
                     f"I've noted **{data['issue']}** — we will get our specialist to help you right away.\n\n"
                     f"**1. What is the patient's full name?**"
                 )
-              if step == "ask_name":
+         elif step == "ask_name":
             data["name"] = " ".join(w.capitalize() for w in user_reply.strip().split())
             st.session_state.step = "ask_age"
             bot_reply = f"Thank you, **{data['name']}**.\n\n**2. How old is the patient?** *(e.g., 34)*"
