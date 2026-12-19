@@ -770,55 +770,56 @@ else:
             bot_reply = f"Hi! Welcome to **{clinic_name}** ✨\n\nWhat pain or health issue are you dealing with right now? Tell me quickly so I can get you booked with our specialist."
         else:
             bot_reply = f"Your appointment is already confirmed for **{data.get('day', '')}** at **{data.get('time', '')}**. Type **'New'** to book the next patient."
-   st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
+st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
     with st.chat_message("assistant", avatar="👩‍⚕️"):
         st.markdown(bot_reply)
     st.rerun()
-   if st.session_state.get("step") == "done" and st.session_state.get("patient_data"):
-    d = st.session_state.patient_data
-    pdf = FPDF()
-    pdf.add_page()
-    pdf.set_fill_color(15, 118, 110)
-    pdf.rect(0, 0, 210, 40, 'F')
-    pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Helvetica", "B", 18)
-    pdf.cell(0, 25, txt=str(shop.get("name", "Clinic")), ln=True, align="C")
-    pdf.set_font("Helvetica", "", 11)
-    pdf.cell(0, -5, txt="OFFICIAL APPOINTMENT CONFIRMATION SLIP", ln=True, align="C")
-    pdf.ln(25)
-    pdf.set_text_color(0, 0, 0)
-    pdf.set_font("Helvetica", "B", 13)
-    pdf.cell(0, 10, txt=f"Confirmation #: {d.get('token', '00001')}", ln=True)
-    pdf.set_font("Helvetica", "", 12)
-    pdf.cell(0, 9, txt=f"Patient Name: {d.get('name', '')} ({d.get('age', '')})", ln=True)
-    pdf.cell(0, 9, txt=f"Reason for Visit: {d.get('issue', '')}", ln=True)
-    pdf.cell(0, 9, txt=f"Phone Number: {d.get('phone', '')}", ln=True)
-    pdf.cell(0, 9, txt=f"Scheduled Slot: {d.get('day', '')} {d.get('date', '')} @ {d.get('time', '')}", ln=True)
-    pdf.cell(0, 9, txt="Consultation Fee: Auto (By Checkup)", ln=True)
-    pdf.ln(10)
-    pdf.set_font("Helvetica", "I", 10)
-    pdf.cell(0, 8, txt="Please arrive 10 mins early with a valid Photo ID & Insurance Card.", ln=True)
-    pdf.cell(0, 8, txt="Clinic Address: 123 Main St, Suite 100 | Phone: +1 (555) 123-4567", ln=True)
-    pdf.ln(8)
-    pdf.set_font("Helvetica", "", 8)
-    pdf.set_text_color(120, 120, 120)
-    pdf.cell(0, 8, txt="100% Private & Secure | Used strictly for your clinic appointment.", ln=True, align="C")
-    st.download_button("Download Appointment Slip (PDF)", bytes(pdf.output()), "Appointment_Slip.pdf", "application/pdf")
-st.markdown("---")
-st.markdown(
-    "<div style='text-align: center; font-size: 13px; color: #555;'>"
-    "🔒 <b>100% Private & Secure:</b> Your appointment details and personal data are encrypted and strictly used only for clinic visits."
-    "</div>",
-    unsafe_allow_html=True
-)
 
-st.markdown("""
-<details style="margin-top: 10px; font-size: 13px; color: #444; background: #fff; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
-  <summary style="cursor: pointer; font-weight: 600; color: #0066cc;">Privacy Policy</summary>
-  <ul style="margin-top: 8px; padding-left: 18px; line-height: 1.6;">
-    <li><b>1. Minimal Data:</b> We only collect your name, phone number, and preferred visit time to book your appointment.</li>
-    <li><b>2. Strict Confidentiality:</b> Your details are encrypted and never sold, rented, or shared with any third parties.</li>
-    <li><b>3. Clinic Use Only:</b> Data is used solely for managing your clinic visit and generating your appointment slip.</li>
-  </ul>
-</details>
-""", unsafe_allow_html=True) 
+    if st.session_state.get("step") == "done" and st.session_state.get("patient_data"):
+        d = st.session_state.patient_data
+        pdf = FPDF()
+        pdf.add_page()
+        pdf.set_fill_color(15, 118, 110)
+        pdf.rect(0, 0, 210, 40, 'F')
+        pdf.set_text_color(255, 255, 255)
+        pdf.set_font("Helvetica", "B", 18)
+        pdf.cell(0, 25, txt=str(shop.get("name", "Clinic")), ln=True, align='C')
+        pdf.set_font("Helvetica", "", 11)
+        pdf.cell(0, -5, txt="OFFICIAL APPOINTMENT CONFIRMATION SLIP", ln=True, align='C')
+        pdf.ln(25)
+        pdf.set_text_color(0, 0, 0)
+        pdf.set_font("Helvetica", "B", 13)
+        pdf.cell(0, 10, txt=f"Confirmation #: {d.get('token', '00001')}", ln=True)
+        pdf.set_font("Helvetica", "", 12)
+        pdf.cell(0, 9, txt=f"Patient Name: {d.get('name', '')} ({d.get('gender', '')}, {d.get('age', '')})", ln=True)
+        pdf.cell(0, 9, txt=f"Reason for Visit: {d.get('issue', '')}", ln=True)
+        pdf.cell(0, 9, txt=f"Phone Number: {d.get('phone', '')}", ln=True)
+        pdf.cell(0, 9, txt=f"Scheduled Slot: {d.get('day', '')} at {d.get('time', '')}", ln=True)
+        pdf.cell(0, 9, txt="Consultation Fee: Auto (By Checkup)", ln=True)
+        pdf.ln(10)
+        pdf.set_font("Helvetica", "I", 10)
+        pdf.cell(0, 8, txt="Please arrive 10 mins early with a valid ID.", ln=True)
+        pdf.cell(0, 8, txt="Clinic Address: 123 Main St, Suite 100", ln=True)
+        pdf.ln(8)
+        pdf.set_font("Helvetica", "", 8)
+        pdf.set_text_color(120, 120, 120)
+        pdf.cell(0, 8, txt="100% Private & Secure | Used strictly for your clinic booking.", ln=True)
+        st.download_button("Download Appointment Slip (PDF)", bytes(pdf.output()), file_name="appointment.pdf", mime="application/pdf")
+        st.markdown("---")
+        st.markdown(
+            "<div style='text-align: center; font-size: 13px; color: #555;'>"
+            "<b>100% Private & Secure:</b> Your appointment details and medical info are encrypted."
+            "</div>",
+            unsafe_allow_html=True
+        )
+
+        st.markdown("""
+        <details style="margin-top: 10px; font-size: 13px; color: #444; background: #f8f9fa; padding: 10px; border-radius: 6px;">
+        <summary style="cursor: pointer; font-weight: 600; color: #0066cc;">Privacy & Data Policy</summary>
+        <ul style="margin-top: 8px; padding-left: 18px; line-height: 1.6;">
+        <li><b>1. Minimal Data:</b> We only collect your name, phone number, and visit reason.</li>
+        <li><b>2. Strict Confidentiality:</b> Your details are encrypted and never shared with third parties.</li>
+        <li><b>3. Clinic Use Only:</b> Data is used solely for managing your clinic appointment.</li>
+        </ul>
+        </details>
+        """, unsafe_allow_html=True)
