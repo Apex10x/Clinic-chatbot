@@ -28,7 +28,14 @@ TIMEZONE_MAP = {
     "MST (Denver / Mountain)": "America/Denver",
     "PST (California / West)": "America/Los_Angeles"
 }
-
+USA_SPECIALTIES = [
+    "Hair Restoration & Transplant (FUE / FUT / PRP)",
+    "Plastic & Cosmetic Surgery (Rhinoplasty, Liposuction, Facelift)",
+    "Medical Spa & Aesthetics (Botox, Fillers, Laser)",
+    "Cosmetic Dentistry & Oral Surgery (Implants, Veneers)",
+    "Orthopedic & Sports Medicine (Joint Pain, Stem Cell / PRP)",
+    "Dermatology & Laser Clinic (Acne Scars, Skin Screening)"
+]
 def format_hour_label(h):
     if h == 0:
         return "12:00 AM"
@@ -258,10 +265,18 @@ VALID_MEDICAL_TERMS = [
     "ear", "throat", "tonsil", "breathing", "asthma", "skin", "rash", "allergy", "itching", "acne",
     "bp", "pressure", "dizzy", "dizziness", "vertigo", "sugar", "diabetes", "eye", "vision",
     "injury", "fracture", "sprain", "wound", "cut", "burn", "infection", "cramp", "cramps",
-    "shoulder", "arm", "leg", "foot", "ankle", "wrist", "hip", "spine", "weakness", "fatigue"
+    "shoulder", "arm", "leg", "foot", "ankle", "wrist", "hip", "spine", "weakness", "fatigue","hair", "transplant", "fue", "fut", "prp", "hairline", "bald", "alopecia", "scalp",
+    "plastic", "surgery", "rhinoplasty", "liposuction", "facelift", "cosmetic", "botox",
+    "filler", "fillers", "laser", "medspa", "aesthetic", "implant", "implants", "veneer",
+    "veneers", "orthopedic", "stem", "pigmentation", "scar", "scars", "mole", "anti-aging"
 ]
 
-SYMPTOM_MAP = [
+SYMPTOM_MAP = [(["hair transplant", "fue", "fut", "hair loss", "hairline", "bald", "alopecia", "prp"], "Hair Restoration & Transplant"),
+    (["rhinoplasty", "liposuction", "facelift", "plastic surgery", "cosmetic surgery", "body contouring"], "Plastic & Cosmetic Surgery"),
+    (["botox", "filler", "fillers", "medspa", "anti-aging", "skin rejuvenation"], "Medical Spa & Aesthetics"),
+    (["implant", "implants", "veneer", "veneers", "smile makeover", "cosmetic dentistry"], "Cosmetic Dentistry & Implants"),
+    (["stem cell", "sports injury", "orthopedic", "joint pain"], "Orthopedic & Sports Medicine"),
+    (["acne scar", "pigmentation", "mole removal", "laser skin", "skin screening"], "Dermatology & Laser Clinic"),
     (["chest pain", "heart pain", "tightness in chest", "chest tightness"], "Chest / Heart Pain"),
     (["lower back", "back pain", "backache", "spine pain", "sciatica"], "Lower Back Pain"),
     (["neck pain", "stiff neck", "neck stiffness"], "Neck Pain"),
