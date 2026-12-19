@@ -676,24 +676,38 @@ if user_reply:
         st.markdown(user_reply)
 
     step = st.session_state.step
+if user_reply and user_reply.strip():
+    clean_reply = user_reply.strip()
+    st.session_state.chat_history.append({"role": "user", "content": clean_reply})
+    with st.chat_message("user", avatar="🧑"):
+        st.markdown(clean_reply)
+
+    step = st.session_state.step
     data = st.session_state.patient_data
 
     if step == "ask_issue":
-        if is_skipped_issue(user_reply):
+        if is_skipped_issue(clean_reply):
             data["issue"] = None
             st.session_state.step = "ask_name"
-            bot_reply = "No problem, we can note your health issue before confirming.\n\n**1. What is the patient's full name?**"
+            bot_reply = (
+                "No problem, we can note your health issue before consultation. "
+                "What is your full name?"
+            )
         else:
-            detected_issue = analyze_and_fix_symptom(user_reply)
+            detected_issue = analyze_and_fix_symptom(clean_reply)
             if not detected_issue:
-                bot_reply = "❌ **Wrong health issue.** Please enter a valid pain or health symptom (e.g., *back pain, headache, fever, toothache*)."
+                bot_reply = (
+                    "❌ **Wrong health issue.** Please enter a valid symptom "
+                    "or health issue (e.g., fever, headache, skin rash)."
+                )
             else:
                 data["issue"] = detected_issue
                 st.session_state.step = "ask_name"
                 bot_reply = (
-                    f"I've noted **{data['issue']}** — we will get our specialist to help you right away.\n\n"
-                    f"**1. What is the patient's full name?**"
+                    f"I've noted **{data['issue']}** — we will get our specialist "
+                    f"to help you. What is your full name?"
                 )
+                
          elif step == "ask_name":
             data["name"] = " ".join(w.capitalize() for w in user_reply.strip().split())
             st.session_state.step = "ask_age"
