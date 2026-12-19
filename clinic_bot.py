@@ -747,42 +747,4 @@ if user_reply:
     with st.chat_message("assistant", avatar="👨‍⚕️"):
         st.markdown(bot_reply)
     st.rerun()
-    if st.session_state.get("step") == "done" and st.session_state.get("patient_data"):
-    d = st.session_state.patient_data
-    pdf = FPDF()
-    pdf.add_page()
-    pdf.set_fill_color(15, 118, 110)
-    pdf.rect(0, 0, 210, 40, 'F')
-    pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Helvetica", "B", 20)
-    pdf.cell(0, 25, txt=str(clinic_name), ln=True, align="C")
-    pdf.set_font("Helvetica", "", 12)
-    pdf.cell(0, -5, txt="OFFICIAL APPOINTMENT SLIP", ln=True, align="C")
-    pdf.ln(25)
-    pdf.set_text_color(0, 0, 0)
-    pdf.set_font("Helvetica", "B", 14)
-    pdf.cell(0, 10, txt=f"Confirmation Token #: {d.get('token', '00001')}", ln=True)
-    pdf.ln(5)
-    details = [
-        ("Patient Name:", f"{d.get('name', '')} ({d.get('age', '')})"),
-        ("Reason for Visit:", str(d.get('issue', ''))),
-        ("Phone Number:", str(d.get('phone', ''))),
-        ("Date & Time:", f"{d.get('date', '')} @ {d.get('time', '')}"),
-        ("Consultation Fee:", "Auto (By Checkup)")
-    ]
-    for label, val in details:
-        pdf.set_font("Helvetica", "B", 12)
-        pdf.cell(65, 10, txt=label, border=1)
-        pdf.set_font("Helvetica", "", 12)
-        pdf.cell(125, 10, txt=f" {val}", border=1, ln=True)
-    pdf.ln(12)
-    pdf.set_font("Helvetica", "I", 10)
-    pdf.set_text_color(100, 100, 100)
-    pdf.cell(0, 10, txt="Please show this digital slip at the clinic reception.", ln=True, align="C")
-
-    st.download_button(
-        label="📄 Download Appointment Slip (PDF)",
-        data=bytes(pdf.output()),
-        file_name="Appointment_Slip.pdf",
-        mime="application/pdf"
-    )
+   
