@@ -706,9 +706,20 @@ if user_reply:
         if age_val <= 0 or age_val > 120:
             age_val = 30
         data["age"] = f"{age_val} yrs"
+        st.session_state.step = "ask_gender"
+        bot_reply = "**3. What is the patient's Gender?** *(Male / Female / Other)*"
+elif step == "ask_gender":
+        g = user_reply.strip().lower()
+        if g in ["m", "male", "man", "boy"]:
+            data["gender"] = "Male"
+        elif g in ["f", "female", "woman", "girl"]:
+            data["gender"] = "Female"
+        elif g in ["other", "non-binary", "prefer not to say"]:
+            data["gender"] = user_reply.strip().title()
+        else:
+            data["gender"] = user_reply.strip().title() if user_reply.strip() else "Not Specified"
         st.session_state.step = "ask_phone"
-        bot_reply = "**3. Please share your 10-digit US phone number** *(+1 will be added automatically, e.g., **5552345678**)*:"
-
+        bot_reply = "**4. Please share your 10-digit US phone number** *(+1 will be added automatically)*"
     elif step == "ask_phone":
         formatted_phone, digit_count = format_us_phone(user_reply)
         if formatted_phone:
