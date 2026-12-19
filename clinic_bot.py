@@ -252,7 +252,7 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
                     part.add_header("Content-Disposition", "attachment", filename=pdf_filename)
                     msg.attach(part)
 
-                server.send_message(msg)
+              server.send_message(msg)
 
         return f"Sent via Master Gmail to {len(recipients)} recipient(s)"
     except Exception as e:
