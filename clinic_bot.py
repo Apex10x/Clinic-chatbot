@@ -618,6 +618,7 @@ def build_confirmation_slip(data, note=""):
         f"| **Confirmation #** | `{token}` |\n"
         f"| **Patient Name** | {data['name']} |\n"
         f"| **Date of Birth (DOB)** | {data['age']} |\n"
+        f"| **Gender** | {data.get('gender', 'Not Specified')} |\n"
         f"| **Reason for Visit** | {data['issue']} |\n"
         f"| **Phone (US)** | {data['phone']} |\n"
         f"| **Billing / Insurance** | **Insurance / Self-Pay (Verified at check-in)** |\n"
