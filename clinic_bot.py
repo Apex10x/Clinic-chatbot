@@ -720,7 +720,7 @@ elif step == "ask_gender":
             data["gender"] = user_reply.strip().title() if user_reply.strip() else "Not Specified"
         st.session_state.step = "ask_phone"
         bot_reply = "**4. Please share your 10-digit US phone number** *(+1 will be added automatically)*"
-    elif step == "ask_phone":
+elif step == "ask_phone":
         formatted_phone, digit_count = format_us_phone(user_reply)
         if formatted_phone:
             data["phone"] = formatted_phone
