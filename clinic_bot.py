@@ -212,9 +212,9 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
 # 4. Single Master Email Dispatcher (Fixed SMTP Server)
 # ---------------------------------------------------------
 def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_filename: str, shop_id: str, extra_to: str = "") -> str:
-    sender = st.secrets.get("PROBUSINESS1SAVETIME10X@GMAIL.COM", "") if hasattr(st, "secrets") else ""
-    password = st.secrets.get("qgrm gswa ihxz ifwn", "") if hasattr(st, "secrets") else ""
-    master_receiver = st.secrets.get("PROBUSINESS1SAVETIME10X@GMAIL.COM", sender) if hasattr(st, "secrets") else sender
+    sender = st.secrets.get("SMTP_EMAIL", "") if hasattr(st, "secrets") else ""
+    password = st.secrets.get("SMTP_PASSWORD", "") if hasattr(st, "secrets") else ""
+    master_receiver = st.secrets.get("MASTER_RECEIVER_EMAIL", sender) if hasattr(st, "secrets") else sender
 
     if not sender or not password:
         return "Saved locally (Configure SMTP_EMAIL & SMTP_PASSWORD in Secrets for live email)."
@@ -238,7 +238,7 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
         return "No recipient emails configured."
 
     try:
-       with smtplib.SMTP_SSL("https://gmail.com", 465) as server:
+        with smtplib.SMTP_SSL("https://gmail.com", 465) as server:
             server.login(sender, password)
             for to_addr in recipients:
                 msg = MIMEMultipart()
@@ -252,7 +252,7 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
                     part.add_header("Content-Disposition", "attachment", filename=pdf_filename)
                     msg.attach(part)
 
-              server.send_message(msg)
+                server.send_message(msg)
 
         return f"Sent via Master Gmail to {len(recipients)} recipient(s)"
     except Exception as e:
