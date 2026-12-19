@@ -694,87 +694,90 @@ if user_reply:
                     f"I've noted **{data['issue']}** — we will get our specialist to help you right away.\n\n"
                     f"**1. What is the patient's full name?**"
                 )
+                elif step == "ask_name":
+            data["name"] = " ".join(w.capitalize() for w in user_reply.strip().split())
+            st.session_state.step = "ask_age"
+            bot_reply = f"Thank you, **{data['name']}**.\n\n**2. How old is the patient?** *(e.g., 34)*"
 
-    elif step == "ask_name":
-        data["name"] = " ".join(w.capitalize() for w in user_reply.strip().split())
-        st.session_state.step = "ask_age"
-        bot_reply = f"Thank you, **{data['name']}**.\n\n**2. What is the patient's age?** *(in years)*"
+        elif step == "ask_age":
+            age_digits = re.sub(r"\D", "", user_reply)
+            age_val = int(age_digits) if age_digits else 30
+            if age_val <= 0 or age_val > 120:
+                age_val = 30
+            data["age"] = f"{age_val} yrs"
+            st.session_state.step = "ask_gender"
+            bot_reply = "**3. What is the patient's Gender?** *(Male / Female / Other)*"
 
-    elif step == "ask_age":
-        age_digits = re.sub(r"\D", "", user_reply)
-        age_val = int(age_digits) if age_digits else 30
-        if age_val <= 0 or age_val > 120:
-            age_val = 30
-        data["age"] = f"{age_val} yrs"
-        st.session_state.step = "ask_gender"
-        bot_reply = "**3. What is the patient's Gender?** *(Male / Female / Other)*"
-         step = st.session_state.step
-        if step == "ask_gender":
-        g = user_reply.strip().lower()
-        if g in ["m", "male", "man", "boy"]:
-            data["gender"] = "Male"
-        elif g in ["f", "female", "woman", "girl"]:
-            data["gender"] = "Female"
-        elif g in ["other", "non-binary", "prefer not to say"]:
-            data["gender"] = user_reply.strip().title()
-        else:
-            data["gender"] = user_reply.strip().title() if user_reply.strip() else "Not Specified"
-        st.session_state.step = "ask_phone"
-        bot_reply = "**4. Please share your 10-digit US phone number** *(+1 will be added automatically)*"
-elif step == "ask_phone":
-        formatted_phone, digit_count = format_us_phone(user_reply)
-        if formatted_phone:
-            data["phone"] = formatted_phone
-            st.session_state.step = "ask_time"
-            current_local_str = f"{get_shop_now(shop).strftime('%I:%M %p')} {tz_short}"
-            bot_reply = (
-                f"**4. What time would you like to visit?** *(Current Clinic Time: **{current_local_str}**)*\n"
-                f"*(Open **Mon–Fri, {hours_summary}**. Just type your preferred hour or **Tomorrow 11**)*"
-            )
-        else:
-            bot_reply = (
-                "❌ **Invalid US phone number.**\n\n"
-                "Please enter a valid **10-digit US phone number** starting with digits **2–9** (for example: **5552345678** or **+1 555-234-5678**)."
-            )
+        elif step == "ask_gender":
+            g = user_reply.strip().lower()
+            if g in ["m", "male", "man", "boy"]:
+                data["gender"] = "Male"
+            elif g in ["f", "female", "woman", "girl"]:
+                data["gender"] = "Female"
+            elif g in ["other", "non-binary", "prefer not to say"]:
+                data["gender"] = user_reply.strip().title()
+            else:
+                data["gender"] = user_reply.strip().title() if user_reply.strip() else "Not Specified"
+            st.session_state.step = "ask_phone"
+            bot_reply = "**4. Please share your 10-digit US phone number** so we can send your booking SMS confirmation:"
 
-elif step == "ask_time":
-        day_label, formatted_time, auto_note = smart_auto_book_slot(shop, user_reply)
-        data["day"] = day_label
-        data["time"] = formatted_time
-        st.session_state.pending_note = auto_note
+        elif step == "ask_phone":
+            formatted_phone, digit_count = format_us_phone(user_reply)
+            if formatted_phone:
+                data["phone"] = formatted_phone
+                st.session_state.step = "ask_time"
+                current_local_str = f"{get_shop_now(shop).strftime('%I:%M %p')}"
+                bot_reply = (
+                    f"**5. What time would you like to visit?** *(Current Clinic Time: {current_local_str})*\n\n"
+                    f"*(Open **Mon-Fri, {hours_summary}**. Just type your preferred day and time, e.g., Today 3 PM or Tomorrow 10 AM)*"
+                )
+            else:
+                bot_reply = (
+                    "❌ **Invalid US phone number.**\n\n"
+                    "Please enter a valid **10-digit US phone number** (e.g., 555-234-5678):"
+                )
 
-        if not data.get("issue"):
-            st.session_state.step = "ask_final_issue"
-            bot_reply = (
-                f"Great, I have reserved **{day_label} at {formatted_time}** for you.\n\n"
-                "**One last thing before I generate your token — what pain or health issue should I note for the doctor?**"
-            )
-        else:
+        elif step == "ask_time":
+            day_label, formatted_time, auto_note = smart_auto_book_slot(user_reply, shop)
+            data["day"] = day_label
+            data["time"] = formatted_time
+            st.session_state.pending_note = auto_note
+
+            if not data.get("issue"):
+                st.session_state.step = "ask_final_issue"
+                bot_reply = (
+                    f"Great, I have reserved **{day_label}** at **{formatted_time}** for you.\n\n"
+                    "**One last thing before I generate your token** — what is the main reason or symptom for your visit?"
+                )
+            else:
+                st.session_state.step = "done"
+                from pro_features import make_gcal_link
+                gcal_u = make_gcal_link(shop.get("name", "Clinic"), st.session_state.patient_data, day_label, formatted_time)
+                st.link_button("Add Appointment to Google Calendar", gcal_u)
+                rev_link = shop.get("review_url", "https://google.com")
+                st.link_button(L_TXT["rev_btn"], rev_link)
+                bot_reply = build_confirmation_slip(data, auto_note)
+
+        elif step == "ask_final_issue":
+            detected_final = analyze_and_fix_symptom(user_reply)
+            data["issue"] = detected_final if detected_final else "General Consultation"
             st.session_state.step = "done"
-            from pro_features import make_gcal_link
-            gcal_u = make_gcal_link(shop.get("name", "Clinic"), st.session_state.patient_data.get("name","Patient"), st.session_state.patient_data.get("issue","Checkup"), st.session_state.patient_data.get("time","Tomorrow"))
-            st.link_button("Add Appointment to Google Calendar", gcal_u)
-            rev_link = shop.get("review_url", "https://google.com")
-            st.link_button(L_TXT["rev_btn"], rev_link)
-            bot_reply = build_confirmation_slip(data, auto_note)
-elif step == "ask_final_issue":
-        detected_final = analyze_and_fix_symptom(user_reply)
-        data["issue"] = detected_final if detected_final else "General Consultation"
-        st.session_state.step = "done"
-        bot_reply = build_confirmation_slip(data, st.session_state.pending_note)
-else:
-        restart_words = {"new", "nw", "book", "bok", "again", "agn", "yes", "ys"}
-        if any(w in restart_words for w in re.findall(r"[a-z]+", user_reply.lower())):
-            st.session_state.step = "ask_issue"
-            st.session_state.patient_data = {}
-            st.session_state.pending_note = ""
-            bot_reply = f"Hi! Welcome to **{clinic_name}** ✨\n\nWhat pain or health issue are you dealing with right now? Tell me quickly so I can get you booked with our specialist."
+            bot_reply = build_confirmation_slip(data, st.session_state.pending_note)
+
         else:
-            bot_reply = f"Your appointment is already confirmed for **{data.get('day', '')}** at **{data.get('time', '')}**. Type **'New'** to book the next patient."
-st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
-with st.chat_message("assistant", avatar="👩‍⚕️"):
-    st.markdown(bot_reply)
-st.rerun()
+            restart_words = {"new", "nw", "book", "bok", "again", "agn", "yes", "ys"}
+            if any(w in restart_words for w in re.findall(r"[a-z]+", user_reply.lower())):
+                st.session_state.step = "ask_issue"
+                st.session_state.patient_data = {}
+                st.session_state.pending_note = ""
+                bot_reply = f"Hi! Welcome to **{clinic_name}** ✨\n\nWhat pain or health issue are you dealing with right now? Tell me quickly so I can get you booked with our specialist."
+            else:
+                bot_reply = f"Your appointment is already confirmed for **{data.get('day', '')}** at **{data.get('time', '')}**. Type **'New'** to book the next patient."
+
+        st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
+        with st.chat_message("assistant", avatar="👩‍⚕️"):
+            st.markdown(bot_reply)
+        st.rerun()
 
 if st.session_state.get("step") == "done" and st.session_state.get("patient_data"):
     d = st.session_state.patient_data
