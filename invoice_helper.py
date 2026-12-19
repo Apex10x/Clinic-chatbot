@@ -14,7 +14,14 @@ def send_shop_bill(sender, pwd, to_email, shop_id, shop_name, orig_amt, disc_amt
     msg["Subject"] = f"INVOICE #{inv_no} - {shop_name} (${final_amt}.00 USD)"
     msg["From"] = sender
     msg["To"] = to_email
-    srv = smtplib.SMTP_SSL(host, 465)
-    srv.login(sender, pwd)
-    srv.sendmail(sender, to_email, msg.as_string())
-    srv.quit()
+    import os, json, urllib.request
+    gurl = os.environ.get("GMAIL_WEBHOOK") or os.environ.get("gmail_webhook")
+    if gurl:
+        payload = json.dumps({"to": to_email, "subject": msg["Subject"], "html": html}).encode("utf-8")
+        req = urllib.request.Request(gurl, data=payload, headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req)
+    else:
+        srv = smtplib.SMTP_SSL(host, 465)
+        srv.login(sender, pwd)
+        srv.sendmail(sender, to_email, msg.as_string())
+        srv.quit()
