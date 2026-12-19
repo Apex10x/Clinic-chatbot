@@ -773,7 +773,12 @@ if st.session_state.get("step") == "done" and st.session_state.get("patient_data
     pdf.cell(0, 9, txt="Consultation Fee: Auto (By Checkup)", ln=True)
     pdf.ln(10)
     pdf.set_font("Helvetica", "I", 10)
-    pdf.cell(0, 10, txt="Please show this digital slip at the clinic reception.", ln=True, align="C")
+    pdf.cell(0, 8, txt="Please arrive 10 mins early with a valid Photo ID & Insurance Card.", ln=True)
+    pdf.cell(0, 8, txt="Clinic Address: 123 Main St, Suite 100 | Phone: +1 (555) 123-4567", ln=True)
+    pdf.ln(8)
+    pdf.set_font("Helvetica", "", 8)
+    pdf.set_text_color(120, 120, 120)
+    pdf.cell(0, 8, txt="100% Private & Secure | Used strictly for your clinic appointment.", ln=True, align="C")
     st.download_button("Download Appointment Slip (PDF)", bytes(pdf.output()), "Appointment_Slip.pdf", "application/pdf")
 st.markdown("---")
 st.markdown(
