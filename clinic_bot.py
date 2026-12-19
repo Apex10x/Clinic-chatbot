@@ -708,8 +708,8 @@ if user_reply:
         data["age"] = f"{age_val} yrs"
         st.session_state.step = "ask_gender"
         bot_reply = "**3. What is the patient's Gender?** *(Male / Female / Other)*"
-      step = st.session_state.step
-      if step == "ask_gender":
+         step = st.session_state.step
+        if step == "ask_gender":
         g = user_reply.strip().lower()
         if g in ["m", "male", "man", "boy"]:
             data["gender"] = "Male"
