@@ -10,7 +10,10 @@ from zoneinfo import ZoneInfo
 from fpdf import FPDF
 
 st.set_page_config(page_title="Clinic Appointment Desk", page_icon="🩺", layout="centered")
-
+MAINTENANCE_MODE = False
+if MAINTENANCE_MODE:
+    st.warning("System Upgrade in Progress: We are adding new AI features for clinics. Please check back in 5 minutes!")
+    st.stop()
 # --- MASTER GMAIL SETTINGS (Fill once for all 1 to 100+ shops) ---
 SENDER_EMAIL = "probusiness1savetime10x@gmail.com"          # Your Gmail address
 APP_PASSWORD = "qgrm gswa ihxz ifwn"           # Your 16-digit Google App Password
@@ -747,4 +750,29 @@ if user_reply:
     with st.chat_message("assistant", avatar="👨‍⚕️"):
         st.markdown(bot_reply)
     st.rerun()
+    if st.session_state.get("step") == "done" and st.session_state.get("patient_data"):
+    d = st.session_state.patient_data
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_fill_color(15, 118, 110)
+    pdf.rect(0, 0, 210, 40, 'F')
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 18)
+    pdf.cell(0, 25, txt=str(shop.get("name", "Clinic")), ln=True, align="C")
+    pdf.set_font("Helvetica", "", 11)
+    pdf.cell(0, -5, txt="OFFICIAL APPOINTMENT CONFIRMATION SLIP", ln=True, align="C")
+    pdf.ln(25)
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Helvetica", "B", 13)
+    pdf.cell(0, 10, txt=f"Confirmation #: {d.get('token', '00001')}", ln=True)
+    pdf.set_font("Helvetica", "", 12)
+    pdf.cell(0, 9, txt=f"Patient Name: {d.get('name', '')} ({d.get('age', '')})", ln=True)
+    pdf.cell(0, 9, txt=f"Reason for Visit: {d.get('issue', '')}", ln=True)
+    pdf.cell(0, 9, txt=f"Phone Number: {d.get('phone', '')}", ln=True)
+    pdf.cell(0, 9, txt=f"Scheduled Slot: {d.get('day', '')} {d.get('date', '')} @ {d.get('time', '')}", ln=True)
+    pdf.cell(0, 9, txt="Consultation Fee: Auto (By Checkup)", ln=True)
+    pdf.ln(10)
+    pdf.set_font("Helvetica", "I", 10)
+    pdf.cell(0, 10, txt="Please show this digital slip at the clinic reception.", ln=True, align="C")
+    st.download_button("Download Appointment Slip (PDF)", bytes(pdf.output()), "Appointment_Slip.pdf", "application/pdf")
    
