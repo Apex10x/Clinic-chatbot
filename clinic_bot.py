@@ -783,9 +783,13 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-with st.expander(" Privacy Policy"):
-    st.markdown("""
-    * **1. Minimal Data:** We only collect your name, phone number, and preferred visit time to book your appointment.
-    * **2. Strict Confidentiality:** Your details are encrypted and never sold, rented, or shared with any third parties.
-    * **3. Clinic Use Only:** Data is used solely for managing your clinic visit and generating your appointment slip.
-    """)   
+st.markdown("""
+<details style="margin-top: 10px; font-size: 13px; color: #444; background: #fff; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
+  <summary style="cursor: pointer; font-weight: 600; color: #0066cc;">Privacy Policy</summary>
+  <ul style="margin-top: 8px; padding-left: 18px; line-height: 1.6;">
+    <li><b>1. Minimal Data:</b> We only collect your name, phone number, and preferred visit time to book your appointment.</li>
+    <li><b>2. Strict Confidentiality:</b> Your details are encrypted and never sold, rented, or shared with any third parties.</li>
+    <li><b>3. Clinic Use Only:</b> Data is used solely for managing your clinic visit and generating your appointment slip.</li>
+  </ul>
+</details>
+""", unsafe_allow_html=True) 
