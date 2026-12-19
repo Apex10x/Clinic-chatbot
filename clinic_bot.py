@@ -736,7 +736,7 @@ elif step == "ask_phone":
                 "Please enter a valid **10-digit US phone number** starting with digits **2–9** (for example: **5552345678** or **+1 555-234-5678**)."
             )
 
- elif step == "ask_time":
+elif step == "ask_time":
         day_label, formatted_time, auto_note = smart_auto_book_slot(shop, user_reply)
         data["day"] = day_label
         data["time"] = formatted_time
@@ -757,7 +757,7 @@ elif step == "ask_phone":
             st.link_button(L_TXT["rev_btn"], rev_link)
             bot_reply = build_confirmation_slip(data, auto_note)
 
-    elif step == "ask_final_issue":
+ elif step == "ask_final_issue":
         detected_final = analyze_and_fix_symptom(user_reply)
         data["issue"] = detected_final if detected_final else "General Consultation"
         st.session_state.step = "done"
@@ -773,7 +773,7 @@ elif step == "ask_phone":
         else:
             bot_reply = f"Your appointment is already confirmed for **{data.get('day', '')} at {data.get('time', '')}**. Type **'New'** to book the next patient."
 
-    st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
+ st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
     with st.chat_message("assistant", avatar="👨‍⚕️"):
         st.markdown(bot_reply)
     st.rerun()
