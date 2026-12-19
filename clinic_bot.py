@@ -14,7 +14,7 @@ st.set_page_config(page_title="Clinic Appointment Desk", page_icon="🩺", layou
 SENDER_EMAIL = "probusiness1savetime10x@gmail.com"          # Your Gmail address
 APP_PASSWORD = "qgrm gswa ihxz ifwn"           # Your 16-digit Google App Password
 DEFAULT_CLINIC_EMAIL = "probusiness1savetime10x@gmail.com"  # Fallback email
-ADMIN_SECRET_KEY = "bobby"                      # Open ?admin=bobby to manage all 100 shops
+ADMIN_SECRET_KEY = "ravIyzx09N"                      # Open ?admin=bobby to manage all 100 shops
 
 SHOPS_DB_FILE = "shops_db.json"
 
