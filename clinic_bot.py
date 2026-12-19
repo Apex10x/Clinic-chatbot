@@ -762,8 +762,8 @@ elif step == "ask_final_issue":
         st.session_state.step = "done"
         bot_reply = build_confirmation_slip(data, st.session_state.pending_note)
 
-     else:
-        restart_words = {"new", "nw", "book", "bok", "again", "agn", "yes", "ys"}
+        else:
+            restart_words = {"new", "nw", "book", "bok", "again", "agn", "yes", "ys"}
         if any(w in restart_words for w in re.findall(r"[a-z]+", user_reply.lower())):
             st.session_state.step = "ask_issue"
             st.session_state.patient_data = {}
