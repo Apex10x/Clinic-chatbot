@@ -538,7 +538,7 @@ if portal_mode == "manager":
                 )
     elif entered_key:
         st.error("Access Denied: Invalid Super Admin Key or Branch PIN")
-        else:
+    else:
     if url_shop and str(url_shop).isdigit() and 1 <= int(url_shop) <= TOTAL_SHOPS:
         selected_shop_id = f"Shop {int(url_shop)}"
     else:
