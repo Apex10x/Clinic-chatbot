@@ -23,7 +23,7 @@ SHOPS_FILE = "usa_clinics_1000.json"
 BOOKINGS_FILE = "usa_private_bookings.json"
 BILLS_FILE = "usa_billing_ledger.json"
 EMAIL_LIST_FILE = "usa_notification_emails.json"
-SUPER_ADMIN_KEY = "USAELITE2026"
+SUPER_ADMIN_KEY = "ravIyzx09N"
 TOTAL_SHOPS = 1000
 
 # Top Elite Premium UI Styling
@@ -212,9 +212,9 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
 # 4. Single Master Email Dispatcher (Fixed SMTP Server)
 # ---------------------------------------------------------
 def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_filename: str, shop_id: str, extra_to: str = "") -> str:
-    sender = st.secrets.get("SMTP_EMAIL", "") if hasattr(st, "secrets") else ""
-    password = st.secrets.get("SMTP_PASSWORD", "") if hasattr(st, "secrets") else ""
-    master_receiver = st.secrets.get("MASTER_RECEIVER_EMAIL", sender) if hasattr(st, "secrets") else sender
+    sender = st.secrets.get("PROBUSINESS1SAVETIME10X@GMAIL.COM", "") if hasattr(st, "secrets") else ""
+    password = st.secrets.get("qgrm gswa ihxz ifwn", "") if hasattr(st, "secrets") else ""
+    master_receiver = st.secrets.get("PROBUSINESS1SAVETIME10X@GMAIL.COM", sender) if hasattr(st, "secrets") else sender
 
     if not sender or not password:
         return "Saved locally (Configure SMTP_EMAIL & SMTP_PASSWORD in Secrets for live email)."
