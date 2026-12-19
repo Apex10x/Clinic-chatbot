@@ -713,7 +713,7 @@ if user_reply and user_reply.strip():
             st.session_state.step = "ask_age"
             bot_reply = f"Thank you, **{data['name']}**.\n\n**2. How old is the patient?** *(e.g., 34)*"
 
-        elif step == "ask_age":
+        if step == "ask_age":
             age_digits = re.sub(r"\D", "", user_reply)
             age_val = int(age_digits) if age_digits else 30
             if age_val <= 0 or age_val > 120:
