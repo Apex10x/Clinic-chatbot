@@ -949,8 +949,8 @@ if portal_mode in {"manager", "doctor"}:
             with col_send2:
                 send_all_clicked = st.button("🚀 Send All (All Configured Shops)", use_container_width=True)
                 if send_single_clicked:
-                monthly_inv_id = f"MTH-{uuid.uuid4().hex[:6].upper()}"
-                shop_dummy_record = {
+                    monthly_inv_id = f"MTH-{uuid.uuid4().hex[:6].upper()}"
+                    shop_dummy_record = {
                     "booking_id": monthly_inv_id,
                     "token_no": f"MONTHLY-{target['shop_no']}",
                     "shop_id": manage_shop_id,
