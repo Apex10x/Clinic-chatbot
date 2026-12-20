@@ -42,108 +42,125 @@ st.markdown(
         font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
 
+    /* Ultra-Clean Alabaster Silk Background */
     .stApp {
-        background: linear-gradient(180deg, #f3f7f5 0%, #f9fbfa 50%, #ffffff 100%) !important;
-        color: #102e24 !important;
+        background: linear-gradient(180deg, #eef3f0 0%, #f7f9f8 45%, #ffffff 100%) !important;
+        color: #0d261e !important;
     }
 
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
-    header {background: transparent !important;}
+    /* Hide Top Fork/GitHub Toolbar & Streamlit Branding for Pure App Look */
+    #MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
 
-    /* Executive Luxury Clinic Card */
+    /* Tighter Top Padding for Compact Rectangular Layout */
+    .block-container {
+        padding-top: 1.1rem !important;
+        padding-bottom: 1.5rem !important;
+        max-width: 720px !important;
+    }
+
+    /* Sleek Rectangular Executive Clinic Banner */
     .clinic-card {
-        background: linear-gradient(135deg, #0d2e24 0%, #164638 60%, #1d5947 100%);
-        border: 1.5px solid #c8a258;
-        border-radius: 20px;
-        padding: 24px 28px;
-        margin-bottom: 20px;
-        box-shadow: 0 12px 32px rgba(13, 46, 36, 0.16);
+        background: linear-gradient(125deg, #071e17 0%, #0f362a 55%, #164939 100%);
+        border: 1.2px solid #d4af37;
+        border-left: 5px solid #d4af37;
+        border-radius: 10px;
+        padding: 15px 20px;
+        margin-bottom: 14px;
+        box-shadow: 0 10px 26px rgba(7, 30, 23, 0.16);
     }
     .clinic-badge {
         display: inline-block;
-        background: rgba(200, 162, 88, 0.22);
-        color: #f6df9e;
-        font-size: 0.72rem;
+        background: rgba(212, 175, 55, 0.14);
+        border: 0.8px solid rgba(212, 175, 55, 0.45);
+        color: #f3d98b;
+        font-size: 0.66rem;
         font-weight: 700;
-        letter-spacing: 1.1px;
+        letter-spacing: 1.4px;
         text-transform: uppercase;
-        padding: 4px 12px;
-        border-radius: 999px;
-        margin-bottom: 10px;
+        padding: 2px 9px;
+        border-radius: 4px;
+        margin-bottom: 6px;
     }
     .clinic-title {
+        font-family: 'Cormorant Garamond', Georgia, serif !important;
         color: #ffffff !important;
-        font-size: 1.52rem;
-        font-weight: 800;
+        font-size: 1.48rem;
+        font-weight: 700;
         margin: 0;
-        line-height: 1.25;
-        letter-spacing: -0.2px;
+        line-height: 1.18;
+        letter-spacing: 0.2px;
     }
     .clinic-tagline {
-        color: #e6d3a3 !important;
-        font-size: 0.92rem;
+        color: #dfca8c !important;
+        font-size: 0.81rem;
         font-weight: 500;
-        margin-top: 5px;
+        margin-top: 3px;
     }
     .clinic-meta {
-        color: #cde3da !important;
-        font-size: 0.85rem;
-        margin-top: 10px;
-        padding-top: 10px;
-        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        color: #c5ddd4 !important;
+        font-size: 0.77rem;
+        margin-top: 8px;
+        padding-top: 7px;
+        border-top: 1px solid rgba(212, 175, 55, 0.22);
+        line-height: 1.45;
     }
 
-    /* High-Contrast Clean Chat Cards */
+    /* Crisp Rectangular Chat Cards */
     .stChatMessage {
         background-color: #ffffff !important;
-        border: 1px solid #dceae4 !important;
-        border-radius: 16px !important;
-        padding: 15px 19px !important;
-        margin-bottom: 12px !important;
-        box-shadow: 0 4px 14px rgba(16, 46, 36, 0.04) !important;
+        border: 1px solid #d7e5df !important;
+        border-left: 3.5px solid #164939 !important;
+        border-radius: 10px !important;
+        padding: 13px 16px !important;
+        margin-bottom: 10px !important;
+        box-shadow: 0 3px 12px rgba(7, 30, 23, 0.04) !important;
     }
     .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage div {
-        color: #102e24 !important;
-        font-size: 15px !important;
-        line-height: 1.62 !important;
+        color: #0d261e !important;
+        font-size: 14.5px !important;
+        line-height: 1.58 !important;
     }
     .stChatMessage code {
-        background-color: #eaf4ef !important;
-        color: #0d2e24 !important;
-        padding: 2px 8px !important;
-        border-radius: 6px !important;
+        background-color: #eaf3ef !important;
+        color: #071e17 !important;
+        border: 1px solid #c5ddd4 !important;
+        padding: 1px 7px !important;
+        border-radius: 4px !important;
         font-weight: 700 !important;
     }
 
-    /* Clean Form Inputs & Labels */
+    /* Clean Labels & Form Inputs */
     label, .stMarkdown p, .stMarkdown li, .stTextInput label, .stSelectbox label, .stNumberInput label {
-        color: #102e24 !important;
+        color: #0d261e !important;
         font-weight: 600 !important;
     }
 
-    /* Luxury Emerald & Gold Buttons */
+    /* Luxury Gold-Trimmed Rectangular Buttons */
     .stButton > button, .stDownloadButton > button {
-        background: linear-gradient(135deg, #164638 0%, #0d2e24 100%) !important;
-        color: #ffffff !important;
-        border: 1.5px solid #c8a258 !important;
-        border-radius: 12px !important;
+        background: linear-gradient(135deg, #0f362a 0%, #071e17 100%) !important;
+        color: #f7e3a1 !important;
+        border: 1.2px solid #d4af37 !important;
+        border-radius: 8px !important;
         font-weight: 700 !important;
+        letter-spacing: 0.3px !important;
         padding: 0.55rem 1.1rem !important;
-        transition: all 0.2s ease !important;
+        box-shadow: 0 4px 14px rgba(7, 30, 23, 0.14) !important;
     }
     .stButton > button:hover, .stDownloadButton > button:hover {
-        background: linear-gradient(135deg, #1d5947 0%, #164638 100%) !important;
-        box-shadow: 0 6px 18px rgba(13, 46, 36, 0.2) !important;
+        background: linear-gradient(135deg, #164939 0%, #0f362a 100%) !important;
+        color: #ffffff !important;
     }
 
-    /* Sleek Chat Input */
+    /* Sleek Rectangular Chat Input Box */
     [data-testid="stChatInput"] textarea {
         background-color: #ffffff !important;
-        color: #102e24 !important;
-        border: 1.5px solid #8eb9a8 !important;
-        border-radius: 14px !important;
-        font-size: 15px !important;
+        color: #0d261e !important;
+        border: 1.5px solid #164939 !important;
+        border-radius: 10px !important;
+        font-size: 14.5px !important;
     }
     </style>
     """,
