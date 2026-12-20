@@ -987,7 +987,7 @@ else:
         with st.chat_message(msg["role"], avatar=avatar):
             st.markdown(msg["content"])
 
-   if st.session_state.step == "completed" and st.session_state.get("latest_pdf"):
+        if st.session_state.step == "completed" and st.session_state.get("latest_pdf"):
         tkn_label = st.session_state.patient_data.get("token_no", "TKN-001")
         st.markdown(
             f"""
