@@ -767,20 +767,30 @@ def reset_patient_session(selected_shop_id: str):
 
 portal_mode = str(st.query_params.get("portal", "")).strip().lower()
 
-if portal_mode == "manager":
+if portal_mode in {"manager", "doctor"}:
+    is_doc_view = portal_mode == "doctor"
+    header_badge = "Doctor & Clinic Billing Desk • Private Access" if is_doc_view else "Super Manager Control • 1,000 Clinics"
+    header_title = "🩺 Doctor Token & Patient Billing" if is_doc_view else "🔐 Super Manager & 1,000 Shops Billing"
+    header_sub = (
+        "View Patient Tokens • Set Consultation/Surgery Fee & Discount • Send Patient Bill PDF"
+        if is_doc_view
+        else "Customize All 1,000 Shops Separately • Send Single or All-Shop Monthly Bills • Create Clinic Links"
+    )
+
     st.markdown(
-        """
+        f"""
         <div class="clinic-card">
-            <div class="clinic-badge">Executive Network Control • 1,000 Clinics</div>
-            <div class="clinic-title">🔐 Clinic Network Manager Portal</div>
-            <div class="clinic-tagline">Customize Every Clinic Website • Billing & Discounts • Sender & Manager Emails</div>
+            <div class="clinic-badge">{header_badge}</div>
+            <div class="clinic-title">{header_title}</div>
+            <div class="clinic-tagline">{header_sub}</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    entered_key = st.text_input("Enter Super Admin Key (USAELITE2026) or Clinic Branch PIN", type="password")
-    is_super = entered_key == SUPER_ADMIN_KEY
+    prompt_label = "Enter Your Clinic Doctor PIN (e.g., 1001 for Shop 1)" if is_doc_view else "Enter Super Admin Key (USAELITE2026)"
+    entered_key = st.text_input(prompt_label, type="password")
+    is_super = (entered_key == SUPER_ADMIN_KEY) and not is_doc_view
 
     matched_branch_id = None
     if not is_super and entered_key:
@@ -791,74 +801,42 @@ if portal_mode == "manager":
 
     if is_super or matched_branch_id:
         if is_super:
-            st.success("Super Admin Access — Permanent Cloud & Local Save Enabled")
+            st.success("Super Manager Access Granted — Full Control Over Shop 1 to Shop 1000")
             manage_shop_id = st.selectbox("Select Shop (Shop 1 to Shop 1000)", options=shop_ids, index=0)
         else:
             manage_shop_id = matched_branch_id
-            st.success(f"Clinic Manager Access — {manage_shop_id}")
+            st.success(f"Doctor Desk Connected — {shops_db[manage_shop_id]['name']} ({manage_shop_id})")
 
         target = shops_db[manage_shop_id]
-
-        st.markdown("### 1. Clinic Name & Website Setup")
-        edit_name = st.text_input("Clinic Name (Website Title)", value=target["name"])
-        auto_suggested_slug = make_clean_slug(edit_name, target["shop_no"])
-        edit_slug = st.text_input(
-            "Custom Website URL Name (Clinic-Wise Link Slug)",
-            value=target.get("slug", auto_suggested_slug),
-            help="Example: aurelia-dental or apex-heart-clinic",
-        )
-        edit_tagline = st.text_input(
-            "Clinic Website Tagline",
-            value=target.get("tagline", "24x7 Private Specialist Consultation & Outpatient Surgery"),
-        )
-        col_a, col_b = st.columns(2)
-        with col_a:
-            edit_city = st.text_input("City, State", value=target["city"])
-            edit_phone = st.text_input("Clinic Phone", value=target["phone"])
-        with col_b:
-            edit_timings = st.text_input("Operating Hours", value=target["timings"])
-            edit_pin = st.text_input("Private Shop PIN", value=str(target.get("shop_pin", "1001")))
-        edit_addr = st.text_input("Street Address", value=target["address"])
-
-        if st.button("💾 Save Clinic & Website Settings Permanently", use_container_width=True):
-            clean_slug_final = make_clean_slug(edit_slug if edit_slug.strip() else edit_name, target["shop_no"])
-            shops_db[manage_shop_id]["name"] = edit_name.strip()
-            shops_db[manage_shop_id]["slug"] = clean_slug_final
-            shops_db[manage_shop_id]["tagline"] = edit_tagline.strip()
-            shops_db[manage_shop_id]["city"] = edit_city.strip()
-            shops_db[manage_shop_id]["address"] = edit_addr.strip()
-            shops_db[manage_shop_id]["phone"] = edit_phone.strip()
-            shops_db[manage_shop_id]["timings"] = edit_timings.strip()
-            shops_db[manage_shop_id]["shop_pin"] = edit_pin.strip()
-            save_json_file(SHOPS_FILE, shops_db)
-            st.success(f"✅ {manage_shop_id} ({edit_name.strip()}) permanently saved!")
-            st.rerun()
-
-        st.divider()
-
-        st.markdown("### 2. Patient Billing, Discount & Send Receipt")
         shop_bookings = [b for b in bookings_db if b.get("shop_id") == manage_shop_id]
 
+        # SECTION A: LIVE TOKENS & PATIENT BILLING (Doctor & Super Manager)
+        st.markdown(f"### 🩺 Live Patient Tokens & Patient Bill ({manage_shop_id})")
         if shop_bookings:
-            booking_labels = [f"{b.get('token_no', 'TKN')} - {b['name']} ({b['phone']})" for b in shop_bookings]
-            chosen_label = st.selectbox("Select Patient Appointment", options=booking_labels)
+            booking_labels = [f"{b.get('token_no', 'TKN')} • {b['name']} ({b['issue'] or 'Consultation'}) • +1 {b['phone']}" for b in shop_bookings]
+            chosen_label = st.selectbox("Select Patient Token", options=booking_labels)
             chosen_booking = shop_bookings[booking_labels.index(chosen_label)]
 
-            service_desc = st.text_input("Treatment / Surgery / Service", value=chosen_booking.get("issue") or "Consultation")
+            st.info(
+                f"**Token:** `{chosen_booking.get('token_no', 'TKN')}`  |  **Patient:** {chosen_booking['name']} ({chosen_booking['age_gender']})  |  "
+                f"**Concern:** {chosen_booking['issue'] or 'General'}  |  **Slot:** {chosen_booking['date']} ({chosen_booking['time']})"
+            )
+
+            service_desc = st.text_input("Procedure / Consultation / Surgery Name", value=chosen_booking.get("issue") or "Consultation")
             col_b1, col_b2, col_b3 = st.columns(3)
             with col_b1:
-                gross_amt = st.number_input("Bill Amount ($ USD)", min_value=0.0, value=150.0, step=10.0)
+                gross_amt = st.number_input("Doctor Fee ($ USD)", min_value=0.0, value=150.0, step=10.0)
             with col_b2:
-                discount_pct = st.number_input("Discount (%)", min_value=0.0, max_value=100.0, value=10.0, step=5.0)
+                discount_pct = st.number_input("Doctor Discount (%)", min_value=0.0, max_value=100.0, value=10.0, step=5.0)
             with col_b3:
-                pay_status = st.selectbox("Status", options=["PAID IN FULL", "PARTIAL PAID", "PENDING"])
+                pay_status = st.selectbox("Payment Status", options=["PAID IN FULL", "PARTIAL PAID", "PENDING"])
 
-            patient_email_opt = st.text_input("Patient Email (Send Bill PDF Directly)", placeholder="patient@gmail.com")
+            patient_email_opt = st.text_input("Patient Email (Send Patient Bill PDF)", placeholder="patient@gmail.com")
             discount_val = round((gross_amt * discount_pct) / 100.0, 2)
             net_payable = round(gross_amt - discount_val, 2)
-            st.info(f"**Subtotal:** `${gross_amt:,.2f}`  |  **Discount:** `-${discount_val:,.2f}`  |  **Net Payable:** `${net_payable:,.2f}`")
+            st.markdown(f"**Original Fee:** `${gross_amt:,.2f}`  •  **Discount ({discount_pct}%):** `-${discount_val:,.2f}`  •  **Final Patient Bill:** `${net_payable:,.2f}`")
 
-            if st.button("💳 Save Bill, Apply Discount & Send Email", use_container_width=True):
+            if st.button("💳 Generate Patient Bill & Send PDF", use_container_width=True):
                 bill_record = {
                     "bill_id": f"INV-{uuid.uuid4().hex[:6].upper()}",
                     "booking_id": chosen_booking["booking_id"],
@@ -877,90 +855,298 @@ if portal_mode == "manager":
 
                 bill_pdf = create_official_pdf(chosen_booking, bill_info=bill_record)
                 st.session_state.manager_bill_pdf = bill_pdf
-                st.session_state.manager_bill_name = f"Receipt_{bill_record['bill_id']}.pdf"
+                st.session_state.manager_bill_name = f"PatientBill_{chosen_booking.get('token_no', 'TKN')}_{bill_record['bill_id']}.pdf"
 
                 mail_res = dispatch_master_emails(
-                    subject=f"Clinic Bill [{bill_record['bill_id']}] - {chosen_booking['name']} (${net_payable:,.2f})",
+                    subject=f"Patient Clinic Bill [{chosen_booking.get('token_no', 'TKN')}] - {chosen_booking['name']} (${net_payable:,.2f})",
                     body_text=(
-                        f"OFFICIAL CLINIC RECEIPT\n"
+                        f"OFFICIAL CLINIC PATIENT RECEIPT\n"
                         f"Clinic: {chosen_booking['shop_name']} ({manage_shop_id})\n"
-                        f"Patient: {chosen_booking['name']} | +1 {chosen_booking['phone']}\n"
+                        f"Token: {chosen_booking.get('token_no', 'TKN')} | Patient: {chosen_booking['name']}\n"
                         f"Service: {service_desc}\n"
-                        f"Subtotal: ${gross_amt:,.2f} | Discount ({discount_pct}%): -${discount_val:,.2f}\n"
-                        f"Net Total: ${net_payable:,.2f} [{pay_status}]\n"
+                        f"Fee: ${gross_amt:,.2f} | Discount ({discount_pct}%): -${discount_val:,.2f}\n"
+                        f"Final Payable: ${net_payable:,.2f} [{pay_status}]\n"
                     ),
                     pdf_bytes=bill_pdf,
-                    pdf_filename=f"Receipt_{bill_record['bill_id']}.pdf",
+                    pdf_filename=st.session_state.manager_bill_name,
                     shop_id=manage_shop_id,
                     extra_to=patient_email_opt,
                 )
-                st.success(f"Bill Permanently Saved! {mail_res}")
+                st.success(f"✅ Patient Bill Saved & Sent! {mail_res}")
 
             if st.session_state.get("manager_bill_pdf"):
                 st.download_button(
-                    label="⬇️ Download Official Bill PDF",
+                    label="⬇️ Download Patient Final Bill PDF",
                     data=st.session_state.manager_bill_pdf,
                     file_name=st.session_state.manager_bill_name,
                     mime="application/pdf",
                     use_container_width=True,
                 )
         else:
-            st.info("No patient appointments booked in this clinic yet.")
+            st.info("No patient tokens booked in this clinic yet.")
+            # SECTION B: SUPER MANAGER ONLY (Individual Setup & Single / All-Shop Monthly Billing)
+        if is_super:
+            st.divider()
+            st.markdown(f"### 🏥 Custom Clinic Profile, Plan & Doctor PIN ({manage_shop_id})")
+            edit_name = st.text_input("Clinic Name", value=target["name"])
+            auto_suggested_slug = make_clean_slug(edit_name, target["shop_no"])
+            edit_slug = st.text_input("Custom Website URL Name (Slug)", value=target.get("slug", auto_suggested_slug))
+            edit_tagline = st.text_input("Clinic Tagline", value=target.get("tagline", "24x7 Private Specialist Consultation & Outpatient Surgery"))
+            col_a, col_b = st.columns(2)
+            with col_a:
+                edit_city = st.text_input("City, State", value=target["city"])
+                edit_phone = st.text_input("Clinic Phone", value=target["phone"])
+                saved_plan_fee = float(target.get("custom_monthly_fee", 299.0))
+                edit_plan_fee = st.number_input(f"Saved Monthly Plan Rate ({manage_shop_id} $)", min_value=0.0, value=saved_plan_fee, step=10.0)
+            with col_b:
+                edit_timings = st.text_input("Operating Hours", value=target["timings"])
+                edit_pin = st.text_input("Doctor Portal PIN (This Shop)", value=str(target.get("shop_pin", "1001")))
+                saved_plan_disc = float(target.get("custom_discount_pct", 15.0))
+                edit_plan_disc = st.number_input(f"Saved Discount ({manage_shop_id} %)", min_value=0.0, max_value=100.0, value=saved_plan_disc, step=5.0)
+            edit_addr = st.text_input("Street Address", value=target["address"])
 
-        st.divider()
-
-        st.markdown("### 3. Manager Receiver Email & Sender Email Setup")
-        edit_branch_email = st.text_input(
-            f"Clinic Manager Email (Receives Alerts for {manage_shop_id})",
-            value=target.get("branch_email", ""),
-            placeholder="manager@clinic.com",
-        )
-        if st.button("📩 Save Manager Receiver Email", use_container_width=True):
-            shops_db[manage_shop_id]["branch_email"] = edit_branch_email.strip()
-            save_json_file(SHOPS_FILE, shops_db)
-            st.success(f"Saved manager email for {manage_shop_id}!")
-
-        s_gmail = st.text_input("Add Sender Gmail (Bhejne Wala Email)", placeholder="sender.clinic@gmail.com")
-        s_pass = st.text_input("16-Digit Google App Password", type="password", placeholder="xxxx xxxx xxxx xxxx")
-        s_scope = st.selectbox("Assign Sender To", options=["ALL", manage_shop_id] if is_super else [manage_shop_id])
-        if st.button("🔐 Save Sender Email Permanently", use_container_width=True):
-            if "@" in s_gmail and len(s_pass.strip()) >= 8:
-                sender_pool_db.append({"email": s_gmail.strip(), "app_password": s_pass.strip(), "scope": s_scope})
-                save_json_file(SENDER_POOL_FILE, sender_pool_db)
-                st.success(f"Sender {s_gmail.strip()} saved for {s_scope}!")
+            if st.button(f"💾 Save {manage_shop_id} Settings & Plan Permanently", use_container_width=True):
+                clean_slug_final = make_clean_slug(edit_slug if edit_slug.strip() else edit_name, target["shop_no"])
+                shops_db[manage_shop_id]["name"] = edit_name.strip()
+                shops_db[manage_shop_id]["slug"] = clean_slug_final
+                shops_db[manage_shop_id]["tagline"] = edit_tagline.strip()
+                shops_db[manage_shop_id]["city"] = edit_city.strip()
+                shops_db[manage_shop_id]["address"] = edit_addr.strip()
+                shops_db[manage_shop_id]["phone"] = edit_phone.strip()
+                shops_db[manage_shop_id]["timings"] = edit_timings.strip()
+                shops_db[manage_shop_id]["shop_pin"] = edit_pin.strip()
+                shops_db[manage_shop_id]["custom_monthly_fee"] = float(edit_plan_fee)
+                shops_db[manage_shop_id]["custom_discount_pct"] = float(edit_plan_disc)
+                save_json_file(SHOPS_FILE, shops_db)
+                st.success(f"✅ {manage_shop_id} ({edit_name.strip()}) saved permanently!")
                 st.rerun()
-            else:
-                st.error("Enter valid Gmail and 16-digit App Password.")
 
-        if sender_pool_db:
-            for idx_s, s_item in enumerate(sender_pool_db):
-                st.caption(f"Sender {idx_s + 1}: `{s_item['email']}` → Scope: `{s_item['scope']}`")
-        st.divider()
+            st.divider()
+            st.markdown(f"### 📆 Monthly Shop Billing (Single Shop or Send All 1–1000)")
+            col_m1, col_m2, col_m3 = st.columns(3)
+            with col_m1:
+                billing_month = st.text_input("Billing Month", value=datetime.now().strftime("%B %Y"))
+            with col_m2:
+                monthly_fee = st.number_input("Monthly Fee ($ USD)", min_value=0.0, value=float(target.get("custom_monthly_fee", 299.0)), step=10.0)
+            with col_m3:
+                shop_disc_pct = st.number_input("Discount (%)", min_value=0.0, max_value=100.0, value=float(target.get("custom_discount_pct", 15.0)), step=5.0)
 
-        st.markdown("### 4. Private Patient Records")
-        shop_bookings = [b for b in bookings_db if b.get("shop_id") == manage_shop_id]
-        csv_buf = io.StringIO()
-        writer = csv.writer(csv_buf)
-        writer.writerow(["Token", "Clinic", "Patient", "Age_Gender", "Phone", "Issue", "Doctor", "Date", "Time"])
-        for b in shop_bookings:
-            writer.writerow([b.get("token_no", ""), b.get("shop_id", ""), b.get("name", ""), b.get("age_gender", ""), b.get("phone", ""), b.get("issue", ""), b.get("doctor", ""), b.get("date", ""), b.get("time", "")])
-        st.download_button(label=f"📥 Download {manage_shop_id} Private Excel/CSV", data=csv_buf.getvalue().encode("utf-8"), file_name=f"{manage_shop_id.replace(' ', '_')}_Records.csv", mime="text/csv", use_container_width=True)
-        for b in reversed(shop_bookings[-10:]):
-            st.markdown(f"- **{b.get('token_no', 'TKN')}** • **{b['name']}** ({b['age_gender']}) • +1 {b['phone']} • {b['issue'] or 'Consultation'} • {b['date']} ({b['time']})")
+            shop_owner_email = st.text_input(
+                f"Shop Owner Email ({manage_shop_id})",
+                value=target.get("branch_email", ""),
+                placeholder="shopowner@clinic.com",
+            )
+            shop_disc_val = round((monthly_fee * shop_disc_pct) / 100.0, 2)
+            shop_net_monthly = round(monthly_fee - shop_disc_val, 2)
+            st.info(
+                f"**{billing_month} ({manage_shop_id}):** `${monthly_fee:,.2f}`  |  **Discount ({shop_disc_pct}%):** `-${shop_disc_val:,.2f}`  |  "
+                f"**Net Due:** `${shop_net_monthly:,.2f}`"
+            )
 
-        st.divider()
+            col_send1, col_send2 = st.columns(2)
+            with col_send1:
+                send_single_clicked = st.button(f"📨 Send ({manage_shop_id} Only)", use_container_width=True)
+            with col_send2:
+                send_all_clicked = st.button("🚀 Send All (All Configured Shops)", use_container_width=True)
+                if send_single_clicked:
+                monthly_inv_id = f"MTH-{uuid.uuid4().hex[:6].upper()}"
+                shop_dummy_record = {
+                    "booking_id": monthly_inv_id,
+                    "token_no": f"MONTHLY-{target['shop_no']}",
+                    "shop_id": manage_shop_id,
+                    "shop_name": target["name"],
+                    "name": f"{target['name']} (Owner)",
+                    "age_gender": "Monthly Subscription",
+                    "phone": target["phone"],
+                    "issue": f"Monthly Clinic Portal License ({billing_month})",
+                    "department": "Enterprise Clinic Network",
+                    "doctor": "Super Manager Billing",
+                    "date": billing_month,
+                    "time": "Monthly Cycle",
+                }
+                monthly_bill_info = {
+                    "service": f"Monthly Clinic Portal Subscription - {billing_month}",
+                    "subtotal": monthly_fee,
+                    "discount_pct": shop_disc_pct,
+                    "discount": shop_disc_val,
+                    "final_total": shop_net_monthly,
+                    "status": "MONTHLY INVOICE SENT",
+                }
+                monthly_pdf = create_official_pdf(shop_dummy_record, bill_info=monthly_bill_info)
+                st.session_state.monthly_shop_pdf = monthly_pdf
+                st.session_state.monthly_shop_pdf_name = f"Monthly_Bill_{manage_shop_id.replace(' ', '_')}_{monthly_inv_id}.pdf"
 
-        st.markdown("### 5. Generated Clinic Website Link (Clinic Name-Wise)")
-        saved_slug = shops_db[manage_shop_id].get("slug", make_clean_slug(shops_db[manage_shop_id]["name"], target["shop_no"]))
-        default_live_url = "https://" + "clinic-chatbot-9xk64x29ylh9gozrsod7.streamlit.app"
-        base_app_url = st.text_input("Your Main Streamlit Website URL", value=default_live_url).rstrip("/")
-        clinic_wise_url = f"{base_app_url}/?clinic={saved_slug}"
-        st.success(f"🌐 **Live Website Link for {shops_db[manage_shop_id]['name']}:**")
-        st.code(clinic_wise_url, language="text")
-        st.caption(f"Backup Shop Number Link: `{base_app_url}/?shop={target['shop_no']}`")
+                bills_db.append({
+                    "bill_id": monthly_inv_id,
+                    "booking_id": "MONTHLY-SUB",
+                    "shop_id": manage_shop_id,
+                    "patient_name": target["name"],
+                    "service": f"Monthly Bill ({billing_month})",
+                    "subtotal": monthly_fee,
+                    "discount_pct": shop_disc_pct,
+                    "discount": shop_disc_val,
+                    "final_total": shop_net_monthly,
+                    "status": "SENT TO SHOP",
+                    "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                })
+                save_json_file(BILLS_FILE, bills_db)
+
+                m_mail_res = dispatch_master_emails(
+                    subject=f"Monthly Clinic Bill [{billing_month}] - {target['name']} (${shop_net_monthly:,.2f})",
+                    body_text=(
+                        f"MONTHLY CLINIC NETWORK INVOICE\n"
+                        f"Shop         : {target['name']} ({manage_shop_id})\n"
+                        f"Billing Month: {billing_month}\n"
+                        f"Invoice ID   : {monthly_inv_id}\n"
+                        f"Monthly Plan : ${monthly_fee:,.2f}\n"
+                        f"Discount     : -${shop_disc_val:,.2f} ({shop_disc_pct}%)\n"
+                        f"Net Payable  : ${shop_net_monthly:,.2f}\n"
+                    ),
+                    pdf_bytes=monthly_pdf,
+                    pdf_filename=st.session_state.monthly_shop_pdf_name,
+                    shop_id=manage_shop_id,
+                    extra_to=shop_owner_email,
+                )
+                st.success(f"✅ Sent to {manage_shop_id} Only! {m_mail_res}")
+
+            if send_all_clicked:
+                sent_shops_count = 0
+                for s_key, s_obj in shops_db.items():
+                    s_mail = str(s_obj.get("branch_email", "")).strip()
+                    if s_mail and "@" in s_mail:
+                        s_fee = float(s_obj.get("custom_monthly_fee", monthly_fee))
+                        s_disc = float(s_obj.get("custom_discount_pct", shop_disc_pct))
+                        s_disc_amt = round((s_fee * s_disc) / 100.0, 2)
+                        s_net = round(s_fee - s_disc_amt, 2)
+                        bulk_inv_id = f"MTH-{uuid.uuid4().hex[:6].upper()}"
+                        bulk_rec = {
+                            "booking_id": bulk_inv_id,
+                            "token_no": f"MONTHLY-{s_obj['shop_no']}",
+                            "shop_id": s_key,
+                            "shop_name": s_obj["name"],
+                            "name": f"{s_obj['name']} (Owner)",
+                            "age_gender": "Monthly Subscription",
+                            "phone": s_obj["phone"],
+                            "issue": f"Monthly Clinic Portal License ({billing_month})",
+                            "department": "Enterprise Clinic Network",
+                            "doctor": "Super Manager Billing",
+                            "date": billing_month,
+                            "time": "Monthly Cycle",
+                        }
+                        bulk_bill = {
+                            "service": f"Monthly Clinic Portal Subscription - {billing_month}",
+                            "subtotal": s_fee,
+                            "discount_pct": s_disc,
+                            "discount": s_disc_amt,
+                            "final_total": s_net,
+                            "status": "MONTHLY INVOICE SENT",
+                        }
+                        bulk_pdf = create_official_pdf(bulk_rec, bill_info=bulk_bill)
+                        bills_db.append({
+                            "bill_id": bulk_inv_id,
+                            "booking_id": "MONTHLY-BULK",
+                            "shop_id": s_key,
+                            "patient_name": s_obj["name"],
+                            "service": f"Monthly Bill ({billing_month})",
+                            "subtotal": s_fee,
+                            "discount_pct": s_disc,
+                            "discount": s_disc_amt,
+                            "final_total": s_net,
+                            "status": "SENT TO ALL SHOPS",
+                            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                        })
+                        dispatch_master_emails(
+                            subject=f"Monthly Clinic Bill [{billing_month}] - {s_obj['name']} (${s_net:,.2f})",
+                            body_text=(
+                                f"MONTHLY CLINIC NETWORK INVOICE\n"
+                                f"Shop: {s_obj['name']} ({s_key})\n"
+                                f"Month: {billing_month} | Plan: ${s_fee:,.2f} | Discount: -${s_disc_amt:,.2f} | Net Due: ${s_net:,.2f}\n"
+                            ),
+                            pdf_bytes=bulk_pdf,
+                            pdf_filename=f"Monthly_Bill_{s_key.replace(' ', '_')}_{bulk_inv_id}.pdf",
+                            shop_id=s_key,
+                            extra_to=s_mail,
+                        )
+                        sent_shops_count += 1
+                save_json_file(BILLS_FILE, bills_db)
+                if sent_shops_count > 0:
+                    st.success(f"🚀 Sent Monthly Bills to ALL {sent_shops_count} active shop(s) with their custom plans!")
+                else:
+                    st.warning("No shops have a saved Shop Owner Email yet. Save emails in each shop first.")
+
+            if st.session_state.get("monthly_shop_pdf"):
+                st.download_button(
+                    label="⬇️ Download Monthly Shop Bill PDF",
+                    data=st.session_state.monthly_shop_pdf,
+                    file_name=st.session_state.monthly_shop_pdf_name,
+                    mime="application/pdf",
+                    use_container_width=True,
+                )
+
+            st.divider()
+            st.markdown("### 📧 Super Manager: Shop Owner Email & Sender Gmails")
+            edit_branch_email = st.text_input(
+                f"Default Shop Owner / Doctor Email ({manage_shop_id})",
+                value=target.get("branch_email", ""),
+                placeholder="shopowner@clinic.com",
+            )
+            if st.button("📩 Save Shop Owner Email", use_container_width=True):
+                shops_db[manage_shop_id]["branch_email"] = edit_branch_email.strip()
+                save_json_file(SHOPS_FILE, shops_db)
+                st.success("Shop owner email saved!")
+
+            s_gmail = st.text_input("Add Sender Gmail", placeholder="sender.clinic@gmail.com")
+            s_pass = st.text_input("16-Digit Google App Password", type="password", placeholder="xxxx xxxx xxxx xxxx")
+            s_scope = st.selectbox("Assign Sender To", options=["ALL", manage_shop_id])
+            if st.button("🔐 Save Sender Gmail", use_container_width=True):
+                if "@" in s_gmail and len(s_pass.strip()) >= 8:
+                    sender_pool_db.append({"email": s_gmail.strip(), "app_password": s_pass.strip(), "scope": s_scope})
+                    save_json_file(SENDER_POOL_FILE, sender_pool_db)
+                    st.success(f"Sender {s_gmail.strip()} saved!")
+                    st.rerun()
+                else:
+                    st.error("Enter valid Gmail and 16-digit App Password.")
+
+            if sender_pool_db:
+                for idx_s, s_item in enumerate(sender_pool_db):
+                    st.caption(f"Sender {idx_s + 1}: `{s_item['email']}` → Scope: `{s_item['scope']}`")
+
+            st.divider()
+            st.markdown("### 🔒 Private Records & Excel/CSV Export")
+            csv_buf = io.StringIO()
+            writer = csv.writer(csv_buf)
+            writer.writerow(["Token", "Clinic", "Patient", "Age_Gender", "Phone", "Issue", "Doctor", "Date", "Time"])
+            for b in shop_bookings:
+                writer.writerow([
+                    b.get("token_no", ""), b.get("shop_id", ""), b.get("name", ""),
+                    b.get("age_gender", ""), b.get("phone", ""), b.get("issue", ""),
+                    b.get("doctor", ""), b.get("date", ""), b.get("time", "")
+                ])
+            st.download_button(
+                label=f"📥 Download {manage_shop_id} Private Excel/CSV",
+                data=csv_buf.getvalue().encode("utf-8"),
+                st.download_button(
+                label=f"📥 Download {manage_shop_id} Private Excel/CSV",
+                data=csv_buf.getvalue().encode("utf-8"),
+                file_name=f"{manage_shop_id.replace(' ', '_')}_Records.csv",
+                mime="text/csv",
+                use_container_width=True,
+            )
+
+            st.divider()
+            st.markdown("### 🌐 Generated Links For This Clinic (1–1000)")
+            saved_slug = shops_db[manage_shop_id].get("slug", make_clean_slug(shops_db[manage_shop_id]["name"], target["shop_no"]))
+            default_live_url = "https://" + "clinic-chatbot-9xk64x29ylh9gozrsod7.streamlit.app"
+            base_app_url = st.text_input("Main Website URL", value=default_live_url).rstrip("/")
+
+            st.write(f"**1. Patient Booking Website Link ({shops_db[manage_shop_id]['name']}):**")
+            st.code(f"{base_app_url}/?clinic={saved_slug}", language="text")
+            st.write(f"**2. Doctor Billing Portal Link (PIN: `{shops_db[manage_shop_id]['shop_pin']}`):**")
+            st.code(f"{base_app_url}/?portal=doctor", language="text")
 
     elif entered_key:
-        st.error("Access Denied: Invalid Super Admin Key or Clinic Branch PIN")
+        st.error("Access Denied: Invalid Super Manager Key or Doctor PIN")
+        
 else:
     selected_shop_id = resolve_clinic_from_url()
 
