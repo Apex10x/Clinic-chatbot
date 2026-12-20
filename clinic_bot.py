@@ -33,43 +33,52 @@ TOTAL_SHOPS = 1000
 # ---------------------------------------------------------
 # 1. Ultra-Clean Executive Emerald & Ivory Luxury UI
 # ---------------------------------------------------------
-st.markdown(
-    """
-    <style>
-    @import url('https://googleapis.com');
+hospital_img_url = (
+    "https://images.unsplash."
+    + "com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=85"
+)
+font_css_url = (
+    "https://fonts.googleapis."
+    + "com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+)
 
-    html, body, [class*="css"] {
+st.markdown(
+    f"""
+    <style>
+    @import url('{font_css_url}');
+
+    html, body, [class*="css"] {{
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
         -webkit-font-smoothing: antialiased !important;
-    }
+    }}
 
-    /* Pure Clean Off-White Page Below */
-    .stApp {
+    /* Pure Clean Off-White Page Below — Zero Boxes */
+    .stApp {{
         background: #fcfcfb !important;
         color: #111827 !important;
-    }
+    }}
 
     /* Hide Top GitHub / Streamlit Bars */
-    #MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {
+    #MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {{
         display: none !important;
         visibility: hidden !important;
-    }
+    }}
 
-    .block-container {
+    .block-container {{
         padding-top: 1rem !important;
         padding-bottom: 2rem !important;
         max-width: 740px !important;
-    }
+    }}
 
     /* TOP BANNER: REAL HOSPITAL INTERIOR PHOTO + CLINIC NAME OVERLAY */
-    .clinic-card {
+    .clinic-card {{
         background-image:
-            linear-gradient(180deg, rgba(6, 28, 38, 0.45) 0%, rgba(6, 28, 38, 0.78) 100%),
-            url("https://unsplash.com") !important;
+            linear-gradient(180deg, rgba(6, 28, 38, 0.38) 0%, rgba(6, 28, 38, 0.78) 100%),
+            url("{hospital_img_url}") !important;
         background-size: cover !important;
         background-position: center center !important;
         background-repeat: no-repeat !important;
-        min-height: 185px !important;
+        min-height: 205px !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: flex-end !important;
@@ -78,9 +87,9 @@ st.markdown(
         padding: 24px 26px !important;
         margin-bottom: 22px !important;
         box-shadow: 0 14px 32px rgba(6, 28, 38, 0.22) !important;
-    }
+    }}
 
-    .clinic-badge {
+    .clinic-badge {{
         display: inline-block;
         width: fit-content;
         background: rgba(255, 255, 255, 0.22) !important;
@@ -94,27 +103,27 @@ st.markdown(
         padding: 4px 12px !important;
         border-radius: 999px !important;
         margin-bottom: 10px !important;
-    }
+    }}
 
-    .clinic-title {
+    .clinic-title {{
         font-family: 'Playfair Display', Georgia, serif !important;
         color: #ffffff !important;
         font-size: 1.9rem !important;
         font-weight: 700 !important;
         margin: 0 !important;
         line-height: 1.2 !important;
-        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6) !important;
-    }
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65) !important;
+    }}
 
-    .clinic-tagline {
+    .clinic-tagline {{
         color: #f1f5f9 !important;
         font-size: 0.96rem !important;
         font-weight: 500 !important;
         margin-top: 5px !important;
-        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55) !important;
-    }
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6) !important;
+    }}
 
-    .clinic-meta {
+    .clinic-meta {{
         color: #ffffff !important;
         font-size: 0.84rem !important;
         font-weight: 500 !important;
@@ -122,48 +131,48 @@ st.markdown(
         padding-top: 10px !important;
         border-top: 1px solid rgba(255, 255, 255, 0.3) !important;
         line-height: 1.5 !important;
-        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5) !important;
-    }
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55) !important;
+    }}
 
     /* BOTTOM AREA: ZERO BOXES — ONLY LARGE, CLEAN & SIMPLE TEXT */
-    .stChatMessage {
+    .stChatMessage {{
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
         border-radius: 0 !important;
         padding: 8px 0 !important;
         margin-bottom: 10px !important;
-    }
+    }}
 
-    .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage div {
+    .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage div {{
         color: #111827 !important;
         font-size: 17px !important;
         line-height: 1.7 !important;
-    }
+    }}
 
-    .stChatMessage strong {
+    .stChatMessage strong {{
         color: #0d5c6e !important;
         font-weight: 700 !important;
-    }
+    }}
 
-    .stChatMessage code {
+    .stChatMessage code {{
         background: transparent !important;
         color: #0d5c6e !important;
         border: none !important;
         padding: 0 3px !important;
         font-size: 17px !important;
         font-weight: 700 !important;
-    }
+    }}
 
     /* Clean Large Form Labels */
-    label, .stMarkdown p, .stMarkdown li, .stTextInput label, .stSelectbox label, .stNumberInput label {
+    label, .stMarkdown p, .stMarkdown li, .stTextInput label, .stSelectbox label, .stNumberInput label {{
         color: #111827 !important;
         font-size: 16px !important;
         font-weight: 600 !important;
-    }
+    }}
 
     /* Clean Rounded Action Buttons */
-    .stButton > button, .stDownloadButton > button {
+    .stButton > button, .stDownloadButton > button {{
         background: linear-gradient(135deg, #0d5c6e 0%, #083b47 100%) !important;
         color: #ffffff !important;
         border: none !important;
@@ -172,16 +181,16 @@ st.markdown(
         font-size: 16px !important;
         padding: 0.65rem 1.3rem !important;
         box-shadow: 0 6px 16px rgba(13, 92, 110, 0.2) !important;
-    }
+    }}
 
     /* Clean Bottom Input */
-    [data-testid="stChatInput"] textarea {
+    [data-testid="stChatInput"] textarea {{
         background-color: #ffffff !important;
         color: #111827 !important;
         border: 1.5px solid #cbd5e1 !important;
         border-radius: 14px !important;
         font-size: 16.5px !important;
-    }
+    }}
     </style>
     """,
     unsafe_allow_html=True,
