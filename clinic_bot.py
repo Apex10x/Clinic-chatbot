@@ -814,7 +814,7 @@ if portal_mode == "manager":
         s_gmail = st.text_input("Add Sender Gmail (Bhejne Wala Email)", placeholder="sender.clinic@gmail.com")
         s_pass = st.text_input("16-Digit Google App Password", type="password", placeholder="xxxx xxxx xxxx xxxx")
         s_scope = st.selectbox("Assign Sender To", options=["ALL", manage_shop_id] if is_super else [manage_shop_id]
-                               if st.button("🔐 Save Sender Email Permanently", use_container_width=True):
+if st.button("🔐 Save Sender Email Permanently", use_container_width=True):
             if "@" in s_gmail and len(s_pass.strip()) >= 8:
                 sender_pool_db.append({"email": s_gmail.strip(), "app_password": s_pass.strip(), "scope": s_scope})
                 save_json_file(SENDER_POOL_FILE, sender_pool_db)
