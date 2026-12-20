@@ -486,27 +486,27 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
     if not recipients:
         return "Saved permanently (No recipient emails configured)."
 
-    smtp_host = "smtp.gmail." + "com"
+        gmail_webhook = st.secrets.get("GMAIL_WEBHOOK_URL", os.environ.get("GMAIL_WEBHOOK_URL", "")) if hasattr(st, "secrets") else ""
     try:
-        context = ssl.create_default_context()
-        with smtplib.SMTP(smtp_host, 587, timeout=20) as server:
-            server.ehlo()
-            server.starttls(context=context)
-            server.ehlo()
-            server.login(chosen_sender.strip(), chosen_password.replace(" ", "").strip())
-            
-            for to_addr in recipients:
-                msg = MIMEMultipart()
-                msg["Subject"] = subject
-                msg["From"] = chosen_sender
-                msg["To"] = to_addr
-                msg.attach(MIMEText(body_text, "plain", "utf-8"))
-                if pdf_bytes:
-                    part = MIMEApplication(pdf_bytes, _subtype="pdf")
-                    part.add_header("Content-Disposition", "attachment", filename=pdf_filename)
-                    msg.attach(part)
-                server.send_message(msg)
-        return f"Sent via {chosen_sender} to {len(recipients)} recipient(s)"
+        if gmail_webhook:
+            hook_payload = {
+                "recipients": list(recipients),
+                "subject": subject,
+                "body": body_text,
+                "pdf_base64": base64.b64encode(pdf_bytes).decode("utf-8") if pdf_bytes else "",
+                "pdf_name": pdf_filename if pdf_bytes else "",
+            }
+            req = urllib.request.Request(
+                gmail_webhook.strip(),
+                data=json.dumps(hook_payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=20):
+                pass
+            return f"Sent via Gmail API to {len(recipients)} recipient(s)!"
+        else:
+            return "Saved permanently (Add GMAIL_WEBHOOK_URL in Secrets for email)"
     except Exception as e:
         return f"Saved permanently (Email error: {e})"
         # ---------------------------------------------------------
