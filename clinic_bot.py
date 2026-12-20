@@ -39,175 +39,151 @@ st.markdown(
     @import url('https://googleapis.com');
 
     html, body, [class*="css"] {
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
         -webkit-font-smoothing: antialiased !important;
     }
 
-    /* Warm Ivory Silk & Champagne Mist Canvas */
+    /* Calm Clinical Sky-White Canvas */
     .stApp {
-        background: radial-gradient(circle at 50% 0%, #f6f3ea 0%, #f3f6f4 48%, #ebeae4 100%) !important;
-        color: #0b221b !important;
+        background: linear-gradient(180deg, #eef5f7 0%, #f7fafb 45%, #ffffff 100%) !important;
+        color: #102a36 !important;
     }
 
-    /* Hide All Default Streamlit / GitHub Bars for Pure Bespoke App Feel */
+    /* Hide Top Streamlit / GitHub Bars for Clean Hospital App Look */
     #MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {
         display: none !important;
         visibility: hidden !important;
     }
 
     .block-container {
-        padding-top: 1.15rem !important;
-        padding-bottom: 2rem !important;
-        max-width: 740px !important;
+        padding-top: 1.1rem !important;
+        padding-bottom: 1.8rem !important;
+        max-width: 720px !important;
     }
 
-    /* Billion-Dollar Obsidian Emerald & 24K Gold Rectangular Plaque */
+    /* Clean Rectangular Medical & Doctor Header Card */
     .clinic-card {
-        position: relative;
-        background: radial-gradient(120% 140% at 0% 0%, #154738 0%, #09241c 55%, #04130e 100%);
-        border: 1.5px solid #d4af37;
-        box-shadow:
-            0 18px 40px -10px rgba(4, 19, 14, 0.38),
-            inset 0 0 0 4px rgba(212, 175, 55, 0.14),
-            inset 0 1px 0 rgba(255, 236, 179, 0.35);
-        border-radius: 8px;
-        padding: 20px 24px;
-        margin-bottom: 18px;
+        background: linear-gradient(135deg, #0b5d69 0%, #0e7c86 60%, #14969f 100%);
+        border: 1px solid #b8dde2;
+        border-radius: 12px;
+        padding: 18px 22px;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 24px rgba(11, 93, 105, 0.12);
     }
 
     .clinic-badge {
         display: inline-block;
-        background: linear-gradient(90deg, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0.06) 100%);
-        border: 1px solid rgba(212, 175, 55, 0.55);
-        color: #f5df96;
-        font-family: 'Plus Jakarta Sans', sans-serif !important;
-        font-size: 0.64rem;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #ffffff;
+        font-size: 0.68rem;
         font-weight: 700;
-        letter-spacing: 1.8px;
+        letter-spacing: 1px;
         text-transform: uppercase;
-        padding: 3px 11px;
-        border-radius: 3px;
-        margin-bottom: 9px;
+        padding: 3px 10px;
+        border-radius: 6px;
+        margin-bottom: 8px;
     }
 
     .clinic-title {
-        font-family: 'Cormorant Garamond', Georgia, serif !important;
         color: #ffffff !important;
-        font-size: 1.68rem;
+        font-size: 1.42rem;
         font-weight: 700;
         margin: 0;
-        line-height: 1.15;
-        letter-spacing: 0.3px;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        line-height: 1.25;
+        letter-spacing: -0.2px;
     }
 
     .clinic-tagline {
-        font-family: 'Cormorant Garamond', Georgia, serif !important;
-        font-style: italic;
-        color: #e6cf8b !important;
-        font-size: 1.02rem;
-        font-weight: 600;
+        color: #d9f2f5 !important;
+        font-size: 0.86rem;
+        font-weight: 500;
         margin-top: 4px;
-        letter-spacing: 0.2px;
     }
 
     .clinic-meta {
-        color: #c9dfd6 !important;
-        font-size: 0.78rem;
+        color: #eaf7f9 !important;
+        font-size: 0.79rem;
         font-weight: 500;
-        margin-top: 11px;
-        padding-top: 9px;
-        border-top: 1px solid rgba(212, 175, 55, 0.28);
-        line-height: 1.5;
-        letter-spacing: 0.15px;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.22);
+        line-height: 1.45;
     }
 
-    /* Silky Ivory Concierge Chat Cards with Gold Accent */
+    /* Soft Clinical White Chat Cards */
     .stChatMessage {
-        background: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%) !important;
-        border: 1px solid #dfd9c8 !important;
-        border-left: 4px solid #b8923a !important;
-        border-radius: 8px !important;
-        padding: 15px 18px !important;
-        margin-bottom: 12px !important;
-        box-shadow: 0 6px 20px rgba(11, 34, 27, 0.05) !important;
-        transition: transform 0.18s ease, box-shadow 0.18s ease !important;
-    }
-
-    .stChatMessage:hover {
-        box-shadow: 0 8px 24px rgba(11, 34, 27, 0.08) !important;
+        background-color: #ffffff !important;
+        border: 1px solid #d6e6ea !important;
+        border-left: 4px solid #0e7c86 !important;
+        border-radius: 10px !important;
+        padding: 14px 18px !important;
+        margin-bottom: 10px !important;
+        box-shadow: 0 3px 12px rgba(16, 42, 54, 0.04) !important;
     }
 
     .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage div {
-        color: #0b221b !important;
+        color: #102a36 !important;
         font-size: 14.6px !important;
-        line-height: 1.62 !important;
+        line-height: 1.6 !important;
     }
 
     .stChatMessage strong {
-        color: #09241c !important;
+        color: #0b5d69 !important;
         font-weight: 700 !important;
     }
 
     .stChatMessage code {
-        background: #f5f0e1 !important;
-        color: #09241c !important;
-        border: 1px solid #d4af37 !important;
-        padding: 2px 8px !important;
-        border-radius: 4px !important;
-        font-weight: 700 !important;
+        background-color: #e6f4f6 !important;
+        color: #0b5d69 !important;
+        border: 1px solid #bce0e6 !important;
+        padding: 2px 7px !important;
+        border-radius: 5px !important;
+        font-weight: 600 !important;
     }
 
-    /* High-Contrast Labels & Manager Inputs */
+    /* Clean Labels & Form Inputs */
     label, .stMarkdown p, .stMarkdown li, .stTextInput label, .stSelectbox label, .stNumberInput label {
-        color: #0b221b !important;
+        color: #102a36 !important;
         font-weight: 600 !important;
     }
 
     [data-baseweb="input"] > div, [data-baseweb="select"] > div {
         background-color: #ffffff !important;
-        border: 1px solid #c9c1ab !important;
-        border-radius: 6px !important;
+        border: 1px solid #bfd6dc !important;
+        border-radius: 8px !important;
     }
 
-    /* 24K Gold-Trimmed Obsidian Executive Buttons */
+    /* Smooth Medical Teal Buttons */
     .stButton > button, .stDownloadButton > button {
-        background: linear-gradient(135deg, #123c2f 0%, #071e17 100%) !important;
-        color: #f7e3a1 !important;
-        border: 1.3px solid #d4af37 !important;
-        border-radius: 6px !important;
-        font-weight: 700 !important;
-        font-size: 0.88rem !important;
-        letter-spacing: 0.5px !important;
-        text-transform: uppercase !important;
-        padding: 0.62rem 1.2rem !important;
-        box-shadow: 0 6px 18px rgba(7, 30, 23, 0.22), inset 0 1px 0 rgba(255, 236, 179, 0.25) !important;
-        transition: all 0.22s ease !important;
+        background: linear-gradient(135deg, #0e7c86 0%, #0b5d69 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        font-size: 0.9rem !important;
+        padding: 0.58rem 1.15rem !important;
+        box-shadow: 0 4px 12px rgba(14, 124, 134, 0.18) !important;
+        transition: all 0.2s ease !important;
     }
 
     .stButton > button:hover, .stDownloadButton > button:hover {
-        background: linear-gradient(135deg, #195240 0%, #0d2e24 100%) !important;
-        color: #ffffff !important;
-        border-color: #f3d98b !important;
-        transform: translateY(-1px) !important;
-        box-shadow: 0 10px 24px rgba(7, 30, 23, 0.3) !important;
+        background: linear-gradient(135deg, #12919c 0%, #0d6c7a 100%) !important;
+        box-shadow: 0 6px 16px rgba(14, 124, 134, 0.25) !important;
     }
 
-    /* Bespoke Floating Concierge Input Bar */
-    [data-testid="stChatInput"] {
-        background-color: transparent !important;
-    }
+    /* Simple & Smooth Patient Chat Input */
     [data-testid="stChatInput"] textarea {
         background-color: #ffffff !important;
-        color: #0b221b !important;
-        border: 1.5px solid #b8923a !important;
-        border-radius: 8px !important;
+        color: #102a36 !important;
+        border: 1.5px solid #0e7c86 !important;
+        border-radius: 10px !important;
         font-size: 14.8px !important;
-        box-shadow: 0 6px 20px rgba(7, 30, 23, 0.08) !important;
+        box-shadow: 0 4px 14px rgba(16, 42, 54, 0.05) !important;
     }
     [data-testid="stChatInput"] textarea:focus {
-        border-color: #09241c !important;
-        box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35) !important;
+        border-color: #0b5d69 !important;
+        box-shadow: 0 0 0 2px rgba(14, 124, 134, 0.2) !important;
     }
     </style>
     """,
