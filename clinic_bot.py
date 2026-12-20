@@ -43,10 +43,10 @@ st.markdown(
         -webkit-font-smoothing: antialiased !important;
     }
 
-    /* Pure Clean Off-White Canvas */
+    /* Pure Clean Off-White Page — Zero Boxes */
     .stApp {
-        background: #fafcfd !important;
-        color: #102a36 !important;
+        background: #fcfcfb !important;
+        color: #111827 !important;
     }
 
     /* Hide Top GitHub / Streamlit Bars */
@@ -56,116 +56,117 @@ st.markdown(
     }
 
     .block-container {
-        padding-top: 0.9rem !important;
-        padding-bottom: 1.8rem !important;
+        padding-top: 1.4rem !important;
+        padding-bottom: 2rem !important;
         max-width: 720px !important;
     }
 
-    /* Top Coloured Clinic Header (No Heavy Box Borders) */
+    /* TOP CLINIC HEADER: ZERO BOX, ZERO BACKGROUND — ONLY LARGE LUXURY TEXT */
     .clinic-card {
-        background: linear-gradient(135deg, #0b4f64 0%, #11748c 100%);
-        border: none;
-        border-radius: 14px;
-        padding: 18px 22px;
-        margin-bottom: 18px;
-        box-shadow: 0 6px 20px rgba(11, 79, 100, 0.12);
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 4px 0 18px 0 !important;
+        margin-bottom: 18px !important;
+        border-bottom: 1.5px solid #e5e7eb !important;
     }
 
     .clinic-badge {
         display: inline-block;
-        background: rgba(255, 255, 255, 0.16);
-        color: #e0f5fa;
-        font-size: 0.65rem;
-        font-weight: 700;
-        letter-spacing: 1.2px;
-        text-transform: uppercase;
-        padding: 3px 10px;
-        border-radius: 20px;
-        margin-bottom: 7px;
+        background: transparent !important;
+        border: none !important;
+        color: #0f766e !important;
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 1.5px !important;
+        text-transform: uppercase !important;
+        padding: 0 !important;
+        margin-bottom: 6px !important;
     }
 
     .clinic-title {
-        color: #ffffff !important;
-        font-size: 1.42rem;
-        font-weight: 800;
-        margin: 0;
-        line-height: 1.22;
-        letter-spacing: -0.2px;
+        font-family: 'Playfair Display', Georgia, serif !important;
+        color: #0f172a !important;
+        font-size: 2.05rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        line-height: 1.2 !important;
+        letter-spacing: -0.3px !important;
     }
 
     .clinic-tagline {
-        color: #d6f0f6 !important;
-        font-size: 0.85rem;
-        font-weight: 500;
-        margin-top: 4px;
+        color: #334155 !important;
+        font-size: 1.05rem !important;
+        font-weight: 500 !important;
+        margin-top: 6px !important;
     }
 
     .clinic-meta {
-        color: #eaf7fa !important;
-        font-size: 0.77rem;
-        font-weight: 500;
-        margin-top: 10px;
-        padding-top: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.2);
-        line-height: 1.45;
+        color: #475569 !important;
+        font-size: 0.92rem !important;
+        font-weight: 500 !important;
+        margin-top: 10px !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+        line-height: 1.55 !important;
     }
 
-    /* ZERO BOXES / ZERO RECTANGLES BELOW — Pure Clean Flowing Text */
+    /* BOTTOM MESSAGES: ZERO BOXES — LARGE, SIMPLE & CRISP TEXT */
     .stChatMessage {
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
         border-radius: 0 !important;
-        padding: 6px 2px !important;
-        margin-bottom: 8px !important;
-        border-bottom: 1px solid #ebf1f4 !important;
+        padding: 8px 0 !important;
+        margin-bottom: 10px !important;
     }
 
     .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage div {
-        color: #102a36 !important;
-        font-size: 15px !important;
-        line-height: 1.65 !important;
+        color: #111827 !important;
+        font-size: 17px !important;
+        line-height: 1.7 !important;
     }
 
     .stChatMessage strong {
-        color: #0b4f64 !important;
+        color: #0f766e !important;
         font-weight: 700 !important;
     }
 
     .stChatMessage code {
-        background-color: #eaf4f7 !important;
-        color: #0b4f64 !important;
+        background: transparent !important;
+        color: #0f766e !important;
         border: none !important;
-        padding: 2px 7px !important;
-        border-radius: 5px !important;
+        padding: 0 3px !important;
+        font-size: 17px !important;
         font-weight: 700 !important;
     }
 
-    /* Clean Labels & Form Inputs */
+    /* Clean Large Form Labels */
     label, .stMarkdown p, .stMarkdown li, .stTextInput label, .stSelectbox label, .stNumberInput label {
-        color: #102a36 !important;
+        color: #111827 !important;
+        font-size: 16px !important;
         font-weight: 600 !important;
     }
 
-    /* Smooth Pill Buttons */
+    /* Simple Clean Buttons */
     .stButton > button, .stDownloadButton > button {
-        background: linear-gradient(135deg, #0b4f64 0%, #11748c 100%) !important;
+        background: #0f766e !important;
         color: #ffffff !important;
         border: none !important;
-        border-radius: 24px !important;
-        font-weight: 700 !important;
-        font-size: 0.88rem !important;
-        padding: 0.58rem 1.25rem !important;
-        box-shadow: 0 4px 12px rgba(11, 79, 100, 0.16) !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        font-size: 16px !important;
+        padding: 0.65rem 1.3rem !important;
     }
 
-    /* Clean Rounded Input Bar */
+    /* Clean Bottom Input */
     [data-testid="stChatInput"] textarea {
         background-color: #ffffff !important;
-        color: #102a36 !important;
-        border: 1.5px solid #bfd6de !important;
-        border-radius: 20px !important;
-        font-size: 14.8px !important;
+        color: #111827 !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 12px !important;
+        font-size: 16.5px !important;
     }
     </style>
     """,
