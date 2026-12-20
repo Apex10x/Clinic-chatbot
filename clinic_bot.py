@@ -39,151 +39,154 @@ st.markdown(
     @import url('https://googleapis.com');
 
     html, body, [class*="css"] {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
         -webkit-font-smoothing: antialiased !important;
     }
 
-    /* Calm Clinical Sky-White Canvas */
+    /* Ultra-Smooth Porcelain Medical Background */
     .stApp {
-        background: linear-gradient(180deg, #eef5f7 0%, #f7fafb 45%, #ffffff 100%) !important;
-        color: #102a36 !important;
+        background: linear-gradient(180deg, #edf3f6 0%, #f7fafb 50%, #ffffff 100%) !important;
+        color: #0b2530 !important;
     }
 
-    /* Hide Top Streamlit / GitHub Bars for Clean Hospital App Look */
+    /* Hide Top GitHub / Streamlit Bars for Pure App Experience */
     #MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {
         display: none !important;
         visibility: hidden !important;
     }
 
     .block-container {
-        padding-top: 1.1rem !important;
+        padding-top: 0.9rem !important;
         padding-bottom: 1.8rem !important;
-        max-width: 720px !important;
+        max-width: 740px !important;
     }
 
-    /* Clean Rectangular Medical & Doctor Header Card */
+    /* Sleek Horizontal Rectangular Clinic Banner */
     .clinic-card {
-        background: linear-gradient(135deg, #0b5d69 0%, #0e7c86 60%, #14969f 100%);
-        border: 1px solid #b8dde2;
-        border-radius: 12px;
-        padding: 18px 22px;
-        margin-bottom: 16px;
-        box-shadow: 0 8px 24px rgba(11, 93, 105, 0.12);
+        background: linear-gradient(120deg, #073242 0%, #0b4f64 55%, #116d82 100%);
+        border: 1px solid #9ecbd6;
+        border-top: 4px solid #38bdf8;
+        border-radius: 6px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        box-shadow: 0 8px 22px rgba(7, 50, 66, 0.14);
     }
 
     .clinic-badge {
         display: inline-block;
-        background: rgba(255, 255, 255, 0.18);
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        color: #ffffff;
-        font-size: 0.68rem;
+        background: rgba(56, 189, 248, 0.16);
+        border: 1px solid rgba(125, 211, 252, 0.45);
+        color: #bae6fd;
+        font-size: 0.62rem;
         font-weight: 700;
-        letter-spacing: 1px;
+        letter-spacing: 1.3px;
         text-transform: uppercase;
-        padding: 3px 10px;
-        border-radius: 6px;
-        margin-bottom: 8px;
+        padding: 2px 9px;
+        border-radius: 3px;
+        margin-bottom: 6px;
     }
 
     .clinic-title {
         color: #ffffff !important;
-        font-size: 1.42rem;
-        font-weight: 700;
+        font-size: 1.34rem;
+        font-weight: 800;
         margin: 0;
-        line-height: 1.25;
-        letter-spacing: -0.2px;
+        line-height: 1.22;
+        letter-spacing: -0.3px;
     }
 
     .clinic-tagline {
-        color: #d9f2f5 !important;
-        font-size: 0.86rem;
+        color: #cbe7ef !important;
+        font-size: 0.82rem;
         font-weight: 500;
-        margin-top: 4px;
+        margin-top: 3px;
+        letter-spacing: 0.1px;
     }
 
     .clinic-meta {
-        color: #eaf7f9 !important;
-        font-size: 0.79rem;
+        color: #e6f4f8 !important;
+        font-size: 0.76rem;
         font-weight: 500;
-        margin-top: 10px;
-        padding-top: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.22);
+        margin-top: 9px;
+        padding-top: 7px;
+        border-top: 1px solid rgba(255, 255, 255, 0.18);
         line-height: 1.45;
     }
 
-    /* Soft Clinical White Chat Cards */
+    /* Sharp Rectangular Clinical Chat Cards */
     .stChatMessage {
         background-color: #ffffff !important;
-        border: 1px solid #d6e6ea !important;
-        border-left: 4px solid #0e7c86 !important;
-        border-radius: 10px !important;
-        padding: 14px 18px !important;
+        border: 1px solid #d5e3e8 !important;
+        border-left: 4px solid #0b4f64 !important;
+        border-radius: 6px !important;
+        padding: 13px 17px !important;
         margin-bottom: 10px !important;
-        box-shadow: 0 3px 12px rgba(16, 42, 54, 0.04) !important;
+        box-shadow: 0 3px 10px rgba(11, 37, 48, 0.04) !important;
     }
 
     .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage div {
-        color: #102a36 !important;
-        font-size: 14.6px !important;
+        color: #0b2530 !important;
+        font-size: 14.5px !important;
         line-height: 1.6 !important;
     }
 
     .stChatMessage strong {
-        color: #0b5d69 !important;
+        color: #073242 !important;
         font-weight: 700 !important;
     }
 
     .stChatMessage code {
-        background-color: #e6f4f6 !important;
-        color: #0b5d69 !important;
-        border: 1px solid #bce0e6 !important;
+        background-color: #e6f3f7 !important;
+        color: #073242 !important;
+        border: 1px solid #b5d8e2 !important;
         padding: 2px 7px !important;
-        border-radius: 5px !important;
-        font-weight: 600 !important;
+        border-radius: 4px !important;
+        font-weight: 700 !important;
     }
 
-    /* Clean Labels & Form Inputs */
+    /* Crisp Labels & Manager Inputs */
     label, .stMarkdown p, .stMarkdown li, .stTextInput label, .stSelectbox label, .stNumberInput label {
-        color: #102a36 !important;
+        color: #0b2530 !important;
         font-weight: 600 !important;
     }
 
     [data-baseweb="input"] > div, [data-baseweb="select"] > div {
         background-color: #ffffff !important;
-        border: 1px solid #bfd6dc !important;
-        border-radius: 8px !important;
+        border: 1px solid #bad0d8 !important;
+        border-radius: 6px !important;
     }
 
-    /* Smooth Medical Teal Buttons */
+    /* Executive Sapphire-Teal Rectangular Buttons */
     .stButton > button, .stDownloadButton > button {
-        background: linear-gradient(135deg, #0e7c86 0%, #0b5d69 100%) !important;
+        background: linear-gradient(135deg, #0b4f64 0%, #073242 100%) !important;
         color: #ffffff !important;
-        border: none !important;
-        border-radius: 8px !important;
-        font-weight: 600 !important;
-        font-size: 0.9rem !important;
-        padding: 0.58rem 1.15rem !important;
-        box-shadow: 0 4px 12px rgba(14, 124, 134, 0.18) !important;
+        border: 1px solid #38bdf8 !important;
+        border-radius: 6px !important;
+        font-weight: 700 !important;
+        font-size: 0.88rem !important;
+        letter-spacing: 0.3px !important;
+        padding: 0.56rem 1.15rem !important;
+        box-shadow: 0 4px 14px rgba(7, 50, 66, 0.18) !important;
         transition: all 0.2s ease !important;
     }
 
     .stButton > button:hover, .stDownloadButton > button:hover {
-        background: linear-gradient(135deg, #12919c 0%, #0d6c7a 100%) !important;
-        box-shadow: 0 6px 16px rgba(14, 124, 134, 0.25) !important;
+        background: linear-gradient(135deg, #116d82 0%, #0b4f64 100%) !important;
+        box-shadow: 0 6px 18px rgba(7, 50, 66, 0.25) !important;
     }
 
-    /* Simple & Smooth Patient Chat Input */
+    /* Clean Rectangular Patient Input Bar */
     [data-testid="stChatInput"] textarea {
         background-color: #ffffff !important;
-        color: #102a36 !important;
-        border: 1.5px solid #0e7c86 !important;
-        border-radius: 10px !important;
-        font-size: 14.8px !important;
-        box-shadow: 0 4px 14px rgba(16, 42, 54, 0.05) !important;
+        color: #0b2530 !important;
+        border: 1.5px solid #0b4f64 !important;
+        border-radius: 6px !important;
+        font-size: 14.6px !important;
+        box-shadow: 0 4px 12px rgba(11, 37, 48, 0.05) !important;
     }
     [data-testid="stChatInput"] textarea:focus {
-        border-color: #0b5d69 !important;
-        box-shadow: 0 0 0 2px rgba(14, 124, 134, 0.2) !important;
+        border-color: #38bdf8 !important;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25) !important;
     }
     </style>
     """,
