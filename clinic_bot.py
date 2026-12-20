@@ -982,12 +982,12 @@ else:
         unsafe_allow_html=True,
     )
 
-    for msg in st.session_state.chat_history:
+for msg in st.session_state.chat_history:
         avatar = "🌿" if msg["role"] == "assistant" else "🧑"
         with st.chat_message(msg["role"], avatar=avatar):
             st.markdown(msg["content"])
 
-        if st.session_state.step == "completed" and st.session_state.get("latest_pdf"):
+    if st.session_state.step == "completed" and st.session_state.get("latest_pdf"):
         tkn_label = st.session_state.patient_data.get("token_no", "TKN-001")
         st.markdown(
             f"""
@@ -1019,8 +1019,6 @@ else:
             mime="application/pdf",
             use_container_width=True,
         )
-
-    user_reply = st.chat_input("Describe your symptom, surgery, dental concern, or reply...")
 
     if user_reply and user_reply.strip():
         clean_reply = user_reply.strip()
