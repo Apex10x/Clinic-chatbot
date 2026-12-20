@@ -43,7 +43,7 @@ st.markdown(
         -webkit-font-smoothing: antialiased !important;
     }
 
-    /* Pure Clean Off-White Page — Zero Boxes */
+    /* Pure Clean Off-White Canvas Below */
     .stApp {
         background: #fcfcfb !important;
         color: #111827 !important;
@@ -56,63 +56,68 @@ st.markdown(
     }
 
     .block-container {
-        padding-top: 1.4rem !important;
+        padding-top: 1rem !important;
         padding-bottom: 2rem !important;
-        max-width: 720px !important;
+        max-width: 740px !important;
     }
 
-    /* TOP CLINIC HEADER: ZERO BOX, ZERO BACKGROUND — ONLY LARGE LUXURY TEXT */
+    /* TOP BANNER: Luxury Hospital Photo Background + Clinic Name Overlay */
     .clinic-card {
-        background: transparent !important;
+        background:
+            linear-gradient(125deg, rgba(8, 42, 54, 0.88) 0%, rgba(13, 74, 88, 0.78) 55%, rgba(8, 42, 54, 0.86) 100%),
+            url('https://unsplash.com');
+        background-size: cover !important;
+        background-position: center !important;
         border: none !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        padding: 4px 0 18px 0 !important;
-        margin-bottom: 18px !important;
-        border-bottom: 1.5px solid #e5e7eb !important;
+        border-radius: 16px !important;
+        padding: 28px 26px !important;
+        margin-bottom: 22px !important;
+        box-shadow: 0 14px 34px rgba(8, 42, 54, 0.22) !important;
     }
 
     .clinic-badge {
         display: inline-block;
-        background: transparent !important;
-        border: none !important;
-        color: #0f766e !important;
-        font-size: 0.78rem !important;
+        background: rgba(255, 255, 255, 0.18) !important;
+        backdrop-filter: blur(6px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        color: #ffffff !important;
+        font-size: 0.68rem !important;
         font-weight: 700 !important;
-        letter-spacing: 1.5px !important;
+        letter-spacing: 1.4px !important;
         text-transform: uppercase !important;
-        padding: 0 !important;
-        margin-bottom: 6px !important;
+        padding: 4px 12px !important;
+        border-radius: 999px !important;
+        margin-bottom: 10px !important;
     }
 
     .clinic-title {
         font-family: 'Playfair Display', Georgia, serif !important;
-        color: #0f172a !important;
-        font-size: 2.05rem !important;
+        color: #ffffff !important;
+        font-size: 1.85rem !important;
         font-weight: 700 !important;
         margin: 0 !important;
         line-height: 1.2 !important;
-        letter-spacing: -0.3px !important;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35) !important;
     }
 
     .clinic-tagline {
-        color: #334155 !important;
-        font-size: 1.05rem !important;
+        color: #e0f2fe !important;
+        font-size: 0.96rem !important;
         font-weight: 500 !important;
         margin-top: 6px !important;
     }
 
     .clinic-meta {
-        color: #475569 !important;
-        font-size: 0.92rem !important;
+        color: #f0f9ff !important;
+        font-size: 0.84rem !important;
         font-weight: 500 !important;
-        margin-top: 10px !important;
-        padding-top: 0 !important;
-        border-top: none !important;
-        line-height: 1.55 !important;
+        margin-top: 14px !important;
+        padding-top: 10px !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
+        line-height: 1.5 !important;
     }
 
-    /* BOTTOM MESSAGES: ZERO BOXES — LARGE, SIMPLE & CRISP TEXT */
+    /* BOTTOM AREA: ZERO BOXES — ONLY LARGE, CLEAN & SIMPLE TEXT */
     .stChatMessage {
         background: transparent !important;
         border: none !important;
@@ -129,13 +134,13 @@ st.markdown(
     }
 
     .stChatMessage strong {
-        color: #0f766e !important;
+        color: #0d5c6e !important;
         font-weight: 700 !important;
     }
 
     .stChatMessage code {
         background: transparent !important;
-        color: #0f766e !important;
+        color: #0d5c6e !important;
         border: none !important;
         padding: 0 3px !important;
         font-size: 17px !important;
@@ -149,15 +154,16 @@ st.markdown(
         font-weight: 600 !important;
     }
 
-    /* Simple Clean Buttons */
+    /* Clean Rounded Action Buttons */
     .stButton > button, .stDownloadButton > button {
-        background: #0f766e !important;
+        background: linear-gradient(135deg, #0d5c6e 0%, #083b47 100%) !important;
         color: #ffffff !important;
         border: none !important;
-        border-radius: 8px !important;
+        border-radius: 10px !important;
         font-weight: 600 !important;
         font-size: 16px !important;
         padding: 0.65rem 1.3rem !important;
+        box-shadow: 0 6px 16px rgba(13, 92, 110, 0.2) !important;
     }
 
     /* Clean Bottom Input */
@@ -165,7 +171,7 @@ st.markdown(
         background-color: #ffffff !important;
         color: #111827 !important;
         border: 1.5px solid #cbd5e1 !important;
-        border-radius: 12px !important;
+        border-radius: 14px !important;
         font-size: 16.5px !important;
     }
     </style>
