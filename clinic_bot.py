@@ -483,12 +483,9 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
         if item.get("scope") in ("ALL", shop_id) and item.get("email"):
             recipients.add(item["email"].strip())
 
-    if not recipients:
-        return "Saved permanently (No recipient emails configured)."
-
-        gmail_webhook = st.secrets.get("GMAIL_WEBHOOK_URL", os.environ.get("GMAIL_WEBHOOK_URL", "")) if hasattr(st, "secrets") else ""
+    webhook_url = st.secrets.get("GMAIL_WEBHOOK_URL", "") if hasattr(st, "secrets") else ""
     try:
-        if gmail_webhook:
+        if webhook_url:
             hook_payload = {
                 "recipients": list(recipients),
                 "subject": subject,
@@ -497,7 +494,7 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
                 "pdf_name": pdf_filename if pdf_bytes else "",
             }
             req = urllib.request.Request(
-                gmail_webhook.strip(),
+                webhook_url.strip(),
                 data=json.dumps(hook_payload).encode("utf-8"),
                 headers={"Content-Type": "application/json"},
                 method="POST",
@@ -509,6 +506,7 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
             return "Saved permanently (Add GMAIL_WEBHOOK_URL in Secrets for email)"
     except Exception as e:
         return f"Saved permanently (Email error: {e})"
+        
         # ---------------------------------------------------------
 # 5. Specialists Directory, Fuzzy Auto-Correct & Validation
 # ---------------------------------------------------------
