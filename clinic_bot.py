@@ -39,128 +39,175 @@ st.markdown(
     @import url('https://googleapis.com');
 
     html, body, [class*="css"] {
-        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        -webkit-font-smoothing: antialiased !important;
     }
 
-    /* Ultra-Clean Alabaster Silk Background */
+    /* Warm Ivory Silk & Champagne Mist Canvas */
     .stApp {
-        background: linear-gradient(180deg, #eef3f0 0%, #f7f9f8 45%, #ffffff 100%) !important;
-        color: #0d261e !important;
+        background: radial-gradient(circle at 50% 0%, #f6f3ea 0%, #f3f6f4 48%, #ebeae4 100%) !important;
+        color: #0b221b !important;
     }
 
-    /* Hide Top Fork/GitHub Toolbar & Streamlit Branding for Pure App Look */
+    /* Hide All Default Streamlit / GitHub Bars for Pure Bespoke App Feel */
     #MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {
         display: none !important;
         visibility: hidden !important;
     }
 
-    /* Tighter Top Padding for Compact Rectangular Layout */
     .block-container {
-        padding-top: 1.1rem !important;
-        padding-bottom: 1.5rem !important;
-        max-width: 720px !important;
+        padding-top: 1.15rem !important;
+        padding-bottom: 2rem !important;
+        max-width: 740px !important;
     }
 
-    /* Sleek Rectangular Executive Clinic Banner */
+    /* Billion-Dollar Obsidian Emerald & 24K Gold Rectangular Plaque */
     .clinic-card {
-        background: linear-gradient(125deg, #071e17 0%, #0f362a 55%, #164939 100%);
-        border: 1.2px solid #d4af37;
-        border-left: 5px solid #d4af37;
-        border-radius: 10px;
-        padding: 15px 20px;
-        margin-bottom: 14px;
-        box-shadow: 0 10px 26px rgba(7, 30, 23, 0.16);
+        position: relative;
+        background: radial-gradient(120% 140% at 0% 0%, #154738 0%, #09241c 55%, #04130e 100%);
+        border: 1.5px solid #d4af37;
+        box-shadow:
+            0 18px 40px -10px rgba(4, 19, 14, 0.38),
+            inset 0 0 0 4px rgba(212, 175, 55, 0.14),
+            inset 0 1px 0 rgba(255, 236, 179, 0.35);
+        border-radius: 8px;
+        padding: 20px 24px;
+        margin-bottom: 18px;
     }
+
     .clinic-badge {
         display: inline-block;
-        background: rgba(212, 175, 55, 0.14);
-        border: 0.8px solid rgba(212, 175, 55, 0.45);
-        color: #f3d98b;
-        font-size: 0.66rem;
+        background: linear-gradient(90deg, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0.06) 100%);
+        border: 1px solid rgba(212, 175, 55, 0.55);
+        color: #f5df96;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        font-size: 0.64rem;
         font-weight: 700;
-        letter-spacing: 1.4px;
+        letter-spacing: 1.8px;
         text-transform: uppercase;
-        padding: 2px 9px;
-        border-radius: 4px;
-        margin-bottom: 6px;
+        padding: 3px 11px;
+        border-radius: 3px;
+        margin-bottom: 9px;
     }
+
     .clinic-title {
         font-family: 'Cormorant Garamond', Georgia, serif !important;
         color: #ffffff !important;
-        font-size: 1.48rem;
+        font-size: 1.68rem;
         font-weight: 700;
         margin: 0;
-        line-height: 1.18;
-        letter-spacing: 0.2px;
-    }
-    .clinic-tagline {
-        color: #dfca8c !important;
-        font-size: 0.81rem;
-        font-weight: 500;
-        margin-top: 3px;
-    }
-    .clinic-meta {
-        color: #c5ddd4 !important;
-        font-size: 0.77rem;
-        margin-top: 8px;
-        padding-top: 7px;
-        border-top: 1px solid rgba(212, 175, 55, 0.22);
-        line-height: 1.45;
+        line-height: 1.15;
+        letter-spacing: 0.3px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
 
-    /* Crisp Rectangular Chat Cards */
+    .clinic-tagline {
+        font-family: 'Cormorant Garamond', Georgia, serif !important;
+        font-style: italic;
+        color: #e6cf8b !important;
+        font-size: 1.02rem;
+        font-weight: 600;
+        margin-top: 4px;
+        letter-spacing: 0.2px;
+    }
+
+    .clinic-meta {
+        color: #c9dfd6 !important;
+        font-size: 0.78rem;
+        font-weight: 500;
+        margin-top: 11px;
+        padding-top: 9px;
+        border-top: 1px solid rgba(212, 175, 55, 0.28);
+        line-height: 1.5;
+        letter-spacing: 0.15px;
+    }
+
+    /* Silky Ivory Concierge Chat Cards with Gold Accent */
     .stChatMessage {
-        background-color: #ffffff !important;
-        border: 1px solid #d7e5df !important;
-        border-left: 3.5px solid #164939 !important;
-        border-radius: 10px !important;
-        padding: 13px 16px !important;
-        margin-bottom: 10px !important;
-        box-shadow: 0 3px 12px rgba(7, 30, 23, 0.04) !important;
+        background: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%) !important;
+        border: 1px solid #dfd9c8 !important;
+        border-left: 4px solid #b8923a !important;
+        border-radius: 8px !important;
+        padding: 15px 18px !important;
+        margin-bottom: 12px !important;
+        box-shadow: 0 6px 20px rgba(11, 34, 27, 0.05) !important;
+        transition: transform 0.18s ease, box-shadow 0.18s ease !important;
     }
+
+    .stChatMessage:hover {
+        box-shadow: 0 8px 24px rgba(11, 34, 27, 0.08) !important;
+    }
+
     .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage div {
-        color: #0d261e !important;
-        font-size: 14.5px !important;
-        line-height: 1.58 !important;
+        color: #0b221b !important;
+        font-size: 14.6px !important;
+        line-height: 1.62 !important;
     }
+
+    .stChatMessage strong {
+        color: #09241c !important;
+        font-weight: 700 !important;
+    }
+
     .stChatMessage code {
-        background-color: #eaf3ef !important;
-        color: #071e17 !important;
-        border: 1px solid #c5ddd4 !important;
-        padding: 1px 7px !important;
+        background: #f5f0e1 !important;
+        color: #09241c !important;
+        border: 1px solid #d4af37 !important;
+        padding: 2px 8px !important;
         border-radius: 4px !important;
         font-weight: 700 !important;
     }
 
-    /* Clean Labels & Form Inputs */
+    /* High-Contrast Labels & Manager Inputs */
     label, .stMarkdown p, .stMarkdown li, .stTextInput label, .stSelectbox label, .stNumberInput label {
-        color: #0d261e !important;
+        color: #0b221b !important;
         font-weight: 600 !important;
     }
 
-    /* Luxury Gold-Trimmed Rectangular Buttons */
-    .stButton > button, .stDownloadButton > button {
-        background: linear-gradient(135deg, #0f362a 0%, #071e17 100%) !important;
-        color: #f7e3a1 !important;
-        border: 1.2px solid #d4af37 !important;
-        border-radius: 8px !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.3px !important;
-        padding: 0.55rem 1.1rem !important;
-        box-shadow: 0 4px 14px rgba(7, 30, 23, 0.14) !important;
-    }
-    .stButton > button:hover, .stDownloadButton > button:hover {
-        background: linear-gradient(135deg, #164939 0%, #0f362a 100%) !important;
-        color: #ffffff !important;
+    [data-baseweb="input"] > div, [data-baseweb="select"] > div {
+        background-color: #ffffff !important;
+        border: 1px solid #c9c1ab !important;
+        border-radius: 6px !important;
     }
 
-    /* Sleek Rectangular Chat Input Box */
+    /* 24K Gold-Trimmed Obsidian Executive Buttons */
+    .stButton > button, .stDownloadButton > button {
+        background: linear-gradient(135deg, #123c2f 0%, #071e17 100%) !important;
+        color: #f7e3a1 !important;
+        border: 1.3px solid #d4af37 !important;
+        border-radius: 6px !important;
+        font-weight: 700 !important;
+        font-size: 0.88rem !important;
+        letter-spacing: 0.5px !important;
+        text-transform: uppercase !important;
+        padding: 0.62rem 1.2rem !important;
+        box-shadow: 0 6px 18px rgba(7, 30, 23, 0.22), inset 0 1px 0 rgba(255, 236, 179, 0.25) !important;
+        transition: all 0.22s ease !important;
+    }
+
+    .stButton > button:hover, .stDownloadButton > button:hover {
+        background: linear-gradient(135deg, #195240 0%, #0d2e24 100%) !important;
+        color: #ffffff !important;
+        border-color: #f3d98b !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 10px 24px rgba(7, 30, 23, 0.3) !important;
+    }
+
+    /* Bespoke Floating Concierge Input Bar */
+    [data-testid="stChatInput"] {
+        background-color: transparent !important;
+    }
     [data-testid="stChatInput"] textarea {
         background-color: #ffffff !important;
-        color: #0d261e !important;
-        border: 1.5px solid #164939 !important;
-        border-radius: 10px !important;
-        font-size: 14.5px !important;
+        color: #0b221b !important;
+        border: 1.5px solid #b8923a !important;
+        border-radius: 8px !important;
+        font-size: 14.8px !important;
+        box-shadow: 0 6px 20px rgba(7, 30, 23, 0.08) !important;
+    }
+    [data-testid="stChatInput"] textarea:focus {
+        border-color: #09241c !important;
+        box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35) !important;
     }
     </style>
     """,
