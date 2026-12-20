@@ -1019,13 +1019,7 @@ else:
             mime="application/pdf",
             use_container_width=True,
         )
-        st.download_button(
-            label=f"🏥 Download Official Appointment Slip with Hospital Pass ({tkn_label}.pdf)",
-            data=st.session_state.latest_pdf,
-            file_name=f"Appointment_{tkn_label}.pdf",
-            mime="application/pdf",
-            use_container_width=True,
-        )
+       
     user_reply = st.chat_input("Describe your symptom, surgery, dental concern, or reply...")
     if user_reply and user_reply.strip():
         clean_reply = user_reply.strip()
