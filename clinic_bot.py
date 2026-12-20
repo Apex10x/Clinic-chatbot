@@ -485,11 +485,12 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
     if not recipients:
         return "Saved permanently (No recipient emails configured)."
 
-    smtp_host = "smtp." + "gmail.com"
+    smtp_host = "smtp.gmail." + "com"
     try:
-        with smtplib.SMTP(smtp_host, 587, timeout=15) as server:
+        context = ssl.create_default_context()
+        with smtplib.SMTP(smtp_host, 587, timeout=20) as server:
             server.ehlo()
-            server.starttls()
+            server.starttls(context=context)
             server.ehlo()
             server.login(chosen_sender.strip(), chosen_password.replace(" ", "").strip())
             
