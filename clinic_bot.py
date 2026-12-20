@@ -955,39 +955,11 @@ if portal_mode in {"manager", "doctor"}:
                     monthly_pdf = create_official_pdf(shop_dummy_record, bill_info=monthly_bill_info)
                     st.session_state.monthly_shop_pdf = monthly_pdf
                     st.session_state.monthly_shop_pdf_name = f"Monthly_Bill_{manage_shop_id.replace(' ', '_')}_{monthly_inv_id}.pdf"
+                    bills_db.append({"bill_id": monthly_inv_id, "booking_id": "MONTHLY-SUB", "shop_id": manage_shop_id, "patient_name": target["name"], "service": f"Monthly Bill ({billing_month})", "subtotal": monthly_fee, "discount_pct": shop_disc_pct, "discount": shop_disc_val, "final_total": shop_net_monthly, "status": "SENT TO SHOP", "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
+                    save_json_file(BILLS_FILE, bills_db)
+                    m_mail_res = dispatch_master_emails(subject=f"Monthly Clinic Bill [{billing_month}] - {target['name']} (${shop_net_monthly:,.2f})", body_text=f"MONTHLY CLINIC NETWORK INVOICE\nShop: {target['name']} ({manage_shop_id})\nBilling Month: {billing_month}\nInvoice ID: {monthly_inv_id}\nMonthly Plan: ${monthly_fee:,.2f}\nDiscount: -${shop_disc_val:,.2f} ({shop_disc_pct}%)\nNet Payable: ${shop_net_monthly:,.2f}\n", pdf_bytes=monthly_pdf, pdf_filename=st.session_state.monthly_shop_pdf_name, shop_id=manage_shop_id, extra_to=shop_owner_email)
+                    st.success(f"✅ Sent to {manage_shop_id} Only! {m_mail_res}")
                     
-                    bills_db.append({
-                    "bill_id": monthly_inv_id,
-                    "booking_id": "MONTHLY-SUB",
-                    "shop_id": manage_shop_id,
-                    "patient_name": target["name"],
-                    "service": f"Monthly Bill ({billing_month})",
-                    "subtotal": monthly_fee,
-                    "discount_pct": shop_disc_pct,
-                    "discount": shop_disc_val,
-                    "final_total": shop_net_monthly,
-                    "status": "SENT TO SHOP",
-                    "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                })
-                save_json_file(BILLS_FILE, bills_db)
-
-                m_mail_res = dispatch_master_emails(
-                    subject=f"Monthly Clinic Bill [{billing_month}] - {target['name']} (${shop_net_monthly:,.2f})",
-                    body_text=(
-                        f"MONTHLY CLINIC NETWORK INVOICE\n"
-                        f"Shop         : {target['name']} ({manage_shop_id})\n"
-                        f"Billing Month: {billing_month}\n"
-                        f"Invoice ID   : {monthly_inv_id}\n"
-                        f"Monthly Plan : ${monthly_fee:,.2f}\n"
-                        f"Discount     : -${shop_disc_val:,.2f} ({shop_disc_pct}%)\n"
-                        f"Net Payable  : ${shop_net_monthly:,.2f}\n"
-                    ),
-                    pdf_bytes=monthly_pdf,
-                    pdf_filename=st.session_state.monthly_shop_pdf_name,
-                    shop_id=manage_shop_id,
-                    extra_to=shop_owner_email,
-                )
-                st.success(f"✅ Sent to {manage_shop_id} Only! {m_mail_res}")
 
             if send_all_clicked:
                 sent_shops_count = 0
