@@ -43,7 +43,7 @@ st.markdown(
         -webkit-font-smoothing: antialiased !important;
     }
 
-    /* Pure Clean Off-White Canvas Below */
+    /* Pure Clean Off-White Page Below */
     .stApp {
         background: #fcfcfb !important;
         color: #111827 !important;
@@ -61,25 +61,31 @@ st.markdown(
         max-width: 740px !important;
     }
 
-    /* TOP BANNER: Luxury Hospital Photo Background + Clinic Name Overlay */
+    /* TOP BANNER: REAL HOSPITAL INTERIOR PHOTO + CLINIC NAME OVERLAY */
     .clinic-card {
-        background:
-            linear-gradient(125deg, rgba(8, 42, 54, 0.88) 0%, rgba(13, 74, 88, 0.78) 55%, rgba(8, 42, 54, 0.86) 100%),
-            url('https://unsplash.com');
+        background-image:
+            linear-gradient(180deg, rgba(6, 28, 38, 0.45) 0%, rgba(6, 28, 38, 0.78) 100%),
+            url("https://unsplash.com") !important;
         background-size: cover !important;
-        background-position: center !important;
+        background-position: center center !important;
+        background-repeat: no-repeat !important;
+        min-height: 185px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-end !important;
         border: none !important;
         border-radius: 16px !important;
-        padding: 28px 26px !important;
+        padding: 24px 26px !important;
         margin-bottom: 22px !important;
-        box-shadow: 0 14px 34px rgba(8, 42, 54, 0.22) !important;
+        box-shadow: 0 14px 32px rgba(6, 28, 38, 0.22) !important;
     }
 
     .clinic-badge {
         display: inline-block;
-        background: rgba(255, 255, 255, 0.18) !important;
-        backdrop-filter: blur(6px) !important;
-        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        width: fit-content;
+        background: rgba(255, 255, 255, 0.22) !important;
+        backdrop-filter: blur(8px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.4) !important;
         color: #ffffff !important;
         font-size: 0.68rem !important;
         font-weight: 700 !important;
@@ -93,28 +99,30 @@ st.markdown(
     .clinic-title {
         font-family: 'Playfair Display', Georgia, serif !important;
         color: #ffffff !important;
-        font-size: 1.85rem !important;
+        font-size: 1.9rem !important;
         font-weight: 700 !important;
         margin: 0 !important;
         line-height: 1.2 !important;
-        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35) !important;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6) !important;
     }
 
     .clinic-tagline {
-        color: #e0f2fe !important;
+        color: #f1f5f9 !important;
         font-size: 0.96rem !important;
         font-weight: 500 !important;
-        margin-top: 6px !important;
+        margin-top: 5px !important;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55) !important;
     }
 
     .clinic-meta {
-        color: #f0f9ff !important;
+        color: #ffffff !important;
         font-size: 0.84rem !important;
         font-weight: 500 !important;
-        margin-top: 14px !important;
+        margin-top: 12px !important;
         padding-top: 10px !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.3) !important;
         line-height: 1.5 !important;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5) !important;
     }
 
     /* BOTTOM AREA: ZERO BOXES — ONLY LARGE, CLEAN & SIMPLE TEXT */
