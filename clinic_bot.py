@@ -200,7 +200,7 @@ st.markdown(
 # ---------------------------------------------------------
 def _github_sync_save(filepath: str, json_text: str):
     token = st.secrets.get("GITHUB_TOKEN", "") if hasattr(st, "secrets") else ""
-    repo = st.secrets.get("GITHUB_REPO", GITHUB_REPO) if hasattr(st, "secrets") else GITHUB_REPO
+    repo = "Apex10x/Clinic-chatbot"
     if not token or not repo:
         return
     api_base = "https://api.github." + "com/repos/"
