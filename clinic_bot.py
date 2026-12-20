@@ -852,7 +852,7 @@ if portal_mode == "manager":
 
     elif entered_key:
         st.error("Access Denied: Invalid Super Admin Key or Clinic Branch PIN")
-        else:
+else:
     selected_shop_id = resolve_clinic_from_url()
 
     if "chat_history" not in st.session_state or st.session_state.get("active_shop") != selected_shop_id:
