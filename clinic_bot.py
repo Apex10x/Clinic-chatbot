@@ -824,32 +824,32 @@ if portal_mode == "manager":
                     st.error("Enter valid Gmail and 16-digit App Password.")
 
             if sender_pool_db:
-                for idx_s, s_item in enumerate(sender_pool_db):
-                    st.caption(f"Sender {idx_s + 1}: `{s_item['email']}` → Scope: `{s_item['scope']}`")
-    
-            st.divider()
-    
-            st.markdown("### 4. Private Patient Records")
-            shop_bookings = [b for b in bookings_db if b.get("shop_id") == manage_shop_id]
-            csv_buf = io.StringIO()
-            writer = csv.writer(csv_buf)
-            writer.writerow(["Token", "Clinic", "Patient", "Age_Gender", "Phone", "Issue", "Doctor", "Date", "Time"])
-            for b in shop_bookings:
-                writer.writerow([b.get("token_no", ""), b.get("shop_id", ""), b.get("name", ""), b.get("age_gender", ""), b.get("phone", ""), b.get("issue", ""), b.get("doctor", ""), b.get("date", ""), b.get("time", "")])
-            st.download_button(label=f"📥 Download {manage_shop_id} Private Excel/CSV", data=csv_buf.getvalue().encode("utf-8"), file_name=f"{manage_shop_id.replace(' ', '_')}_Records.csv", mime="text/csv", use_container_width=True)
-            for b in reversed(shop_bookings[-10:]):
-                st.markdown(f"- **{b.get('token_no', 'TKN')}** • **{b['name']}** ({b['age_gender']}) • +1 {b['phone']} • {b['issue'] or 'Consultation'} • {b['date']} ({b['time']})")
-    
-            st.divider()
-    
-            st.markdown("### 5. Generated Clinic Website Link (Clinic Name-Wise)")
-            saved_slug = shops_db[manage_shop_id].get("slug", make_clean_slug(shops_db[manage_shop_id]["name"], target["shop_no"]))
-            default_live_url = "https://" + "clinic-chatbot-9xk64x29ylh9gozrsod7.streamlit.app"
-            base_app_url = st.text_input("Your Main Streamlit Website URL", value=default_live_url).rstrip("/")
-            clinic_wise_url = f"{base_app_url}/?clinic={saved_slug}"
-            st.success(f"🌐 **Live Website Link for {shops_db[manage_shop_id]['name']}:**")
-            st.code(clinic_wise_url, language="text")
-            st.caption(f"Backup Shop Number Link: `{base_app_url}/?shop={target['shop_no']}`")
+            for idx_s, s_item in enumerate(sender_pool_db):
+                st.caption(f"Sender {idx_s + 1}: `{s_item['email']}` → Scope: `{s_item['scope']}`")
+
+        st.divider()
+
+        st.markdown("### 4. Private Patient Records")
+        shop_bookings = [b for b in bookings_db if b.get("shop_id") == manage_shop_id]
+        csv_buf = io.StringIO()
+        writer = csv.writer(csv_buf)
+        writer.writerow(["Token", "Clinic", "Patient", "Age_Gender", "Phone", "Issue", "Doctor", "Date", "Time"])
+        for b in shop_bookings:
+            writer.writerow([b.get("token_no", ""), b.get("shop_id", ""), b.get("name", ""), b.get("age_gender", ""), b.get("phone", ""), b.get("issue", ""), b.get("doctor", ""), b.get("date", ""), b.get("time", "")])
+        st.download_button(label=f"📥 Download {manage_shop_id} Private Excel/CSV", data=csv_buf.getvalue().encode("utf-8"), file_name=f"{manage_shop_id.replace(' ', '_')}_Records.csv", mime="text/csv", use_container_width=True)
+        for b in reversed(shop_bookings[-10:]):
+            st.markdown(f"- **{b.get('token_no', 'TKN')}** • **{b['name']}** ({b['age_gender']}) • +1 {b['phone']} • {b['issue'] or 'Consultation'} • {b['date']} ({b['time']})")
+
+        st.divider()
+
+        st.markdown("### 5. Generated Clinic Website Link (Clinic Name-Wise)")
+        saved_slug = shops_db[manage_shop_id].get("slug", make_clean_slug(shops_db[manage_shop_id]["name"], target["shop_no"]))
+        default_live_url = "https://" + "clinic-chatbot-9xk64x29ylh9gozrsod7.streamlit.app"
+        base_app_url = st.text_input("Your Main Streamlit Website URL", value=default_live_url).rstrip("/")
+        clinic_wise_url = f"{base_app_url}/?clinic={saved_slug}"
+        st.success(f"🌐 **Live Website Link for {shops_db[manage_shop_id]['name']}:**")
+        st.code(clinic_wise_url, language="text")
+        st.caption(f"Backup Shop Number Link: `{base_app_url}/?shop={target['shop_no']}`")
 
     elif entered_key:
         st.error("Access Denied: Invalid Super Admin Key or Clinic Branch PIN")
