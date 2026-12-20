@@ -43,13 +43,13 @@ st.markdown(
         -webkit-font-smoothing: antialiased !important;
     }
 
-    /* Ultra-Smooth Porcelain Medical Background */
+    /* Pure Clean Off-White Canvas */
     .stApp {
-        background: linear-gradient(180deg, #edf3f6 0%, #f7fafb 50%, #ffffff 100%) !important;
-        color: #0b2530 !important;
+        background: #fafcfd !important;
+        color: #102a36 !important;
     }
 
-    /* Hide Top GitHub / Streamlit Bars for Pure App Experience */
+    /* Hide Top GitHub / Streamlit Bars */
     #MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {
         display: none !important;
         visibility: hidden !important;
@@ -58,135 +58,114 @@ st.markdown(
     .block-container {
         padding-top: 0.9rem !important;
         padding-bottom: 1.8rem !important;
-        max-width: 740px !important;
+        max-width: 720px !important;
     }
 
-    /* Sleek Horizontal Rectangular Clinic Banner */
+    /* Top Coloured Clinic Header (No Heavy Box Borders) */
     .clinic-card {
-        background: linear-gradient(120deg, #073242 0%, #0b4f64 55%, #116d82 100%);
-        border: 1px solid #9ecbd6;
-        border-top: 4px solid #38bdf8;
-        border-radius: 6px;
-        padding: 14px 18px;
-        margin-bottom: 14px;
-        box-shadow: 0 8px 22px rgba(7, 50, 66, 0.14);
+        background: linear-gradient(135deg, #0b4f64 0%, #11748c 100%);
+        border: none;
+        border-radius: 14px;
+        padding: 18px 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 6px 20px rgba(11, 79, 100, 0.12);
     }
 
     .clinic-badge {
         display: inline-block;
-        background: rgba(56, 189, 248, 0.16);
-        border: 1px solid rgba(125, 211, 252, 0.45);
-        color: #bae6fd;
-        font-size: 0.62rem;
+        background: rgba(255, 255, 255, 0.16);
+        color: #e0f5fa;
+        font-size: 0.65rem;
         font-weight: 700;
-        letter-spacing: 1.3px;
+        letter-spacing: 1.2px;
         text-transform: uppercase;
-        padding: 2px 9px;
-        border-radius: 3px;
-        margin-bottom: 6px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        margin-bottom: 7px;
     }
 
     .clinic-title {
         color: #ffffff !important;
-        font-size: 1.34rem;
+        font-size: 1.42rem;
         font-weight: 800;
         margin: 0;
         line-height: 1.22;
-        letter-spacing: -0.3px;
+        letter-spacing: -0.2px;
     }
 
     .clinic-tagline {
-        color: #cbe7ef !important;
-        font-size: 0.82rem;
+        color: #d6f0f6 !important;
+        font-size: 0.85rem;
         font-weight: 500;
-        margin-top: 3px;
-        letter-spacing: 0.1px;
+        margin-top: 4px;
     }
 
     .clinic-meta {
-        color: #e6f4f8 !important;
-        font-size: 0.76rem;
+        color: #eaf7fa !important;
+        font-size: 0.77rem;
         font-weight: 500;
-        margin-top: 9px;
-        padding-top: 7px;
-        border-top: 1px solid rgba(255, 255, 255, 0.18);
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
         line-height: 1.45;
     }
 
-    /* Sharp Rectangular Clinical Chat Cards */
+    /* ZERO BOXES / ZERO RECTANGLES BELOW — Pure Clean Flowing Text */
     .stChatMessage {
-        background-color: #ffffff !important;
-        border: 1px solid #d5e3e8 !important;
-        border-left: 4px solid #0b4f64 !important;
-        border-radius: 6px !important;
-        padding: 13px 17px !important;
-        margin-bottom: 10px !important;
-        box-shadow: 0 3px 10px rgba(11, 37, 48, 0.04) !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 6px 2px !important;
+        margin-bottom: 8px !important;
+        border-bottom: 1px solid #ebf1f4 !important;
     }
 
     .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage div {
-        color: #0b2530 !important;
-        font-size: 14.5px !important;
-        line-height: 1.6 !important;
+        color: #102a36 !important;
+        font-size: 15px !important;
+        line-height: 1.65 !important;
     }
 
     .stChatMessage strong {
-        color: #073242 !important;
+        color: #0b4f64 !important;
         font-weight: 700 !important;
     }
 
     .stChatMessage code {
-        background-color: #e6f3f7 !important;
-        color: #073242 !important;
-        border: 1px solid #b5d8e2 !important;
+        background-color: #eaf4f7 !important;
+        color: #0b4f64 !important;
+        border: none !important;
         padding: 2px 7px !important;
-        border-radius: 4px !important;
+        border-radius: 5px !important;
         font-weight: 700 !important;
     }
 
-    /* Crisp Labels & Manager Inputs */
+    /* Clean Labels & Form Inputs */
     label, .stMarkdown p, .stMarkdown li, .stTextInput label, .stSelectbox label, .stNumberInput label {
-        color: #0b2530 !important;
+        color: #102a36 !important;
         font-weight: 600 !important;
     }
 
-    [data-baseweb="input"] > div, [data-baseweb="select"] > div {
-        background-color: #ffffff !important;
-        border: 1px solid #bad0d8 !important;
-        border-radius: 6px !important;
-    }
-
-    /* Executive Sapphire-Teal Rectangular Buttons */
+    /* Smooth Pill Buttons */
     .stButton > button, .stDownloadButton > button {
-        background: linear-gradient(135deg, #0b4f64 0%, #073242 100%) !important;
+        background: linear-gradient(135deg, #0b4f64 0%, #11748c 100%) !important;
         color: #ffffff !important;
-        border: 1px solid #38bdf8 !important;
-        border-radius: 6px !important;
+        border: none !important;
+        border-radius: 24px !important;
         font-weight: 700 !important;
         font-size: 0.88rem !important;
-        letter-spacing: 0.3px !important;
-        padding: 0.56rem 1.15rem !important;
-        box-shadow: 0 4px 14px rgba(7, 50, 66, 0.18) !important;
-        transition: all 0.2s ease !important;
+        padding: 0.58rem 1.25rem !important;
+        box-shadow: 0 4px 12px rgba(11, 79, 100, 0.16) !important;
     }
 
-    .stButton > button:hover, .stDownloadButton > button:hover {
-        background: linear-gradient(135deg, #116d82 0%, #0b4f64 100%) !important;
-        box-shadow: 0 6px 18px rgba(7, 50, 66, 0.25) !important;
-    }
-
-    /* Clean Rectangular Patient Input Bar */
+    /* Clean Rounded Input Bar */
     [data-testid="stChatInput"] textarea {
         background-color: #ffffff !important;
-        color: #0b2530 !important;
-        border: 1.5px solid #0b4f64 !important;
-        border-radius: 6px !important;
-        font-size: 14.6px !important;
-        box-shadow: 0 4px 12px rgba(11, 37, 48, 0.05) !important;
-    }
-    [data-testid="stChatInput"] textarea:focus {
-        border-color: #38bdf8 !important;
-        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25) !important;
+        color: #102a36 !important;
+        border: 1.5px solid #bfd6de !important;
+        border-radius: 20px !important;
+        font-size: 14.8px !important;
     }
     </style>
     """,
