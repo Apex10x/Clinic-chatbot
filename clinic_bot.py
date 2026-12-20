@@ -302,37 +302,60 @@ sender_pool_db = load_json_file(SENDER_POOL_FILE, [])
 def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
     pdf = FPDF()
     pdf.add_page()
-    pdf.set_fill_color(13, 46, 36)
-    pdf.rect(10, 10, 190, 30, "F")
-    pdf.set_draw_color(200, 162, 88)
-    pdf.set_line_width(0.7)
-    pdf.rect(10, 10, 190, 30, "D")
 
-    pdf.set_text_color(246, 223, 158)
-    pdf.set_font("Helvetica", "B", 14)
-    pdf.set_xy(10, 14)
-    safe_clinic = record["shop_name"].encode("latin-1", "replace").decode("latin-1")
-    pdf.cell(190, 8, safe_clinic, align="C", ln=True)
+    # 1. TOP HOSPITAL ARCHITECTURAL BANNER (Matching Website Header Look)
+    pdf.set_fill_color(8, 42, 54)
+    pdf.rect(10, 10, 190, 38, "F")
 
+    # Subtle Medical Teal Accent Strip & Clean Border
+    pdf.set_fill_color(13, 92, 110)
+    pdf.rect(10, 10, 190, 5, "F")
+    pdf.set_draw_color(180, 215, 224)
+    pdf.set_line_width(0.4)
+    pdf.rect(10, 10, 190, 38, "D")
+
+    # Verified Practice Pill Text
+    pdf.set_text_color(186, 230, 253)
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.set_xy(16, 17)
+    doc_badge = "OFFICIAL CLINIC BILL & RECEIPT" if bill_info else "24X7 VERIFIED CLINIC APPOINTMENT & TOKEN SLIP"
+    pdf.cell(178, 5, doc_badge, ln=True)
+
+    # Clinic Name (Large Serif-Style Bold White Title)
     pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Helvetica", "", 9.5)
-    doc_type = "OFFICIAL CLINIC BILL & RECEIPT" if bill_info else "OFFICIAL APPOINTMENT & TOKEN SLIP"
-    pdf.cell(190, 6, f"{record['shop_id']}  |  {doc_type}", align="C", ln=True)
+    pdf.set_font("Times", "B", 18)
+    pdf.set_x(16)
+    safe_clinic = record["shop_name"].encode("latin-1", "replace").decode("latin-1")
+    pdf.cell(178, 9, safe_clinic, ln=True)
 
-    pdf.set_text_color(20, 20, 20)
-    pdf.set_xy(12, 46)
-    pdf.set_font("Helvetica", "B", 11)
+    # Clinic Address / Subtitle Line
+    shop_meta = shops_db.get(record["shop_id"], {})
+    addr_line = f"{shop_meta.get('address', '')}  |  {shop_meta.get('phone', '')}  |  {record['shop_id']}"
+    safe_addr = addr_line.encode("latin-1", "replace").decode("latin-1")
+    pdf.set_text_color(224, 242, 254)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.set_x(16)
+    pdf.cell(178, 6, safe_addr, ln=True)
+
+    # 2. TOKEN & SLIP ID BAR (Clean Typographic Row — No Heavy Boxes)
     token_str = record.get("token_no", "TKN-001")
-    pdf.cell(95, 7, f"Token: {token_str}  |  ID: {record['booking_id']}")
+    pdf.set_xy(14, 54)
+    pdf.set_text_color(13, 92, 110)
+    pdf.set_font("Helvetica", "B", 13)
+    pdf.cell(95, 8, f"TOKEN: {token_str}")
+
+    pdf.set_text_color(71, 85, 105)
     pdf.set_font("Helvetica", "", 9.5)
-    pdf.cell(90, 7, f"Date: {datetime.now().strftime('%m/%d/%Y %I:%M %p')}", align="R", ln=True)
+    pdf.cell(87, 8, f"Slip ID: {record['booking_id']}  |  {datetime.now().strftime('%m/%d/%Y %I:%M %p')}", align="R", ln=True)
 
-    pdf.line(10, 54, 200, 54)
-    pdf.ln(4)
+    # Clean Horizontal Divider Line
+    pdf.set_draw_color(203, 213, 225)
+    pdf.set_line_width(0.3)
+    pdf.line(14, 64, 196, 64)
+    pdf.ln(6)
 
+    # 3. CLEAN FLOWING PATIENT & APPOINTMENT DETAILS (Zero Clutter)
     details = [
-        ("Clinic Name", f"{record['shop_name']} ({record['shop_id']})"),
-        ("Token Number", token_str),
         ("Patient Name", record["name"]),
         ("Age & Gender", record["age_gender"]),
         ("Phone Number", f"+1 {record['phone']}"),
@@ -345,42 +368,54 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
 
     for label, val in details:
         safe_val = str(val).encode("latin-1", "replace").decode("latin-1")
-        pdf.set_x(14)
-        pdf.set_font("Helvetica", "B", 10)
-        pdf.cell(52, 7.5, f"{label}:", border=0)
-        pdf.set_font("Helvetica", "", 10)
-        pdf.multi_cell(128, 7.5, safe_val, border=0)
-
-    if bill_info:
-        pdf.ln(3)
-        pdf.set_fill_color(243, 247, 245)
-        pdf.rect(12, pdf.get_y(), 186, 44, "F")
-        pdf.set_xy(15, pdf.get_y() + 3)
+        pdf.set_x(16)
+        pdf.set_text_color(71, 85, 105)
         pdf.set_font("Helvetica", "B", 10.5)
+        pdf.cell(52, 8.5, f"{label}", border=0)
+
+        pdf.set_text_color(17, 24, 39)
+        pdf.set_font("Helvetica", "", 11)
+        pdf.multi_cell(128, 8.5, f":   {safe_val}", border=0)
+
+    # 4. OPTIONAL BILLING & DISCOUNT SECTION (Clean Minimalist Divider)
+    if bill_info:
+        pdf.ln(4)
+        pdf.line(14, pdf.get_y(), 196, pdf.get_y())
+        pdf.ln(4)
+        pdf.set_x(16)
+        pdf.set_text_color(13, 92, 110)
+        pdf.set_font("Helvetica", "B", 11)
         pdf.cell(180, 7, "PAYMENT & DISCOUNT SUMMARY (USD)", ln=True)
-        pdf.set_font("Helvetica", "", 10)
-        pdf.set_x(15)
-        pdf.cell(180, 7, f"Service : {bill_info['service']}", ln=True)
-        pdf.set_x(15)
+
+        pdf.set_text_color(17, 24, 39)
+        pdf.set_font("Helvetica", "", 10.5)
+        pdf.set_x(16)
+        pdf.cell(180, 7, f"Service   :  {bill_info['service']}", ln=True)
+        pdf.set_x(16)
         pdf.cell(
             180,
             7,
-            f"Amount  : ${bill_info['subtotal']:,.2f}   |   Discount ({bill_info['discount_pct']}%): -${bill_info['discount']:,.2f}",
+            f"Subtotal  :  ${bill_info['subtotal']:,.2f}    |    Discount ({bill_info['discount_pct']}%):  -${bill_info['discount']:,.2f}",
             ln=True,
         )
-        pdf.set_font("Helvetica", "B", 11)
-        pdf.set_x(15)
-        pdf.cell(180, 8, f"Net Paid: ${bill_info['final_total']:,.2f}  [{bill_info['status']}]", ln=True)
+        pdf.set_text_color(8, 42, 54)
+        pdf.set_font("Helvetica", "B", 12)
+        pdf.set_x(16)
+        pdf.cell(180, 8, f"Net Total :  ${bill_info['final_total']:,.2f}   [{bill_info['status']}]", ln=True)
 
-    pdf.ln(5)
-    pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+    # 5. CLEAN FOOTER NOTE
+    pdf.ln(8)
+    pdf.line(14, pdf.get_y(), 196, pdf.get_y())
     pdf.ln(4)
-    pdf.set_x(14)
-    pdf.set_font("Helvetica", "I", 8.5)
-    pdf.set_text_color(90, 90, 90)
-    pdf.multi_cell(182, 5, "CONFIDENTIAL CLINIC RECORD: Private HIPAA-compliant slip. Present this Token at reception.")
+    pdf.set_x(16)
+    pdf.set_font("Helvetica", "I", 8.8)
+    pdf.set_text_color(100, 116, 139)
+    pdf.multi_cell(
+        180,
+        5,
+        "CONFIDENTIAL MEDICAL SLIP: Please arrive 10 minutes prior to your scheduled time and present this Token Slip at clinic reception.",
+    )
     return bytes(pdf.output())
-
 # ---------------------------------------------------------
 # 4. Multi-Sender (10-20 Senders) & Manager Email Engine
 # ---------------------------------------------------------
