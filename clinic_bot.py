@@ -487,8 +487,12 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
 
     smtp_host = "smtp." + "gmail.com"
     try:
-        with smtplib.SMTP_SSL(smtp_host, 465) as server:
-            server.login(chosen_sender, chosen_password)
+        with smtplib.SMTP(smtp_host, 587, timeout=15) as server:
+            server.ehlo()
+            server.starttls()
+            server.ehlo()
+            server.login(chosen_sender.strip(), chosen_password.replace(" ", "").strip())
+            
             for to_addr in recipients:
                 msg = MIMEMultipart()
                 msg["Subject"] = subject
