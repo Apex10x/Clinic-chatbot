@@ -982,36 +982,36 @@ else:
         unsafe_allow_html=True,
     )
 
-for msg in st.session_state.chat_history:
-        avatar = "🌿" if msg["role"] == "assistant" else "🧑"
-        with st.chat_message(msg["role"], avatar=avatar):
-            st.markdown(msg["content"])
-
-    if st.session_state.step == "completed" and st.session_state.get("latest_pdf"):
-        tkn_label = st.session_state.patient_data.get("token_no", "TKN-001")
-        st.markdown(
-            f"""
-            <div style="
-                background-image: linear-gradient(90deg, rgba(8, 42, 54, 0.86) 0%, rgba(13, 92, 110, 0.72) 100%), url('{hospital_img_url}');
-                background-size: cover;
-                background-position: center;
-                border-radius: 14px 14px 4px 4px;
-                padding: 16px 20px;
-                margin-top: 8px;
-                margin-bottom: 6px;
-                color: #ffffff;
-                box-shadow: 0 8px 22px rgba(8, 42, 54, 0.18);
-            ">
-                <div style="font-size: 0.7rem; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: #bae6fd;">
-                    Official Medical Pass Ready • {tkn_label}
+    for msg in st.session_state.chat_history:
+            avatar = "🌿" if msg["role"] == "assistant" else "🧑"
+            with st.chat_message(msg["role"], avatar=avatar):
+                st.markdown(msg["content"])
+    
+        if st.session_state.step == "completed" and st.session_state.get("latest_pdf"):
+            tkn_label = st.session_state.patient_data.get("token_no", "TKN-001")
+            st.markdown(
+                f"""
+                <div style="
+                    background-image: linear-gradient(90deg, rgba(8, 42, 54, 0.86) 0%, rgba(13, 92, 110, 0.72) 100%), url('{hospital_img_url}');
+                    background-size: cover;
+                    background-position: center;
+                    border-radius: 14px 14px 4px 4px;
+                    padding: 16px 20px;
+                    margin-top: 8px;
+                    margin-bottom: 6px;
+                    color: #ffffff;
+                    box-shadow: 0 8px 22px rgba(8, 42, 54, 0.18);
+                ">
+                    <div style="font-size: 0.7rem; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: #bae6fd;">
+                        Official Medical Pass Ready • {tkn_label}
+                    </div>
+                    <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.25rem; font-weight: 700; margin-top: 2px;">
+                        {current_shop['name']} — Appointment Slip
+                    </div>
                 </div>
-                <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.25rem; font-weight: 700; margin-top: 2px;">
-                    {current_shop['name']} — Appointment Slip
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+                """,
+                unsafe_allow_html=True,
+            )
         st.download_button(
             label=f"🏥 Download Official Appointment Slip with Hospital Pass ({tkn_label}.pdf)",
             data=st.session_state.latest_pdf,
