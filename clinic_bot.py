@@ -27,7 +27,7 @@ BOOKINGS_FILE = "usa_private_bookings.json"
 BILLS_FILE = "usa_billing_ledger.json"
 EMAIL_LIST_FILE = "usa_notification_emails.json"
 SENDER_POOL_FILE = "usa_sender_gmails.json"
-SUPER_ADMIN_KEY = "USAELITE2026"
+SUPER_ADMIN_KEY = "ASXX-xX09(%
 TOTAL_SHOPS = 1000
 
 # ---------------------------------------------------------
