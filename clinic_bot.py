@@ -1,109 +1,201 @@
 import streamlit as st
 import json
+import csv
+import io
 import os
 import re
 import uuid
-import s
+import base64
+import difflib
+import smtplib
+import urllib.request
+import urllib.error
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from email.mime.application import MIMEApplication
+from datetime import datetime
+from fpdf import FPDF
+
+st.set_page_config(
+    page_title="Private Luxury Clinic Portal",
+    page_icon="🌿",
+    layout="centered",
+)
+
+SHOPS_FILE = "usa_clinics_1000.json"
 BOOKINGS_FILE = "usa_private_bookings.json"
 BILLS_FILE = "usa_billing_ledger.json"
 EMAIL_LIST_FILE = "usa_notification_emails.json"
+SENDER_POOL_FILE = "usa_sender_gmails.json"
 SUPER_ADMIN_KEY = "USAELITE2026"
 TOTAL_SHOPS = 1000
 
 # ---------------------------------------------------------
-# 2. Boutique Luxury Emerald & Ivory UI Styling
+# 1. Ultra-Clean Executive Emerald & Ivory Luxury UI
 # ---------------------------------------------------------
 st.markdown(
     """
     <style>
-    .stApp {
-        background: linear-gradient(180deg, #f4f8f6 0%, #fafcfa 55%, #ffffff 100%) !important;
-        color: #14362b !important;
+    @import url('https://googleapis.com');
+
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
+
+    .stApp {
+        background: linear-gradient(180deg, #f3f7f5 0%, #f9fbfa 50%, #ffffff 100%) !important;
+        color: #102e24 !important;
+    }
+
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {background: transparent !important;}
-    [data-testid="stSidebar"] {
-        background-color: #ffffff !important;
-        border-right: 1px solid #d9e8e2 !important;
-    }
-    [data-testid="stSidebar"] * {
-        color: #14362b !important;
-    }
+
+    /* Executive Luxury Clinic Card */
     .clinic-card {
-        background: linear-gradient(135deg, #11382c 0%, #1b4d3e 100%);
-        border: 1.5px solid #c5a059;
-        border-radius: 18px;
-        padding: 20px 24px;
-        margin-bottom: 18px;
-        box-shadow: 0 10px 28px rgba(17, 56, 44, 0.14);
+        background: linear-gradient(135deg, #0d2e24 0%, #164638 60%, #1d5947 100%);
+        border: 1.5px solid #c8a258;
+        border-radius: 20px;
+        padding: 24px 28px;
+        margin-bottom: 20px;
+        box-shadow: 0 12px 32px rgba(13, 46, 36, 0.16);
     }
     .clinic-badge {
         display: inline-block;
-        background: rgba(197, 160, 89, 0.2);
-        color: #f3d999;
+        background: rgba(200, 162, 88, 0.22);
+        color: #f6df9e;
         font-size: 0.72rem;
         font-weight: 700;
-        letter-spacing: 1px;
+        letter-spacing: 1.1px;
         text-transform: uppercase;
-        padding: 3px 10px;
-        border-radius: 20px;
-        margin-bottom: 8px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 10px;
     }
     .clinic-title {
         color: #ffffff !important;
-        font-size: 1.38rem;
-        font-weight: 700;
+        font-size: 1.52rem;
+        font-weight: 800;
         margin: 0;
-        line-height: 1.3;
+        line-height: 1.25;
+        letter-spacing: -0.2px;
+    }
+    .clinic-tagline {
+        color: #e6d3a3 !important;
+        font-size: 0.92rem;
+        font-weight: 500;
+        margin-top: 5px;
     }
     .clinic-meta {
         color: #cde3da !important;
-        font-size: 0.86rem;
-        margin-top: 6px;
+        font-size: 0.85rem;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
+
+    /* High-Contrast Clean Chat Cards */
     .stChatMessage {
         background-color: #ffffff !important;
-        border: 1px solid #e1ede8 !important;
+        border: 1px solid #dceae4 !important;
         border-radius: 16px !important;
-        padding: 14px 18px !important;
-        margin-bottom: 10px !important;
-        box-shadow: 0 3px 12px rgba(20, 54, 43, 0.04) !important;
+        padding: 15px 19px !important;
+        margin-bottom: 12px !important;
+        box-shadow: 0 4px 14px rgba(16, 46, 36, 0.04) !important;
     }
     .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage div {
-        color: #14362b !important;
-        font-size: 14.8px !important;
-        line-height: 1.6 !important;
+        color: #102e24 !important;
+        font-size: 15px !important;
+        line-height: 1.62 !important;
     }
     .stChatMessage code {
-        background-color: #ebf5f0 !important;
-        color: #11382c !important;
-        padding: 2px 7px !important;
+        background-color: #eaf4ef !important;
+        color: #0d2e24 !important;
+        padding: 2px 8px !important;
         border-radius: 6px !important;
+        font-weight: 700 !important;
+    }
+
+    /* Clean Form Inputs & Labels */
+    label, .stMarkdown p, .stMarkdown li, .stTextInput label, .stSelectbox label, .stNumberInput label {
+        color: #102e24 !important;
         font-weight: 600 !important;
     }
+
+    /* Luxury Emerald & Gold Buttons */
     .stButton > button, .stDownloadButton > button {
-        background: linear-gradient(135deg, #1b4d3e 0%, #11382c 100%) !important;
+        background: linear-gradient(135deg, #164638 0%, #0d2e24 100%) !important;
         color: #ffffff !important;
-        border: 1px solid #c5a059 !important;
+        border: 1.5px solid #c8a258 !important;
         border-radius: 12px !important;
-        font-weight: 600 !important;
-        padding: 0.5rem 1rem !important;
+        font-weight: 700 !important;
+        padding: 0.55rem 1.1rem !important;
+        transition: all 0.2s ease !important;
     }
+    .stButton > button:hover, .stDownloadButton > button:hover {
+        background: linear-gradient(135deg, #1d5947 0%, #164638 100%) !important;
+        box-shadow: 0 6px 18px rgba(13, 46, 36, 0.2) !important;
+    }
+
+    /* Sleek Chat Input */
     [data-testid="stChatInput"] textarea {
         background-color: #ffffff !important;
-        color: #14362b !important;
-        border: 1.5px solid #9ec4b6 !important;
+        color: #102e24 !important;
+        border: 1.5px solid #8eb9a8 !important;
         border-radius: 14px !important;
+        font-size: 15px !important;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 # ---------------------------------------------------------
-# 3. Persistent Storage (1,000 Clinics, Bookings, Bills & Emails)
+# 2. Permanent Storage Engine (Local + Optional GitHub Sync)
 # ---------------------------------------------------------
-def load_json_file(filepath, default_data):
+def _github_sync_save(filepath: str, json_text: str):
+    token = st.secrets.get("GITHUB_TOKEN", "") if hasattr(st, "secrets") else ""
+    repo = st.secrets.get("GITHUB_REPO", "") if hasattr(st, "secrets") else ""
+    if not token or not repo:
+        return
+    api_url = f"https://github.com{repo}/contents/{filepath}"
+    headers = {
+        "Authorization": f"token {token}",
+        "Accept": "application/vnd.github.v3+json",
+        "User-Agent": "ClinicPortalSync",
+    }
+    sha = None
+    try:
+        req = urllib.request.Request(api_url, headers=headers, method="GET")
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            existing_meta = json.loads(resp.read().decode("utf-8"))
+            sha = existing_meta.get("sha")
+    except Exception:
+        pass
+
+    payload = {
+        "message": f"Auto-save {filepath}",
+        "content": base64.b64encode(json_text.encode("utf-8")).decode("utf-8"),
+    }
+    if sha:
+        payload["sha"] = sha
+    try:
+        req_put = urllib.request.Request(
+            api_url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+            method="PUT",
+        )
+        urllib.request.urlopen(req_put, timeout=8)
+    except Exception:
+        pass
+
+def save_json_file(filepath: str, data):
+    json_text = json.dumps(data, indent=2, ensure_ascii=False)
+    with open(filepath, "w", encoding="utf-8") as f:
+        f.write(json_text)
+    _github_sync_save(filepath, json_text)
+
+def load_json_file(filepath: str, default_data):
     if os.path.exists(filepath):
         try:
             with open(filepath, "r", encoding="utf-8") as f:
@@ -113,9 +205,9 @@ def load_json_file(filepath, default_data):
     save_json_file(filepath, default_data)
     return default_data
 
-def save_json_file(filepath, data):
-    with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+def make_clean_slug(text: str, fallback_no: int) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.strip().lower()).strip("-")
+    return slug if slug else f"clinic-{fallback_no}"
 
 def init_1000_shops():
     if os.path.exists(SHOPS_FILE):
@@ -136,9 +228,12 @@ def init_1000_shops():
     for i in range(1, TOTAL_SHOPS + 1):
         shop_id = f"Shop {i}"
         city_label = us_cities[(i - 1) % len(us_cities)]
+        default_name = f"Aurelia Private Clinic Suite {i}"
         shops[shop_id] = {
             "shop_no": i,
-            "name": f"Aurelia Private Clinic • Suite #{i}",
+            "name": default_name,
+            "slug": make_clean_slug(default_name, i),
+            "tagline": "24x7 Private Specialist Consultation & Outpatient Surgery",
             "city": city_label,
             "address": f"{200 + i} Park Avenue, {city_label}",
             "phone": "(800) 555-0199",
@@ -153,20 +248,21 @@ shops_db = init_1000_shops()
 bookings_db = load_json_file(BOOKINGS_FILE, [])
 bills_db = load_json_file(BILLS_FILE, [])
 extra_emails_db = load_json_file(EMAIL_LIST_FILE, [])
+sender_pool_db = load_json_file(SENDER_POOL_FILE, [])
 
 # ---------------------------------------------------------
-# 4. Luxury PDF Clinic Slip & Invoice Generator
+# 3. Luxury PDF Appointment, Token & Invoice Generator
 # ---------------------------------------------------------
 def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
     pdf = FPDF()
     pdf.add_page()
-    pdf.set_fill_color(17, 56, 44)
+    pdf.set_fill_color(13, 46, 36)
     pdf.rect(10, 10, 190, 30, "F")
-    pdf.set_draw_color(197, 160, 89)
+    pdf.set_draw_color(200, 162, 88)
     pdf.set_line_width(0.7)
     pdf.rect(10, 10, 190, 30, "D")
 
-    pdf.set_text_color(243, 217, 153)
+    pdf.set_text_color(246, 223, 158)
     pdf.set_font("Helvetica", "B", 14)
     pdf.set_xy(10, 14)
     safe_clinic = record["shop_name"].encode("latin-1", "replace").decode("latin-1")
@@ -174,13 +270,14 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
 
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "", 9.5)
-    doc_type = "PRIVATE CLINIC RECEIPT & INVOICE" if bill_info else "PRIVATE CLINIC APPOINTMENT SLIP"
+    doc_type = "OFFICIAL CLINIC BILL & RECEIPT" if bill_info else "OFFICIAL APPOINTMENT & TOKEN SLIP"
     pdf.cell(190, 6, f"{record['shop_id']}  |  {doc_type}", align="C", ln=True)
 
-    pdf.set_text_color(25, 25, 25)
+    pdf.set_text_color(20, 20, 20)
     pdf.set_xy(12, 46)
-    pdf.set_font("Helvetica", "B", 10.5)
-    pdf.cell(95, 7, f"Slip ID: {record['booking_id']}")
+    pdf.set_font("Helvetica", "B", 11)
+    token_str = record.get("token_no", "TKN-001")
+    pdf.cell(95, 7, f"Token: {token_str}  |  ID: {record['booking_id']}")
     pdf.set_font("Helvetica", "", 9.5)
     pdf.cell(90, 7, f"Date: {datetime.now().strftime('%m/%d/%Y %I:%M %p')}", align="R", ln=True)
 
@@ -188,13 +285,14 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
     pdf.ln(4)
 
     details = [
-        ("Clinic", f"{record['shop_name']} ({record['shop_id']})"),
+        ("Clinic Name", f"{record['shop_name']} ({record['shop_id']})"),
+        ("Token Number", token_str),
         ("Patient Name", record["name"]),
         ("Age & Gender", record["age_gender"]),
-        ("US Phone", f"+1 {record['phone']}"),
-        ("Care / Procedure", record["issue"] or "Private Physician Consultation"),
-        ("Specialty", record["department"]),
-        ("Consultant", record["doctor"]),
+        ("Phone Number", f"+1 {record['phone']}"),
+        ("Care / Surgery", record["issue"] or "Private Physician Consultation"),
+        ("Department", record["department"]),
+        ("Specialist", record["doctor"]),
         ("Appointment Date", record["date"]),
         ("Time Slot", record["time"]),
     ]
@@ -203,45 +301,64 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
         safe_val = str(val).encode("latin-1", "replace").decode("latin-1")
         pdf.set_x(14)
         pdf.set_font("Helvetica", "B", 10)
-        pdf.cell(52, 8, f"{label}:", border=0)
+        pdf.cell(52, 7.5, f"{label}:", border=0)
         pdf.set_font("Helvetica", "", 10)
-        pdf.multi_cell(128, 8, safe_val, border=0)
+        pdf.multi_cell(128, 7.5, safe_val, border=0)
 
     if bill_info:
         pdf.ln(3)
-        pdf.set_fill_color(244, 248, 246)
+        pdf.set_fill_color(243, 247, 245)
         pdf.rect(12, pdf.get_y(), 186, 44, "F")
         pdf.set_xy(15, pdf.get_y() + 3)
         pdf.set_font("Helvetica", "B", 10.5)
-        pdf.cell(180, 7, "PAYMENT & BILLING SUMMARY (USD)", ln=True)
+        pdf.cell(180, 7, "PAYMENT & DISCOUNT SUMMARY (USD)", ln=True)
         pdf.set_font("Helvetica", "", 10)
         pdf.set_x(15)
         pdf.cell(180, 7, f"Service : {bill_info['service']}", ln=True)
         pdf.set_x(15)
-        pdf.cell(180, 7, f"Amount  : ${bill_info['subtotal']:,.2f}   |   Discount ({bill_info['discount_pct']}%): -${bill_info['discount']:,.2f}", ln=True)
+        pdf.cell(
+            180,
+            7,
+            f"Amount  : ${bill_info['subtotal']:,.2f}   |   Discount ({bill_info['discount_pct']}%): -${bill_info['discount']:,.2f}",
+            ln=True,
+        )
         pdf.set_font("Helvetica", "B", 11)
         pdf.set_x(15)
-        pdf.cell(180, 8, f"Total   : ${bill_info['final_total']:,.2f}  [{bill_info['status']}]", ln=True)
+        pdf.cell(180, 8, f"Net Paid: ${bill_info['final_total']:,.2f}  [{bill_info['status']}]", ln=True)
 
-    pdf.ln(6)
+    pdf.ln(5)
     pdf.line(10, pdf.get_y(), 200, pdf.get_y())
     pdf.ln(4)
     pdf.set_x(14)
     pdf.set_font("Helvetica", "I", 8.5)
-    pdf.set_text_color(95, 95, 95)
-    pdf.multi_cell(182, 5, "CONFIDENTIAL CLINIC SLIP: Private HIPAA-protected patient record. Please arrive 10 minutes early.")
+    pdf.set_text_color(90, 90, 90)
+    pdf.multi_cell(182, 5, "CONFIDENTIAL CLINIC RECORD: Private HIPAA-compliant slip. Present this Token at reception.")
     return bytes(pdf.output())
 
 # ---------------------------------------------------------
-# 5. Single Master Email Dispatcher
+# 4. Multi-Sender (10-20 Senders) & Manager Email Engine
 # ---------------------------------------------------------
 def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_filename: str, shop_id: str, extra_to: str = "") -> str:
-    sender = st.secrets.get("SMTP_EMAIL", "") if hasattr(st, "secrets") else ""
-    password = st.secrets.get("SMTP_PASSWORD", "") if hasattr(st, "secrets") else ""
-    master_receiver = st.secrets.get("MASTER_RECEIVER_EMAIL", sender) if hasattr(st, "secrets") else sender
+    default_sender = st.secrets.get("SMTP_EMAIL", "") if hasattr(st, "secrets") else ""
+    default_password = st.secrets.get("SMTP_PASSWORD", "") if hasattr(st, "secrets") else ""
+    master_receiver = st.secrets.get("MASTER_RECEIVER_EMAIL", default_sender) if hasattr(st, "secrets") else default_sender
 
-    if not sender or not password:
-        return "Saved privately (Add SMTP Secrets for live email alerts)."
+    chosen_sender = default_sender
+    chosen_password = default_password
+    for s_acc in sender_pool_db:
+        if s_acc.get("scope") == shop_id and s_acc.get("email") and s_acc.get("app_password"):
+            chosen_sender = s_acc["email"].strip()
+            chosen_password = s_acc["app_password"].strip()
+            break
+    if not chosen_sender:
+        for s_acc in sender_pool_db:
+            if s_acc.get("scope") == "ALL" and s_acc.get("email") and s_acc.get("app_password"):
+                chosen_sender = s_acc["email"].strip()
+                chosen_password = s_acc["app_password"].strip()
+                break
+
+    if not chosen_sender or not chosen_password:
+        return "Saved permanently (Add Sender Gmail in Manager Portal for email alerts)."
 
     recipients = set()
     if master_receiver:
@@ -256,15 +373,16 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
             recipients.add(item["email"].strip())
 
     if not recipients:
-        return "No recipient emails configured."
+        return "Saved permanently (No recipient emails configured)."
 
+    smtp_host = "smtp." + "gmail.com"
     try:
-        with smtplib.SMTP_SSL("https://gmail.com", 465) as server:
-            server.login(sender, password)
+        with smtplib.SMTP_SSL(smtp_host, 465) as server:
+            server.login(chosen_sender, chosen_password)
             for to_addr in recipients:
                 msg = MIMEMultipart()
                 msg["Subject"] = subject
-                msg["From"] = sender
+                msg["From"] = chosen_sender
                 msg["To"] = to_addr
                 msg.attach(MIMEText(body_text, "plain", "utf-8"))
                 if pdf_bytes:
@@ -272,29 +390,154 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
                     part.add_header("Content-Disposition", "attachment", filename=pdf_filename)
                     msg.attach(part)
                 server.send_message(msg)
-        return f"Sent via Master Email to {len(recipients)} recipient(s)"
+        return f"Sent via {chosen_sender} to {len(recipients)} recipient(s)"
     except Exception as e:
-        return f"Saved privately (Email error: {e})"
+        return f"Saved permanently (Email error: {e})"
         # ---------------------------------------------------------
-# 6. Clinic Specialties, Procedures & Strict Validation
+# 5. Specialists Directory, Fuzzy Auto-Correct & Validation
 # ---------------------------------------------------------
-SKIP_KEYWORDS = {"skip", "none", "later", "direct", "consultation", "not sure"}
+SKIP_KEYWORDS = {"skip", "none", "later", "direct", "consultation", "not sure", "other"}
 
 CLINIC_SPECIALTIES = [
-    {"keywords": ["heart", "cardiac", "chest pain", "bypass", "angioplasty", "bp", "blood pressure"], "condition": "Cardiology & Heart Care", "department": "Cardiology Clinic", "doctor": "Dr. Michael Vance, MD"},
-    {"keywords": ["knee", "hip", "bone", "fracture", "spine", "back pain", "joint", "arthritis", "ortho", "replacement"], "condition": "Orthopedics & Joint Care", "department": "Orthopedic & Sports Clinic", "doctor": "Dr. Jonathan Miller, MD"},
-    {"keywords": ["surgery", "operation", "hernia", "appendix", "gallbladder", "piles", "laparoscopic", "laser", "lump", "biopsy"], "condition": "Minimally Invasive & Laser Surgery", "department": "Outpatient Surgery Suite", "doctor": "Dr. Sarah Jenkins, MD"},
-    {"keywords": ["brain", "neuro", "migraine", "headache", "seizure", "nerve", "vertigo"], "condition": "Neurology & Headache Care", "department": "Neurology Clinic", "doctor": "Dr. David Chen, MD"},
-    {"keywords": ["stomach", "gastro", "acid", "reflux", "ulcer", "liver", "endoscopy", "gallstone"], "condition": "Gastroenterology & Digestive Care", "department": "Digestive Wellness Clinic", "doctor": "Dr. Rachel Adams, MD"},
-    {"keywords": ["kidney", "urology", "prostate", "urine", "kidney stone", "bladder"], "condition": "Urology & Stone Care", "department": "Urology Clinic", "doctor": "Dr. Robert Brooks, MD"},
-    {"keywords": ["eye", "cataract", "lasik", "vision", "retina", "glaucoma"], "condition": "Vision, Cataract & LASIK Care", "department": "Eye & Vision Clinic", "doctor": "Dr. Emily Carter, MD"},
-    {"keywords": ["ear", "nose", "throat", "ent", "sinus", "tonsil", "hearing"], "condition": "ENT & Sinus Care", "department": "ENT Clinic", "doctor": "Dr. William Foster, MD"},
-    {"keywords": ["tooth", "teeth", "dental", "root canal", "implant", "wisdom", "jaw", "crown"], "condition": "Cosmetic Dentistry & Oral Surgery", "department": "Dental & Implant Studio", "doctor": "Dr. Sophia Martinez, DDS"},
-    {"keywords": ["pregnancy", "obgyn", "gynecology", "pcos", "maternity", "fibroid", "ivf"], "condition": "Women's Health & Gynecology", "department": "Women's Wellness Clinic", "doctor": "Dr. Olivia Bennett, MD"},
-    {"keywords": ["skin", "dermatology", "acne", "rash", "eczema", "plastic surgery", "cosmetic", "botox", "scar"], "condition": "Dermatology & Aesthetic Care", "department": "Skin & Aesthetic Clinic", "doctor": "Dr. Ethan Sterling, MD"},
-    {"keywords": ["cancer", "oncology", "tumor", "chemo"], "condition": "Oncology Consultation", "department": "Oncology Care Clinic", "doctor": "Dr. Victoria Hayes, MD"},
-    {"keywords": ["child", "pediatric", "baby", "kid", "vaccine"], "condition": "Pediatrics & Child Care", "department": "Pediatric Clinic", "doctor": "Dr. Hannah Wright, MD"},
-    {"keywords": ["fever", "flu", "cold", "cough", "diabetes", "thyroid", "asthma", "pain", "checkup", "physical"], "condition": "Primary Care & Wellness Checkup", "department": "Private Primary Care", "doctor": "Dr. Benjamin Cole, MD"},
+    {
+        "category": "Surgery",
+        "keywords": [
+            "surgery", "operation", "hernia", "appendix", "gallbladder", "gallstone",
+            "piles", "hemorrhoids", "fissure", "fistula", "laparoscopic", "laser",
+            "lump", "cyst", "biopsy", "thyroid surgery", "varicose", "circumcision"
+        ],
+        "condition": "General, Laparoscopic & Laser Surgery",
+        "department": "Department of Minimal Access Surgery",
+        "doctor": "Dr. Sarah Jenkins, MD, FACS (Chief Surgeon)",
+    },
+    {
+        "category": "Dental",
+        "keywords": [
+            "dental", "tooth", "teeth", "root canal", "rct", "implant", "wisdom",
+            "jaw", "crown", "braces", "aligners", "cavity", "gum", "scaling", "veneer", "extraction"
+        ],
+        "condition": "Cosmetic Dentistry, Root Canal & Oral Surgery",
+        "department": "Dental & Maxillofacial Implant Studio",
+        "doctor": "Dr. Sophia Martinez, DDS (Senior Dental Surgeon)",
+    },
+    {
+        "category": "Pain & Ortho",
+        "keywords": [
+            "pain", "knee", "hip", "bone", "fracture", "spine", "back pain", "neck pain",
+            "joint", "arthritis", "ortho", "orthopedic", "replacement", "acl", "ligament", "shoulder", "sciatica"
+        ],
+        "condition": "Orthopedics, Spine & Joint Replacement",
+        "department": "Orthopedic & Sports Medicine Center",
+        "doctor": "Dr. Jonathan Miller, MD, FAAOS (Orthopedic Surgeon)",
+    },
+    {
+        "category": "Heart",
+        "keywords": [
+            "heart", "cardiac", "chest pain", "bypass", "angioplasty", "stent",
+            "bp", "blood pressure", "palpitation", "cholesterol", "ecg", "echo"
+        ],
+        "condition": "Interventional Cardiology & Heart Care",
+        "department": "Cardiovascular & Heart Institute",
+        "doctor": "Dr. Michael Vance, MD, FACC (Senior Cardiologist)",
+    },
+    {
+        "category": "Neuro",
+        "keywords": [
+            "brain", "neuro", "migraine", "headache", "seizure", "nerve",
+            "vertigo", "stroke", "paralysis", "tremor", "epilepsy", "numbness"
+        ],
+        "condition": "Neurology & Neuro-Spine Care",
+        "department": "Institute of Neurosciences",
+        "doctor": "Dr. David Chen, MD, FAAN (Chief Neurologist)",
+    },
+    {
+        "category": "Gastro",
+        "keywords": [
+            "stomach", "gastro", "acid", "acidity", "reflux", "gerd", "ulcer",
+            "liver", "endoscopy", "colonoscopy", "jaundice", "fatty liver", "ibs"
+        ],
+        "condition": "Gastroenterology, Liver & Endoscopy",
+        "department": "Digestive & Hepatology Clinic",
+        "doctor": "Dr. Rachel Adams, MD, FACG (Gastroenterologist)",
+    },
+    {
+        "category": "Urology",
+        "keywords": [
+            "kidney", "urology", "prostate", "urine", "kidney stone", "renal",
+            "bladder", "uti", "laser lithotripsy"
+        ],
+        "condition": "Urology, Kidney Stone & Laser Care",
+        "department": "Urology & Renal Sciences",
+        "doctor": "Dr. Robert Brooks, MD (Urologist & Laser Surgeon)",
+    },
+    {
+        "category": "Eye & Vision",
+        "keywords": [
+            "eye", "cataract", "lasik", "vision", "retina", "glaucoma",
+            "cornea", "squint", "lens", "glasses"
+        ],
+        "condition": "Cataract, LASIK & Micro-Eye Surgery",
+        "department": "Advanced Ophthalmology Center",
+        "doctor": "Dr. Emily Carter, MD (Ophthalmic Surgeon)",
+    },
+    {
+        "category": "ENT",
+        "keywords": [
+            "ear", "nose", "throat", "ent", "sinus", "sinusitis", "tonsil",
+            "hearing", "septoplasty", "adenoid", "snoring"
+        ],
+        "condition": "ENT, Sinus & Micro-Ear Surgery",
+        "department": "Otolaryngology (ENT) Clinic",
+        "doctor": "Dr. William Foster, MD (ENT Surgeon)",
+    },
+    {
+        "category": "Skin & Aesthetic",
+        "keywords": [
+            "skin", "dermatology", "acne", "rash", "eczema", "psoriasis",
+            "plastic surgery", "cosmetic", "botox", "filler", "scar", "hair transplant", "prp", "laser hair"
+        ],
+        "condition": "Dermatology, Aesthetic & Plastic Surgery",
+        "department": "Skin, Laser & Aesthetic Suite",
+        "doctor": "Dr. Ethan Sterling, MD (Dermatologist & Plastic Surgeon)",
+    },
+    {
+        "category": "Women's Health",
+        "keywords": [
+            "pregnancy", "obgyn", "gynecology", "pcos", "pcod", "maternity",
+            "fibroid", "ivf", "fertility", "hysterectomy", "c-section"
+        ],
+        "condition": "Obstetrics, Gynecology & Fertility Care",
+        "department": "Women's Health & Maternity Suite",
+        "doctor": "Dr. Olivia Bennett, MD, FACOG (Senior OB/GYN)",
+    },
+    {
+        "category": "Oncology",
+        "keywords": [
+            "cancer", "oncology", "tumor", "chemo", "chemotherapy", "radiation", "mammogram"
+        ],
+        "condition": "Surgical & Medical Oncology Consultation",
+        "department": "Comprehensive Cancer Care Clinic",
+        "doctor": "Dr. Victoria Hayes, MD (Oncology Specialist)",
+    },
+    {
+        "category": "Pediatrics",
+        "keywords": [
+            "child", "pediatric", "baby", "kid", "vaccine", "immunization", "newborn"
+        ],
+        "condition": "Pediatrics & Child Wellness",
+        "department": "Pediatric & Adolescent Clinic",
+        "doctor": "Dr. Hannah Wright, MD, FAAP (Pediatrician)",
+    },
+    {
+        "category": "General Care",
+        "keywords": [
+            "fever", "flu", "cold", "cough", "diabetes", "sugar", "thyroid",
+            "asthma", "checkup", "physical", "weakness", "infection", "allergy"
+        ],
+        "condition": "Internal Medicine & Executive Checkup",
+        "department": "Primary Care & Preventive Medicine",
+        "doctor": "Dr. Benjamin Cole, MD (Senior Physician)",
+    },
 ]
 
 def is_skipped_issue(text: str) -> bool:
@@ -304,12 +547,46 @@ def analyze_and_fix_symptom(text: str):
     cleaned = text.strip().lower()
     if len(cleaned) < 3 or cleaned.isdigit() or not re.search(r"[a-zA-Z]{3,}", cleaned):
         return None
+
     for entry in CLINIC_SPECIALTIES:
+        if entry["category"].lower() == cleaned:
+            return {"issue": entry["condition"], "department": entry["department"], "doctor": entry["doctor"]}
         for kw in entry["keywords"]:
             if kw in cleaned:
                 return {"issue": entry["condition"], "department": entry["department"], "doctor": entry["doctor"]}
+
+    keyword_map = {}
+    for entry in CLINIC_SPECIALTIES:
+        for kw in entry["keywords"]:
+            keyword_map[kw] = entry
+
+    all_keys = list(keyword_map.keys())
+    phrase_match = difflib.get_close_matches(cleaned, all_keys, n=1, cutoff=0.72)
+    if phrase_match:
+        matched_entry = keyword_map[phrase_match[0]]
+        return {
+            "issue": f"{matched_entry['condition']} (Auto-Matched: {phrase_match[0].title()})",
+            "department": matched_entry["department"],
+            "doctor": matched_entry["doctor"],
+        }
+
+    words = re.findall(r"[a-zA-Z]{3,}", cleaned)
+    for w in words:
+        word_match = difflib.get_close_matches(w, all_keys, n=1, cutoff=0.74)
+        if word_match:
+            matched_entry = keyword_map[word_match[0]]
+            return {
+                "issue": f"{matched_entry['condition']} (Auto-Matched: {word_match[0].title()})",
+                "department": matched_entry["department"],
+                "doctor": matched_entry["doctor"],
+            }
+
     if len(re.findall(r"[a-zA-Z]", cleaned)) >= 4:
-        return {"issue": text.strip().title(), "department": "Private General Consultation", "doctor": "Dr. Benjamin Cole, MD"}
+        return {
+            "issue": text.strip().title(),
+            "department": "General Outpatient Consultation",
+            "doctor": "Dr. Benjamin Cole, MD (Senior Physician)",
+        }
     return None
 
 def validate_strict_name(name: str) -> bool:
@@ -322,18 +599,27 @@ def validate_strict_10_digit_phone(phone: str):
     digits = re.sub(r"\D", "", cleaned)
     if len(digits) != 10:
         return None
+    if len(set(digits)) == 1 or digits in {"1234567890", "0123456789", "9876543210"}:
+        return None
     return f"({digits[:3]}) {digits[3:6]}-{digits[6:]}"
 
-# ---------------------------------------------------------
-# 7. Session & Direct URL Branch Support (?shop=1 to 1000)
-# ---------------------------------------------------------
 shop_ids = [f"Shop {i}" for i in range(1, TOTAL_SHOPS + 1)]
 url_shop = st.query_params.get("shop", None)
-default_shop = "Shop 1"
-if url_shop and str(url_shop).isdigit():
-    s_num = int(url_shop)
-    if 1 <= s_num <= TOTAL_SHOPS:
-        default_shop = f"Shop {s_num}"
+url_clinic_slug = st.query_params.get("clinic", None)
+
+def resolve_clinic_from_url() -> str:
+    if url_clinic_slug:
+        target_slug = str(url_clinic_slug).strip().lower()
+        for s_id, s_info in shops_db.items():
+            if str(s_info.get("slug", "")).strip().lower() == target_slug:
+                return s_id
+            if make_clean_slug(s_info.get("name", ""), s_info.get("shop_no", 1)) == target_slug:
+                return s_id
+    if url_shop and str(url_shop).isdigit():
+        s_num = int(url_shop)
+        if 1 <= s_num <= TOTAL_SHOPS:
+            return f"Shop {s_num}"
+    return "Shop 1"
 
 def reset_patient_session(selected_shop_id: str):
     shop = shops_db[selected_shop_id]
@@ -343,207 +629,53 @@ def reset_patient_session(selected_shop_id: str):
         {
             "role": "assistant",
             "content": (
-                f"Welcome to **{shop['name']}** (`{selected_shop_id}` • {shop['city']}). 🌿\n\n"
-                "Book your appointment 24x7 below. Please share your **symptom, treatment, or surgery/procedure** "
-                "(or type **skip** for a general consultation):"
-            ),
-        }
-    ]
-    st.session_state.step = "ask_issue"
-    st.session_state.patient_data = {
-        "booking_id": f"CLN-{uuid.uuid4().hex[:6].upper()}",
-        "shop_id": selected_shop_id,
-        "shop_name": shop["name"],
-        "issue": None,
-        "department": "Private Primary Care",
-        "doctor": "Dr. Benjamin Cole, MD",
-        "name": None,
-        "age_gender": None,
-        "phone": None,
-        "date": None,
-        "time": None,
-    }
-    # ---------------------------------------------------------
-# 8. Separate Routing: Manager Portal vs Clean Patient Portal
-# ---------------------------------------------------------
-portal_mode = str(st.query_params.get("portal", "")).strip().lower()
-
-if portal_mode == "manager":
-    st.markdown(
-        """
-        <div class="clinic-card">
-            <div class="clinic-badge">Executive Control Center • 1,000 Clinics</div>
-            <div class="clinic-title">🔐 Clinic Network Manager Portal</div>
-            <div class="clinic-meta">Manage Clinics • Broadcast Emails • Billing & Discounts • Private Records</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    entered_key = st.text_input("Enter Super Admin Key or Clinic Branch PIN", type="password")
-    is_super = entered_key == SUPER_ADMIN_KEY
-
-    matched_branch_id = None
-    if not is_super and entered_key:
-        for s_id, s_info in shops_db.items():
-            if str(s_info.get("shop_pin", "")) == entered_key.strip():
-                matched_branch_id = s_id
-                break
-
-    if is_super or matched_branch_id:
-        if is_super:
-            st.success("Super Admin Access Granted — Full Control Over All 1,000 Clinics")
-            manage_shop_id = st.selectbox("Select Clinic Branch (1–1000)", options=shop_ids, index=0)
-        else:
-            manage_shop_id = matched_branch_id
-            st.success(f"Clinic Owner / Manager Access — {manage_shop_id}")
-
-        target = shops_db[manage_shop_id]
-        st.info(f"🔗 **24x7 Patient Link for {manage_shop_id}:** Add `?shop={target['shop_no']}` to your main website URL")
-
-        tab1, tab2, tab3, tab4 = st.tabs([
-            "🏥 Edit Clinic",
-            "💳 Billing & Discount",
-            "📧 Email Broadcast",
-            "🔒 Private Records"
-        ])
-
-        with tab1:
-            edit_name = st.text_input("Clinic Name", value=target["name"])
-            edit_city = st.text_input("City, State", value=target["city"])
-            edit_addr = st.text_input("Street Address", value=target["address"])
-            edit_phone = st.text_input("Clinic Phone", value=target["phone"])
-            edit_email = st.text_input("Clinic Notification Email", value=target.get("branch_email", ""))
-            edit_timings = st.text_input("Operating Hours", value=target["timings"])
-            edit_pin = st.text_input("Private Clinic PIN", value=str(target.get("shop_pin", "1001")))
-
-            if st.button("💾 Save Clinic Changes Permanently", use_container_width=True):
-                shops_db[manage_shop_id]["name"] = edit_name.strip()
-                shops_db[manage_shop_id]["city"] = edit_city.strip()
-                shops_db[manage_shop_id]["address"] = edit_addr.strip()
-                shops_db[manage_shop_id]["phone"] = edit_phone.strip()
-                shops_db[manage_shop_id]["branch_email"] = edit_email.strip()
-                shops_db[manage_shop_id]["timings"] = edit_timings.strip()
-                shops_db[manage_shop_id]["shop_pin"] = edit_pin.strip()
-                save_json_file(SHOPS_FILE, shops_db)
-                st.success(f"✅ {manage_shop_id} saved permanently!")
-
-        with tab2:
-            shop_bookings = [b for b in bookings_db if b.get("shop_id") == manage_shop_id]
-            if shop_bookings:
-                booking_labels = [f"{b['booking_id']} - {b['name']} ({b['phone']})" for b in shop_bookings]
-                chosen_label = st.selectbox("Select Patient Appointment", options=booking_labels)
-                chosen_booking = shop_bookings[booking_labels.index(chosen_label)]
-
-                service_desc = st.text_input("Treatment / Surgery / Service", value=chosen_booking.get("issue") or "Consultation")
-                gross_amt = st.number_input("Gross Bill Amount ($ USD)", min_value=0.0, value=150.0, step=10.0)
-                discount_pct = st.number_input("Discount (%)", min_value=0.0, max_value=100.0, value=10.0, step=5.0)
-                pay_status = st.selectbox("Payment Status", options=["PAID IN FULL", "PARTIAL PAID", "PENDING"])
-                patient_email_opt = st.text_input("Patient Email (Optional - Send Receipt PDF)", placeholder="patient@gmail.com")
-
-                discount_val = round((gross_amt * discount_pct) / 100.0, 2)
-                net_payable = round(gross_amt - discount_val, 2)
-                st.markdown(f"**Discount:** `-${discount_val:,.2f}`  |  **Net Payable:** `${net_payable:,.2f}`")
-
-                if st.button("💳 Generate Bill, Save & Send Email", use_container_width=True):
-                    bill_record = {
-                        "bill_id": f"INV-{uuid.uuid4().hex[:6].upper()}",
-                        "booking_id": chosen_booking["booking_id"],
-                        "shop_id": manage_shop_id,
-                        "patient_name": chosen_booking["name"],
-                        "service": service_desc,
-                        "subtotal": gross_amt,
-                        "discount_pct": discount_pct,
-                        "discount": discount_val,
-                        "final_total": net_payable,
-                        "status": pay_status,
-                        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    }
-                    bills_db.append(bill_record)
-                    save_json_file(BILLS_FILE, bills_db)
-
-                    bill_pdf = create_official_pdf(chosen_booking, bill_info=bill_record)
-                    st.session_state.manager_bill_pdf = bill_pdf
-                    st.session_state.manager_bill_name = f"Receipt_{bill_record['bill_id']}.pdf"
-
-                    mail_res = dispatch_master_emails(
-                        subject=f"Clinic Receipt [{bill_record['bill_id']}] - {chosen_booking['name']} (${net_payable:,.2f})",
-                        body_text=(
-                            f"PRIVATE CLINIC RECEIPT\n"
-                            f"Clinic: {chosen_booking['shop_name']} ({manage_shop_id})\n"
-                            f"Patient: {chosen_booking['name']} | +1 {chosen_booking['phone']}\n"
-                            f"Service: {service_desc}\n"
-                            f"Subtotal: ${gross_amt:,.2f} | Discount: -${discount_val:,.2f}\n"
-                            f"Net Total: ${net_payable:,.2f} [{pay_status}]\n"
-                        ),
-                        pdf_bytes=bill_pdf,
-                        pdf_filename=f"Receipt_{bill_record['bill_id']}.pdf",
-                        shop_id=manage_shop_id,
-                        extra_to=patient_email_opt,
-                    )
-                    st.success(f"Bill Saved! {mail_res}")
-
-                if st.session_state.get("manager_bill_pdf"):
-                    st.download_button(
-                        label="⬇️ Download Billing PDF Receipt",
-                        data=st.session_state.manager_bill_pdf,
-                        file_name=st.session_state.manager_bill_name,
-                        mime="application/pdf",
-                        use_container_width=True,
-                    )
-            else:
-                st.info("No patient appointments in this clinic yet.")
-
-        with tab3:
-            new_notif_email = st.text_input("Add Recipient Email Address", placeholder="doctor@usaclinic.com")
-            email_scope = st.selectbox("Receive Alerts For", options=["ALL", manage_shop_id] if is_super else [manage_shop_id])
-            if st.button("➕ Add & Save Email", use_container_width=True):
-                if "@" in new_notif_email and "." in new_notif_email:
-                    extra_emails_db.append({"email": new_notif_email.strip(), "scope": email_scope})
-                    save_json_file(EMAIL_LIST_FILE, extra_emails_db)
-                    st.success(f"Saved {new_notif_email.strip()} ({email_scope})")
-                    st.rerun()
-                else:
-                    st.error("Please enter a valid email address.")
-
-            if extra_emails_db:
-                st.markdown("**Saved Emails:**")
-                for item_e in extra_emails_db[-10:]:
-                    st.text(f"• {item_e['email']}  [{item_e['scope']}]")
-
-        with tab4:
-            shop_bookings = [b for b in bookings_db if b.get("shop_id") == manage_shop_id]
-            shop_bills = [bl for bl in bills_db if bl.get("shop_id") == manage_shop_id]
-            st.write(f"**Appointments ({manage_shop_id}):** {len(shop_bookings)}  |  **Bills:** {len(shop_bills)}")
-            for b in reversed(shop_bookings[-20:]):
+                f"Welcome to **{shop['name']}** ({shop['city']}). 🌿\n\n"
+                "How may we assist you today? Please enter your concern or select a category:\n"
+                "- **Surgery** *(Hernia, Appendix, Gallbladder, Piles, Laser)*\n"
+                st.download_button(
+                label=f"📥 Download {manage_shop_id} Private Excel/CSV",
+                data=csv_buf.getvalue().encode("utf-8"),
+                file_name=f"{manage_shop_id.replace(' ', '_')}_Records.csv",
+                mime="text/csv",
+                use_container_width=True,
+            )
+            for b in reversed(shop_bookings[-10:]):
                 st.markdown(
-                    f"- **{b['name']}** (`{b['booking_id']}`) • +1 {b['phone']} • "
+                    f"- **{b.get('token_no', 'TKN')}** • **{b['name']}** ({b['age_gender']}) • +1 {b['phone']} • "
                     f"{b['issue'] or 'Consultation'} • {b['date']} ({b['time']})"
                 )
+
+        st.divider()
+
+        st.markdown("### 5. Generated Clinic Website Link (Clinic Name-Wise)")
+        saved_slug = shops_db[manage_shop_id].get("slug", make_clean_slug(shops_db[manage_shop_id]["name"], target["shop_no"]))
+        base_app_url = st.text_input(
+            "Your Main Streamlit Website URL",
+            value="https://streamlit.app",
+        ).rstrip("/")
+
+        clinic_wise_url = f"{base_app_url}/?clinic={saved_slug}"
+        st.success(f"🌐 **Live Website Link for {shops_db[manage_shop_id]['name']}:**")
+        st.code(clinic_wise_url, language="text")
+        st.caption(f"Backup Shop Number Link: `{base_app_url}/?shop={target['shop_no']}`")
+
     elif entered_key:
-        st.error("Access Denied: Invalid Super Admin Key or Branch PIN")
-else:
-    if url_shop and str(url_shop).isdigit() and 1 <= int(url_shop) <= TOTAL_SHOPS:
-        selected_shop_id = f"Shop {int(url_shop)}"
+        st.error("Access Denied: Invalid Super Admin Key or Clinic Branch PIN")
     else:
-        with st.sidebar:
-            st.markdown("### 🌿 Select Clinic Branch")
-            current_idx = shop_ids.index(st.session_state.get("active_shop", default_shop))
-            selected_shop_id = st.selectbox("Clinic Suite (1–1000)", options=shop_ids, index=current_idx)
-            if st.button("✨ New Appointment", use_container_width=True):
-                reset_patient_session(selected_shop_id)
-                st.rerun()
+    selected_shop_id = resolve_clinic_from_url()
 
     if "chat_history" not in st.session_state or st.session_state.get("active_shop") != selected_shop_id:
         reset_patient_session(selected_shop_id)
 
     current_shop = shops_db[selected_shop_id]
+    custom_tagline = current_shop.get("tagline", "24x7 Private Specialist Consultation & Outpatient Surgery")
 
     st.markdown(
         f"""
         <div class="clinic-card">
-            <div class="clinic-badge">24x7 Online Appointment • {selected_shop_id}</div>
+            <div class="clinic-badge">24x7 Private Clinic Portal • Verified Practice</div>
             <div class="clinic-title">{current_shop['name']}</div>
+            <div class="clinic-tagline">{custom_tagline}</div>
             <div class="clinic-meta">📍 {current_shop['address']}  •  🕒 {current_shop['timings']}  •  ☎️ {current_shop['phone']}</div>
         </div>
         """,
@@ -557,14 +689,14 @@ else:
 
     if st.session_state.step == "completed" and st.session_state.get("latest_pdf"):
         st.download_button(
-            label="📄 Download Private Appointment Slip (PDF)",
+            label="📄 Download Official Appointment & Token Slip (PDF)",
             data=st.session_state.latest_pdf,
-            file_name=f"Slip_{st.session_state.patient_data['booking_id']}.pdf",
+            file_name=f"Appointment_{st.session_state.patient_data.get('token_no', 'SLIP')}.pdf",
             mime="application/pdf",
             use_container_width=True,
         )
 
-    user_reply = st.chat_input("Type your concern, surgery/procedure, or answer...")
+    user_reply = st.chat_input("Describe your symptom, surgery, dental concern, or reply...")
 
     if user_reply and user_reply.strip():
         clean_reply = user_reply.strip()
@@ -578,15 +710,15 @@ else:
 
         if step == "ask_issue":
             if is_skipped_issue(clean_reply):
-                data["issue"] = None
+                data["issue"] = "General Consultation"
                 st.session_state.step = "ask_name"
-                bot_reply = "No problem at all. May I have the **Patient's Full Name**?"
+                bot_reply = "Understood. Please enter the **Patient's Full Name**:"
             else:
                 matched = analyze_and_fix_symptom(clean_reply)
                 if not matched:
                     bot_reply = (
-                        "❌ Please enter a valid **symptom, condition, or surgery/procedure** "
-                        "(e.g., *skin care, dental implant, hernia surgery, knee pain, checkup*) or type **skip**:"
+                        "❌ Please enter a valid **symptom, pain, dental, or surgery** "
+                        "(e.g., *knee pain, root canal, hernia surgery, skin, checkup*) or type **skip**:"
                     )
                 else:
                     data["issue"] = matched["issue"]
@@ -594,17 +726,19 @@ else:
                     data["doctor"] = matched["doctor"]
                     st.session_state.step = "ask_name"
                     bot_reply = (
-                        f"Noted: **{data['issue']}** ({data['department']} • {data['doctor']}).\n\n"
-                        "May I have the **Patient's Full Name**?"
+                        f"Noted: **{data['issue']}**\n"
+                        f"🏥 **Department:** {data['department']}\n"
+                        f"👨‍⚕️ **Specialist:** {data['doctor']}\n\n"
+                        "Please enter the **Patient's Full Name**:"
                     )
 
         elif step == "ask_name":
             if not validate_strict_name(clean_reply):
-                bot_reply = "❌ Please enter a valid **Full Name** using letters only (e.g., *Sophia Miller*):"
+                bot_reply = "❌ Invalid name. Please enter the **Patient's Full Name** using letters only (e.g., *Sophia Miller*):"
             else:
                 data["name"] = clean_reply.title()
                 st.session_state.step = "ask_age_gender"
-                bot_reply = f"Thank you, **{data['name']}**. Please enter **Age & Gender** (e.g., *32 Female*):"
+                bot_reply = f"Thank you, **{data['name']}**. Please enter **Age & Gender** (e.g., *32 Female* or *40 Male*):"
 
         elif step == "ask_age_gender":
             if len(clean_reply) < 3 or not re.search(r"\d", clean_reply):
@@ -612,19 +746,19 @@ else:
             else:
                 data["age_gender"] = clean_reply.title()
                 st.session_state.step = "ask_phone"
-                bot_reply = "Please enter your **exact 10-digit US mobile number** (e.g., `2125550147`):"
+                bot_reply = "Please enter your **exact 10-digit mobile number** (9 or 11 digits will not be accepted):"
 
         elif step == "ask_phone":
             formatted_phone = validate_strict_10_digit_phone(clean_reply)
             if not formatted_phone:
                 digits_count = len(re.sub(r"\D", "", clean_reply))
                 bot_reply = (
-                    f"❌ **Invalid Phone ({digits_count} digits).** Please enter **strictly 10 digits** only (e.g., `2125550147`):"
+                    f"❌ **Invalid Phone Number ({digits_count} digits).** Please enter **strictly 10 valid digits** (e.g., `2125550147`):"
                 )
             else:
                 data["phone"] = formatted_phone
                 st.session_state.step = "ask_date"
-                bot_reply = f"✅ Number verified (**+1 {data['phone']}**). Which **Date** works best for your visit?"
+                bot_reply = f"✅ Number verified (**+1 {data['phone']}**). Which **Date** would you like to book? (e.g., *Tomorrow* or *Dec 24*):"
 
         elif step == "ask_date":
             if len(clean_reply) < 3:
@@ -633,52 +767,258 @@ else:
                 data["date"] = clean_reply
                 st.session_state.step = "ask_time"
                 bot_reply = (
-                    "Choose a preferred **Time Slot**:\n\n"
+                    "Select a preferred **Time Slot**:\n\n"
                     "- **Morning:** 09:00 AM – 12:00 PM\n"
                     "- **Afternoon:** 01:00 PM – 04:00 PM\n"
                     "- **Evening:** 04:30 PM – 07:00 PM"
                 )
 
         elif step == "ask_time":
-            data["time"] = clean_reply
-            data["created_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            st.session_state.step = "completed"
-
-            bookings_db.append(dict(data))
-            save_json_file(BOOKINGS_FILE, bookings_db)
-
-            pdf_bytes = create_official_pdf(data)
-            st.session_state.latest_pdf = pdf_bytes
-
-            issue_text = data["issue"] if data["issue"] else "Private Consultation"
-            mail_status = dispatch_master_emails(
-                subject=f"New Clinic Booking [{data['shop_id']}] - {data['name']} ({data['booking_id']})",
-                body_text=(
-                    f"PRIVATE CLINIC APPOINTMENT\n"
-                    f"Clinic: {data['shop_name']} ({data['shop_id']})\n"
-                    f"Slip ID: {data['booking_id']}\n"
-                    f"Patient: {data['name']} ({data['age_gender']})\n"
-                    f"US Phone: +1 {data['phone']}\n"
-                    f"Care: {issue_text} ({data['doctor']})\n"
-                    f"Date & Time: {data['date']} at {data['time']}\n"
-                ),
-                pdf_bytes=pdf_bytes,
-                pdf_filename=f"Slip_{data['booking_id']}.pdf",
-                shop_id=data["shop_id"],
+            slot_taken = any(
+                b.get("shop_id") == selected_shop_id
+                and str(b.get("date", "")).strip().lower() == str(data.get("date", "")).strip().lower()
+                and str(b.get("time", "")).strip().lower() == clean_reply.lower()
+                for b in bookings_db
             )
+            if slot_taken:
+                bot_reply = (
+                    f"⚠️ **That slot ({data['date']} • {clean_reply}) is already booked.**\n"
+                    "Please enter a different **Time** (e.g., *10:30 AM*, *02:30 PM*, or *05:30 PM*):"
+                )
+            else:
+                data["time"] = clean_reply
+                data["created_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-            bot_reply = (
-                f"✅ **Appointment Confirmed — {data['shop_name']} (`{data['shop_id']}`)**\n\n"
-                f"- **Slip ID:** `{data['booking_id']}`\n"
-                f"- **Patient:** {data['name']} ({data['age_gender']})\n"
-                f"- **US Phone:** +1 {data['phone']}\n"
-                f"- **Care / Procedure:** {issue_text}\n"
-                f"- **Consultant:** {data['doctor']}\n"
-                f"- **Date & Time:** {data['date']} at {data['time']}\n"
-                f"- **Alert Status:** {mail_status}\n\n"
-                "⬇️ Download your **Private Appointment Slip (PDF)** below and visit the clinic at your scheduled time, "
-                "or type **new** for another booking."
+                shop_existing_count = len([b for b in bookings_db if b.get("shop_id") == selected_shop_id])
+                token_number = f"TKN-{shop_existing_count + 1:03d}"
+                data["token_no"] = token_number
+                st.session_state.step = "completed"
+
+                bookings_db.append(dict(data))
+                save_json_file(BOOKINGS_FILE, bookings_db)
+
+                pdf_bytes = create_official_pdf(data)
+                st.session_state.latest_pdf = pdf_bytes
+
+                issue_text = data["issue"] if data["issue"] else "Private Consultation"
+                mail_status = dispatch_master_emails(
+                    subject=f"New Patient [{token_number}] - {data['shop_name']} - {data['name']}",
+                    body_text=(
+                        f"NEW CLINIC APPOINTMENT & TOKEN ALERT\n"
+                        f"==========================================\n"
+                        f"Clinic      : {data['shop_name']} ({data['shop_id']})\n"
+                        f"Token No.   : {token_number}\n"
+                        f"Slip ID     : {data['booking_id']}\n"
+                        f"Patient     : {data['name']} ({data['age_gender']})\n"
+                        f"Phone       : +1 {data['phone']}\n"
+                        f"Care/Surgery: {issue_text}\n"
+                        f"Department  : {data['department']}\n"
+                        f"Specialist  : {data['doctor']}\n"
+                        f"Date & Time : {data['date']} at {data['time']}\n"
+                        f"==========================================\n"
+                        f"Patient PDF Slip attached.\n"
+                    ),
+                    pdf_bytes=pdf_bytes,
+                    pdf_filename=f"Appointment_{token_number}.pdf",
+                    shop_id=data["shop_id"],
+                )
+
+                bot_reply = (
+                    f"✅ **Appointment Confirmed — {data['shop_name']}**\n\n"
+                    f"- **Token Number:** `{token_number}`\n"
+                    f"- **Patient Name:** {data['name']} ({data['age_gender']})\n"
+                    f"- **Phone Number:** +1 {data['phone']}\n"
+                    f"- **Care / Surgery:** {issue_text}\n"
+                    f"- **Specialist:** {data['doctor']}\n"
+                    f"- **Date & Time:** {data['date']} at {data['time']}\n"
+                    f"- **Doctor Alert:** {mail_status}\n\n"
+                    "⬇️ Download your **Official Appointment & Token Slip (PDF)** below and present it at the clinic (or type **new**):"
+                )
+
+        elif step == "completed":
+            if clean_reply.lower() in {"new", "restart", "reset", "book again"}:
+                reset_patient_session(selected_shop_id)
+                st.rerun()
+            else:
+                bot_reply = "Your appointment is confirmed! ✅ Download your PDF slip below or type **new**."
+
+        st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
+        with st.chat_message("assistant", avatar="🌿"):
+            st.markdown(bot_reply)
+        st.rerun()
+    else:
+    selected_shop_id = resolve_clinic_from_url()
+
+    if "chat_history" not in st.session_state or st.session_state.get("active_shop") != selected_shop_id:
+        reset_patient_session(selected_shop_id)
+
+    current_shop = shops_db[selected_shop_id]
+    custom_tagline = current_shop.get("tagline", "24x7 Private Specialist Consultation & Outpatient Surgery")
+
+    st.markdown(
+        f"""
+        <div class="clinic-card">
+            <div class="clinic-badge">24x7 Private Clinic Portal • Verified Practice</div>
+            <div class="clinic-title">{current_shop['name']}</div>
+            <div class="clinic-tagline">{custom_tagline}</div>
+            <div class="clinic-meta">📍 {current_shop['address']}  •  🕒 {current_shop['timings']}  •  ☎️ {current_shop['phone']}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    for msg in st.session_state.chat_history:
+        avatar = "🌿" if msg["role"] == "assistant" else "🧑"
+        with st.chat_message(msg["role"], avatar=avatar):
+            st.markdown(msg["content"])
+
+    if st.session_state.step == "completed" and st.session_state.get("latest_pdf"):
+        st.download_button(
+            label="📄 Download Official Appointment & Token Slip (PDF)",
+            data=st.session_state.latest_pdf,
+            file_name=f"Appointment_{st.session_state.patient_data.get('token_no', 'SLIP')}.pdf",
+            mime="application/pdf",
+            use_container_width=True,
+        )
+
+    user_reply = st.chat_input("Describe your symptom, surgery, dental concern, or reply...")
+
+    if user_reply and user_reply.strip():
+        clean_reply = user_reply.strip()
+        st.session_state.chat_history.append({"role": "user", "content": clean_reply})
+        with st.chat_message("user", avatar="🧑"):
+            st.markdown(clean_reply)
+
+        step = st.session_state.step
+        data = st.session_state.patient_data
+        bot_reply = ""
+
+        if step == "ask_issue":
+            if is_skipped_issue(clean_reply):
+                data["issue"] = "General Consultation"
+                st.session_state.step = "ask_name"
+                bot_reply = "Understood. Please enter the **Patient's Full Name**:"
+            else:
+                matched = analyze_and_fix_symptom(clean_reply)
+                if not matched:
+                    bot_reply = (
+                        "❌ Please enter a valid **symptom, pain, dental, or surgery** "
+                        "(e.g., *knee pain, root canal, hernia surgery, skin, checkup*) or type **skip**:"
+                    )
+                else:
+                    data["issue"] = matched["issue"]
+                    data["department"] = matched["department"]
+                    data["doctor"] = matched["doctor"]
+                    st.session_state.step = "ask_name"
+                    bot_reply = (
+                        f"Noted: **{data['issue']}**\n"
+                        f"🏥 **Department:** {data['department']}\n"
+                        f"👨‍⚕️ **Specialist:** {data['doctor']}\n\n"
+                        "Please enter the **Patient's Full Name**:"
+                    )
+
+        elif step == "ask_name":
+            if not validate_strict_name(clean_reply):
+                bot_reply = "❌ Invalid name. Please enter the **Patient's Full Name** using letters only (e.g., *Sophia Miller*):"
+            else:
+                data["name"] = clean_reply.title()
+                st.session_state.step = "ask_age_gender"
+                bot_reply = f"Thank you, **{data['name']}**. Please enter **Age & Gender** (e.g., *32 Female* or *40 Male*):"
+
+        elif step == "ask_age_gender":
+            if len(clean_reply) < 3 or not re.search(r"\d", clean_reply):
+                bot_reply = "❌ Please enter both **Age and Gender** (e.g., *35 Male*):"
+            else:
+                data["age_gender"] = clean_reply.title()
+                st.session_state.step = "ask_phone"
+                bot_reply = "Please enter your **exact 10-digit mobile number** (9 or 11 digits will not be accepted):"
+
+        elif step == "ask_phone":
+            formatted_phone = validate_strict_10_digit_phone(clean_reply)
+            if not formatted_phone:
+                digits_count = len(re.sub(r"\D", "", clean_reply))
+                bot_reply = (
+                    f"❌ **Invalid Phone Number ({digits_count} digits).** Please enter **strictly 10 valid digits** (e.g., `2125550147`):"
+                )
+            else:
+                data["phone"] = formatted_phone
+                st.session_state.step = "ask_date"
+                bot_reply = f"✅ Number verified (**+1 {data['phone']}**). Which **Date** would you like to book? (e.g., *Tomorrow* or *Dec 24*):"
+
+        elif step == "ask_date":
+            if len(clean_reply) < 3:
+                bot_reply = "❌ Please enter a valid **Date** (e.g., *Tomorrow* or *Dec 24*):"
+            else:
+                data["date"] = clean_reply
+                st.session_state.step = "ask_time"
+                bot_reply = (
+                    "Select a preferred **Time Slot**:\n\n"
+                    "- **Morning:** 09:00 AM – 12:00 PM\n"
+                    "- **Afternoon:** 01:00 PM – 04:00 PM\n"
+                    "- **Evening:** 04:30 PM – 07:00 PM"
+                )
+
+        elif step == "ask_time":
+            slot_taken = any(
+                b.get("shop_id") == selected_shop_id
+                and str(b.get("date", "")).strip().lower() == str(data.get("date", "")).strip().lower()
+                and str(b.get("time", "")).strip().lower() == clean_reply.lower()
+                for b in bookings_db
             )
+            if slot_taken:
+                bot_reply = (
+                    f"⚠️ **That slot ({data['date']} • {clean_reply}) is already booked.**\n"
+                    "Please enter a different **Time** (e.g., *10:30 AM*, *02:30 PM*, or *05:30 PM*):"
+                )
+            else:
+                data["time"] = clean_reply
+                data["created_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+                shop_existing_count = len([b for b in bookings_db if b.get("shop_id") == selected_shop_id])
+                token_number = f"TKN-{shop_existing_count + 1:03d}"
+                data["token_no"] = token_number
+                st.session_state.step = "completed"
+
+                bookings_db.append(dict(data))
+                save_json_file(BOOKINGS_FILE, bookings_db)
+
+                pdf_bytes = create_official_pdf(data)
+                st.session_state.latest_pdf = pdf_bytes
+
+                issue_text = data["issue"] if data["issue"] else "Private Consultation"
+                mail_status = dispatch_master_emails(
+                    subject=f"New Patient [{token_number}] - {data['shop_name']} - {data['name']}",
+                    body_text=(
+                        f"NEW CLINIC APPOINTMENT & TOKEN ALERT\n"
+                        f"==========================================\n"
+                        f"Clinic      : {data['shop_name']} ({data['shop_id']})\n"
+                        f"Token No.   : {token_number}\n"
+                        f"Slip ID     : {data['booking_id']}\n"
+                        f"Patient     : {data['name']} ({data['age_gender']})\n"
+                        f"Phone       : +1 {data['phone']}\n"
+                        f"Care/Surgery: {issue_text}\n"
+                        f"Department  : {data['department']}\n"
+                        f"Specialist  : {data['doctor']}\n"
+                        f"Date & Time : {data['date']} at {data['time']}\n"
+                        f"==========================================\n"
+                        f"Patient PDF Slip attached.\n"
+                    ),
+                    pdf_bytes=pdf_bytes,
+                    pdf_filename=f"Appointment_{token_number}.pdf",
+                    shop_id=data["shop_id"],
+                )
+
+                bot_reply = (
+                    f"✅ **Appointment Confirmed — {data['shop_name']}**\n\n"
+                    f"- **Token Number:** `{token_number}`\n"
+                    f"- **Patient Name:** {data['name']} ({data['age_gender']})\n"
+                    f"- **Phone Number:** +1 {data['phone']}\n"
+                    f"- **Care / Surgery:** {issue_text}\n"
+                    f"- **Specialist:** {data['doctor']}\n"
+                    f"- **Date & Time:** {data['date']} at {data['time']}\n"
+                    f"- **Doctor Alert:** {mail_status}\n\n"
+                    "⬇️ Download your **Official Appointment & Token Slip (PDF)** below and present it at the clinic (or type **new**):"
+                )
 
         elif step == "completed":
             if clean_reply.lower() in {"new", "restart", "reset", "book again"}:
