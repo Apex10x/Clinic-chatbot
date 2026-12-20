@@ -950,33 +950,13 @@ if portal_mode in {"manager", "doctor"}:
                 send_all_clicked = st.button("🚀 Send All (All Configured Shops)", use_container_width=True)
                 if send_single_clicked:
                     monthly_inv_id = f"MTH-{uuid.uuid4().hex[:6].upper()}"
-                    shop_dummy_record = {
-                    "booking_id": monthly_inv_id,
-                    "token_no": f"MONTHLY-{target['shop_no']}",
-                    "shop_id": manage_shop_id,
-                    "shop_name": target["name"],
-                    "name": f"{target['name']} (Owner)",
-                    "age_gender": "Monthly Subscription",
-                    "phone": target["phone"],
-                    "issue": f"Monthly Clinic Portal License ({billing_month})",
-                    "department": "Enterprise Clinic Network",
-                    "doctor": "Super Manager Billing",
-                    "date": billing_month,
-                    "time": "Monthly Cycle",
-                }
-                monthly_bill_info = {
-                    "service": f"Monthly Clinic Portal Subscription - {billing_month}",
-                    "subtotal": monthly_fee,
-                    "discount_pct": shop_disc_pct,
-                    "discount": shop_disc_val,
-                    "final_total": shop_net_monthly,
-                    "status": "MONTHLY INVOICE SENT",
-                }
-                monthly_pdf = create_official_pdf(shop_dummy_record, bill_info=monthly_bill_info)
-                st.session_state.monthly_shop_pdf = monthly_pdf
-                st.session_state.monthly_shop_pdf_name = f"Monthly_Bill_{manage_shop_id.replace(' ', '_')}_{monthly_inv_id}.pdf"
-
-                bills_db.append({
+                    shop_dummy_record = {"booking_id": monthly_inv_id, "token_no": f"MONTHLY-{target['shop_no']}", "shop_id": manage_shop_id, "shop_name": target["name"], "name": f"{target['name']} (Owner)", "age_gender": "Monthly Subscription", "phone": target["phone"], "issue": f"Monthly Clinic Portal License ({billing_month})", "department": "Enterprise Clinic Network", "doctor": "Super Manager Billing", "date": billing_month, "time": "Monthly Cycle"}
+                    monthly_bill_info = {"service": f"Monthly Clinic Portal Subscription - {billing_month}", "subtotal": monthly_fee, "discount_pct": shop_disc_pct, "discount": shop_disc_val, "final_total": shop_net_monthly, "status": "MONTHLY INVOICE SENT"}
+                    monthly_pdf = create_official_pdf(shop_dummy_record, bill_info=monthly_bill_info)
+                    st.session_state.monthly_shop_pdf = monthly_pdf
+                    st.session_state.monthly_shop_pdf_name = f"Monthly_Bill_{manage_shop_id.replace(' ', '_')}_{monthly_inv_id}.pdf"
+                    
+                    bills_db.append({
                     "bill_id": monthly_inv_id,
                     "booking_id": "MONTHLY-SUB",
                     "shop_id": manage_shop_id,
