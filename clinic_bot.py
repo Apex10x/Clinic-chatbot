@@ -299,62 +299,90 @@ sender_pool_db = load_json_file(SENDER_POOL_FILE, [])
 # ---------------------------------------------------------
 # 3. Luxury PDF Appointment, Token & Invoice Generator
 # ---------------------------------------------------------
+HOSPITAL_BANNER_CACHE = "hospital_banner_cache.jpg"
+
+def _get_hospital_banner_file():
+    if os.path.exists(HOSPITAL_BANNER_CACHE) and os.path.getsize(HOSPITAL_BANNER_CACHE) > 2000:
+        return HOSPITAL_BANNER_CACHE
+    img_url = "https://images.unsplash." + "com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1000&q=80"
+    try:
+        req = urllib.request.Request(img_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            img_data = resp.read()
+            if len(img_data) > 2000:
+                with open(HOSPITAL_BANNER_CACHE, "wb") as f:
+                    f.write(img_data)
+                return HOSPITAL_BANNER_CACHE
+    except Exception:
+        pass
+    return None
+
 def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
     pdf = FPDF()
     pdf.add_page()
 
-    # 1. TOP HOSPITAL ARCHITECTURAL BANNER (Matching Website Header Look)
-    pdf.set_fill_color(8, 42, 54)
-    pdf.rect(10, 10, 190, 38, "F")
+    banner_path = _get_hospital_banner_file()
+    header_bottom_y = 52
 
-    # Subtle Medical Teal Accent Strip & Clean Border
-    pdf.set_fill_color(13, 92, 110)
-    pdf.rect(10, 10, 190, 5, "F")
-    pdf.set_draw_color(180, 215, 224)
-    pdf.set_line_width(0.4)
-    pdf.rect(10, 10, 190, 38, "D")
+    # 1. TOP HOSPITAL PHOTO BANNER IN PDF
+    if banner_path:
+        try:
+            pdf.image(banner_path, x=10, y=10, w=190, h=42)
+            pdf.set_fill_color(8, 42, 54)
+            pdf.rect(10, 40, 190, 12, "F")
+            pdf.set_xy(14, 42)
+            pdf.set_text_color(255, 255, 255)
+            pdf.set_font("Times", "B", 14)
+            safe_clinic = record["shop_name"].encode("latin-1", "replace").decode("latin-1")
+            pdf.cell(182, 8, safe_clinic, align="L", ln=True)
+            header_bottom_y = 56
+        except Exception:
+            banner_path = None
 
-    # Verified Practice Pill Text
-    pdf.set_text_color(186, 230, 253)
-    pdf.set_font("Helvetica", "B", 8)
-    pdf.set_xy(16, 17)
-    doc_badge = "OFFICIAL CLINIC BILL & RECEIPT" if bill_info else "24X7 VERIFIED CLINIC APPOINTMENT & TOKEN SLIP"
-    pdf.cell(178, 5, doc_badge, ln=True)
+    # Fallback Clean Hospital Architectural Header if Offline
+    if not banner_path:
+        pdf.set_fill_color(8, 42, 54)
+        pdf.rect(10, 10, 190, 38, "F")
+        pdf.set_fill_color(13, 92, 110)
+        pdf.rect(10, 10, 190, 5, "F")
+        pdf.set_text_color(186, 230, 253)
+        pdf.set_font("Helvetica", "B", 8)
+        pdf.set_xy(16, 17)
+        pdf.cell(178, 5, "24X7 VERIFIED CLINIC APPOINTMENT & TOKEN SLIP", ln=True)
+        pdf.set_text_color(255, 255, 255)
+        pdf.set_font("Times", "B", 18)
+        pdf.set_x(16)
+        safe_clinic = record["shop_name"].encode("latin-1", "replace").decode("latin-1")
+        pdf.cell(178, 9, safe_clinic, ln=True)
+        header_bottom_y = 54
 
-    # Clinic Name (Large Serif-Style Bold White Title)
-    pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Times", "B", 18)
-    pdf.set_x(16)
-    safe_clinic = record["shop_name"].encode("latin-1", "replace").decode("latin-1")
-    pdf.cell(178, 9, safe_clinic, ln=True)
-
-    # Clinic Address / Subtitle Line
+    # Clinic Address & Badge Sub-bar
     shop_meta = shops_db.get(record["shop_id"], {})
     addr_line = f"{shop_meta.get('address', '')}  |  {shop_meta.get('phone', '')}  |  {record['shop_id']}"
     safe_addr = addr_line.encode("latin-1", "replace").decode("latin-1")
-    pdf.set_text_color(224, 242, 254)
+    pdf.set_xy(14, header_bottom_y)
+    pdf.set_text_color(71, 85, 105)
     pdf.set_font("Helvetica", "", 8.5)
-    pdf.set_x(16)
-    pdf.cell(178, 6, safe_addr, ln=True)
+    pdf.cell(182, 5, safe_addr, ln=True)
 
-    # 2. TOKEN & SLIP ID BAR (Clean Typographic Row — No Heavy Boxes)
+    # 2. TOKEN & SLIP ID BAR (Clean Typographic Row)
     token_str = record.get("token_no", "TKN-001")
-    pdf.set_xy(14, 54)
+    pdf.set_xy(14, header_bottom_y + 7)
     pdf.set_text_color(13, 92, 110)
-    pdf.set_font("Helvetica", "B", 13)
+    pdf.set_font("Helvetica", "B", 13.5)
     pdf.cell(95, 8, f"TOKEN: {token_str}")
 
     pdf.set_text_color(71, 85, 105)
     pdf.set_font("Helvetica", "", 9.5)
     pdf.cell(87, 8, f"Slip ID: {record['booking_id']}  |  {datetime.now().strftime('%m/%d/%Y %I:%M %p')}", align="R", ln=True)
 
-    # Clean Horizontal Divider Line
     pdf.set_draw_color(203, 213, 225)
     pdf.set_line_width(0.3)
-    pdf.line(14, 64, 196, 64)
-    pdf.ln(6)
+    line_y = header_bottom_y + 17
+    pdf.line(14, line_y, 196, line_y)
+    pdf.set_y(line_y + 5)
 
-    # 3. CLEAN FLOWING PATIENT & APPOINTMENT DETAILS (Zero Clutter)
+    # 3. CLEAN FLOWING PATIENT & APPOINTMENT DETAILS (Zero Heavy Boxes)
     details = [
         ("Patient Name", record["name"]),
         ("Age & Gender", record["age_gender"]),
@@ -371,17 +399,17 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
         pdf.set_x(16)
         pdf.set_text_color(71, 85, 105)
         pdf.set_font("Helvetica", "B", 10.5)
-        pdf.cell(52, 8.5, f"{label}", border=0)
+        pdf.cell(52, 8.2, f"{label}", border=0)
 
         pdf.set_text_color(17, 24, 39)
         pdf.set_font("Helvetica", "", 11)
-        pdf.multi_cell(128, 8.5, f":   {safe_val}", border=0)
+        pdf.multi_cell(128, 8.2, f":   {safe_val}", border=0)
 
-    # 4. OPTIONAL BILLING & DISCOUNT SECTION (Clean Minimalist Divider)
+    # 4. OPTIONAL BILLING & DISCOUNT SECTION
     if bill_info:
-        pdf.ln(4)
+        pdf.ln(3)
         pdf.line(14, pdf.get_y(), 196, pdf.get_y())
-        pdf.ln(4)
+        pdf.ln(3)
         pdf.set_x(16)
         pdf.set_text_color(13, 92, 110)
         pdf.set_font("Helvetica", "B", 11)
@@ -404,9 +432,9 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
         pdf.cell(180, 8, f"Net Total :  ${bill_info['final_total']:,.2f}   [{bill_info['status']}]", ln=True)
 
     # 5. CLEAN FOOTER NOTE
-    pdf.ln(8)
+    pdf.ln(6)
     pdf.line(14, pdf.get_y(), 196, pdf.get_y())
-    pdf.ln(4)
+    pdf.ln(3)
     pdf.set_x(16)
     pdf.set_font("Helvetica", "I", 8.8)
     pdf.set_text_color(100, 116, 139)
