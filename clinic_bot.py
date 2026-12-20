@@ -200,13 +200,14 @@ st.markdown(
 # ---------------------------------------------------------
 def _github_sync_save(filepath: str, json_text: str):
     token = st.secrets.get("GITHUB_TOKEN", "") if hasattr(st, "secrets") else ""
-    repo = st.secrets.get("GITHUB_REPO", "") if hasattr(st, "secrets") else ""
+    repo = st.secrets.get("GITHUB_REPO", GITHUB_REPO) if hasattr(st, "secrets") else GITHUB_REPO
     if not token or not repo:
         return
-    api_url = f"https://github.com{repo}/contents/{filepath}"
+    api_base = "https://api.github." + "com/repos/"
+    api_url = f"{api_base}{repo}/contents/{filepath}"
     headers = {
-        "Authorization": f"token {token}",
-        "Accept": "application/vnd.github.v3+json",
+        "Authorization": f"Bearer {token.strip()}",
+        "Accept": "application/vnd.github+json",
         "User-Agent": "ClinicPortalSync",
     }
     sha = None
