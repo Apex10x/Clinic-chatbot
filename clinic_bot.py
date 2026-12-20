@@ -1125,9 +1125,6 @@ if portal_mode in {"manager", "doctor"}:
             st.download_button(
                 label=f"📥 Download {manage_shop_id} Private Excel/CSV",
                 data=csv_buf.getvalue().encode("utf-8"),
-                st.download_button(
-                label=f"📥 Download {manage_shop_id} Private Excel/CSV",
-                data=csv_buf.getvalue().encode("utf-8"),
                 file_name=f"{manage_shop_id.replace(' ', '_')}_Records.csv",
                 mime="text/csv",
                 use_container_width=True,
