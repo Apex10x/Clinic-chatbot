@@ -8,6 +8,7 @@ import uuid
 import base64
 import difflib
 import smtplib
+import ssl
 import urllib.request
 import urllib.error
 from email.mime.text import MIMEText
