@@ -1026,7 +1026,7 @@ else:
             mime="application/pdf",
             use_container_width=True,
         )
-
+    user_reply = st.chat_input("Describe your symptom, surgery, dental concern, or reply...")
     if user_reply and user_reply.strip():
         clean_reply = user_reply.strip()
         st.session_state.chat_history.append({"role": "user", "content": clean_reply})
