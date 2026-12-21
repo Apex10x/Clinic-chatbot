@@ -1028,14 +1028,14 @@ if portal_mode in {"manager", "doctor"}:
                 saved_plan_disc = float(target.get("custom_discount_pct", 15.0))
                 edit_plan_disc = st.number_input(f"Saved Discount ({manage_shop_id} %)", min_value=0.0, max_value=100.0, value=saved_plan_disc, step=5.0)
             edit_addr = st.text_input("Street Address", value=target["address"])
-                    col_vip1, col_vip2, col_vip3 = st.columns(3)
-                    vip_toggle = col_vip1.toggle("👑 VIP Subscription (Doctor Portal Tag & Suite)", value=bool(target.get("vip_subscription", False)), key="mgr_vip_toggle")
-                    multi_mode = col_vip2.toggle("🏢 Multi-Branch Group Mode", value=int(target.get("branch_count", 1)) > 1, key="mgr_multi_toggle")
-                    branch_num = col_vip3.number_input("Total Branches (1 to 100)", min_value=1, max_value=100, value=max(1, int(target.get("branch_count", 1))) if multi_mode else 1, disabled=not multi_mode, key="mgr_branch_num")
-                    saved_slogan = target.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
-                    slogan_idx = CLINIC_SLOGAN_OPTIONS.index(saved_slogan) if saved_slogan in CLINIC_SLOGAN_OPTIONS else 0
-                    selected_slogan = st.selectbox("⚕️ Select Clinic Mission Slogan (Save to Activate)", CLINIC_SLOGAN_OPTIONS, index=slogan_idx, key="mgr_slogan_pick")
-                    google_rev_input = st.text_input("Clinic Google Review Link", value=target.get("google_review_url", ""), placeholder="https://g.page...", key="mgr_g_rev")
+            col_vip1, col_vip2, col_vip3 = st.columns(3)
+            vip_toggle = col_vip1.toggle("👑 VIP Subscription (Doctor Portal Tag & Suite)", value=bool(target.get("vip_subscription", False)), key="mgr_vip_toggle")
+            multi_mode = col_vip2.toggle("🏢 Multi-Branch Group Mode", value=int(target.get("branch_count", 1)) > 1, key="mgr_multi_toggle")
+            branch_num = col_vip3.number_input("Total Branches (1 to 100)", min_value=1, max_value=100, value=max(1, int(target.get("branch_count", 1))) if multi_mode else 1, disabled=not multi_mode, key="mgr_branch_num")
+            saved_slogan = target.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
+            slogan_idx = CLINIC_SLOGAN_OPTIONS.index(saved_slogan) if saved_slogan in CLINIC_SLOGAN_OPTIONS else 0
+            selected_slogan = st.selectbox("⚕️ Select Clinic Mission Slogan (Save to Activate)", CLINIC_SLOGAN_OPTIONS, index=slogan_idx, key="mgr_slogan_pick")
+            google_rev_input = st.text_input("Clinic Google Review Link", value=target.get("google_review_url", ""), placeholder="https://g.page...", key="mgr_g_rev")
 
             if st.button(f"💾 Save {manage_shop_id} Settings & Plan Permanently", use_container_width=True):
                 clean_slug_final = make_clean_slug(edit_slug if edit_slug.strip() else edit_name, target["shop_no"])
@@ -1050,10 +1050,9 @@ if portal_mode in {"manager", "doctor"}:
                 shops_db[manage_shop_id]["custom_monthly_fee"] = float(edit_plan_fee)
                 shops_db[manage_shop_id]["custom_discount_pct"] = float(edit_plan_disc)
                 shops_db[manage_shop_id]["vip_subscription"] = bool(vip_toggle)
-            shops_db[manage_shop_id]["branch_count"] = int(branch_num)
-            shops_db[manage_shop_id]["clinic_slogan"] = selected_slogan
-            shops_db[manage_shop_id]["google_review_url"] = google_rev_input.strip()
-            
+                shops_db[manage_shop_id]["branch_count"] = int(branch_num)
+                shops_db[manage_shop_id]["clinic_slogan"] = selected_slogan
+                shops_db[manage_shop_id]["google_review_url"] = google_rev_input.strip()
                 save_json_file(SHOPS_FILE, shops_db)
                 st.success(f"✅ {manage_shop_id} ({edit_name.strip()}) saved permanently!")
                 st.rerun()
