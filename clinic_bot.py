@@ -1252,7 +1252,7 @@ else:
         """,
         unsafe_allow_html=True,
     )
-        active_slogan_banner = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
+    active_slogan_banner = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
     st.markdown(
         f"""
         <div style="background:linear-gradient(90deg,#0f172a,#1e293b);color:#f8fafc;padding:8px 16px;
