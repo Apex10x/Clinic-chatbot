@@ -1322,23 +1322,26 @@ else:
                 st.session_state.step = "ask_name"
                 bot_reply = "Understood. Please enter the **Patient's Full Name**:"
             else:
-                matched = analyze_and_fix_symptom(clean_reply)
-                if not matched:
-                    bot_reply = (
-                        "❌ Please enter a valid **symptom, pain, dental, or surgery** "
-                        "(e.g., *knee pain, root canal, hernia surgery, skin, checkup*) or type **skip**:"
-                    )
+                if clean_reply.strip().lower() in {"hi", "hello", "hey", "hii", "namaste", "ok", "yes", "no", "test", "amit", "rahul", "rohit", "priya", "john", "mike", "david", "sarah"} or len(clean_reply.strip()) < 4 or clean_reply.strip().isdigit():
+                    bot_reply = "❌ Please enter a valid **symptom, pain, dental, or surgery issue** first (do not enter your name yet)."
                 else:
-                    data["issue"] = matched["issue"]
-                    data["department"] = matched["department"]
-                    data["doctor"] = matched["doctor"]
-                    st.session_state.step = "ask_name"
-                    bot_reply = (
-                        f"Noted: **{data['issue']}**\n"
-                        f"🏥 **Department:** {data['department']}\n"
-                        f"👨‍⚕️ **Specialist:** {data['doctor']}\n\n"
-                        "Please enter the **Patient's Full Name**:"
-                    )
+                    matched = analyze_and_fix_symptom(clean_reply)
+                    if not matched:
+                        bot_reply = (
+                            "❌ Please enter a valid **symptom, pain, dental, or surgery** "
+                            "(e.g., *knee pain, root canal, hernia surgery, skin, checkup*) or type **skip**:"
+                        )
+                    else:
+                        data["issue"] = matched["issue"]
+                        data["department"] = matched["department"]
+                        data["doctor"] = matched["doctor"]
+                        st.session_state.step = "ask_name"
+                        bot_reply = (
+                            f"Noted: **{data['issue']}**\n"
+                            f"🏥 **Department:** {data['department']}\n"
+                            f"👨‍⚕️ **Specialist:** {data['doctor']}\n\n"
+                            "Please enter the **Patient's Full Name**:"
+                        )
 
         elif step == "ask_name":
             if not validate_strict_name(clean_reply):
