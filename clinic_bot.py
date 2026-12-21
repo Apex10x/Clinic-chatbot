@@ -1475,7 +1475,7 @@ else:
                     ref_code = f"CARE-{str(token_number).replace('TKN-', '')}-VIP"
                     st.session_state.latest_ics = build_ics_invite(data["shop_name"], data["name"], str(data["date"]), str(data["time"]), token_number, active_slogan_pt)
                     st.session_state.latest_ref_code = ref_code
-                elif step == "completed":
+                 elif step == "completed":
             if clean_reply.lower() in {"new", "restart", "reset", "book again"}:
                 reset_patient_session(selected_shop_id)
                 st.rerun()
