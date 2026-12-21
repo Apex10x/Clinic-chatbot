@@ -223,7 +223,6 @@ st.markdown(
             height: 30px !important;
         }}
 
-
                                             
     /* Clean Rounded Action Buttons */
     .stButton > button, .stDownloadButton > button {{
