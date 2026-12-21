@@ -97,14 +97,14 @@ st.markdown(
         background-size: cover !important;
         background-position: center center !important;
         background-repeat: no-repeat !important;
-        min-height: 205px !important;
+        min-height: 145px !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: flex-end !important;
         border: none !important;
         border-radius: 16px !important;
-        padding: 24px 26px !important;
-        margin-bottom: 22px !important;
+        padding: 14px 18px !important;
+        margin-bottom: 8px !important;
         box-shadow: 0 14px 32px rgba(6, 28, 38, 0.22) !important;
     }}
 
