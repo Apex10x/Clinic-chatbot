@@ -1316,6 +1316,7 @@ else:
             active_slogan_pt = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
             st.markdown(f'<div style="background:linear-gradient(135deg,#0b132b 0%,#1c2541 100%);border:1px solid #d4af37;border-radius:10px;padding:12px 18px;margin:8px 0 12px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div style="color:#f8fafc;font-size:0.85rem;"><span style="color:#d4af37;font-weight:700;text-transform:uppercase;letter-spacing:1px;">✦ VIP Concierge Privilege</span> &nbsp;|&nbsp; <span style="color:#cbd5e1;font-style:italic;">{active_slogan_pt}</span></div><div style="background:rgba(212,175,55,0.15);border:1px solid rgba(212,175,55,0.5);color:#facc15;padding:4px 12px;border-radius:6px;font-size:0.78rem;font-weight:600;letter-spacing:0.8px;">PRIORITY PASS: {st.session_state.get("latest_ref_code", "VIP-ACCESS")}</div></div>', unsafe_allow_html=True)
             
+            
 
             st.download_button("📅 Add to Phone / Google Calendar (.ICS)", data=st.session_state.latest_ics, file_name="appointment_calendar.ics", mime="text/calendar", use_container_width=True)
             
