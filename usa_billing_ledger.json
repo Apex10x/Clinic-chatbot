@@ -63,5 +63,18 @@
     "final_total": 254.15,
     "status": "SENT TO SHOP",
     "created_at": "2026-12-21 20:23:12"
+  },
+  {
+    "bill_id": "MTH-381C92",
+    "booking_id": "MONTHLY-SUB",
+    "shop_id": "Shop 2",
+    "patient_name": "Usa private Clinic 2",
+    "service": "Monthly Bill (December 2026)",
+    "subtotal": 2499.0,
+    "discount_pct": 15.0,
+    "discount": 374.85,
+    "final_total": 2124.15,
+    "status": "SENT TO SHOP",
+    "created_at": "2026-12-21 20:41:02"
   }
 ]
