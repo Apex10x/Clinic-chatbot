@@ -189,39 +189,58 @@ st.markdown(
         font-size: 16px !important;
         font-weight: 600 !important;
     }}
-       /* SIMPLE ULTRA-CLEAN COMPACT CHAT INPUT */
+    /* SINGLE-LINE ULTRA-SLIM CLEAN CHAT INPUT */
         [data-testid="stChatInput"] {{
-            max-width: 620px !important;
+            max-width: 600px !important;
             margin: 0 auto !important;
-            padding: 2px 0 !important;
+            padding: 0 !important;
         }}
         [data-testid="stChatInput"] > div {{
             background: #ffffff !important;
             border: 1px solid #cbd5e1 !important;
-            border-radius: 999px !important;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
-            min-height: 38px !important;
-            padding: 2px 6px 2px 16px !important;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+            border-radius: 24px !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+            min-height: 36px !important;
+            padding: 2px 6px 2px 12px !important;
+            align-items: center !important;
         }}
-        [data-testid="stChatInput"] > div:focus-within {{
-            border-color: #0f172a !important;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+        [data-testid="stChatInput"] > div > div {{
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            min-height: 28px !important;
         }}
         [data-testid="stChatInput"] textarea {{
-            font-size: 0.88rem !important;
-            line-height: 1.35 !important;
-            padding: 6px 4px !important;
-            min-height: 30px !important;
+            background: transparent !important;
+            border: none !important;
+            font-size: 0.80rem !important;
+            line-height: 1.2 !important;
+            padding: 5px 2px !important;
+            min-height: 26px !important;
+            max-height: 60px !important;
             color: #0f172a !important;
         }}
         [data-testid="stChatInput"] button {{
             background: #0f172a !important;
             color: #ffffff !important;
+            border: none !important;
             border-radius: 50% !important;
-            width: 30px !important;
-            height: 30px !important;
+            width: 28px !important;
+            height: 28px !important;
+            min-width: 28px !important;
         }}
+
+        /* HIDE STREAMLIT CLOUD FOOTER, RED CROWN & WATERMARK BADGES */
+        footer, #MainMenu, header[data-testid="stHeader"],
+        [data-testid="stToolbar"], [data-testid="stDecoration"],
+        [data-testid="stStatusWidget"], .viewerBadge_container__1QSob,
+        .styles_viewerBadge__CvC9N, div[class*="viewerBadge"],
+        button[title="Manage app"], .stAppDeployButton {{
+            display: none !important;
+            visibility: hidden !important;
+        }}
+
 
                                             
     /* Clean Rounded Action Buttons */
@@ -236,14 +255,7 @@ st.markdown(
         box-shadow: 0 6px 16px rgba(13, 92, 110, 0.2) !important;
     }}
 
-    /* Clean Bottom Input */
-    [data-testid="stChatInput"] textarea {{
-        background-color: #ffffff !important;
-        color: #111827 !important;
-        border: 1.5px solid #cbd5e1 !important;
-        border-radius: 14px !important;
-        font-size: 16.5px !important;
-    }}
+    
     </style>
     """,
     unsafe_allow_html=True,
