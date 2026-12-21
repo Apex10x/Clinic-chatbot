@@ -1332,7 +1332,7 @@ else:
                                 bot_reply = (
                                     "❌ Please enter a valid **symptom, pain, dental, or surgery** "
                                     "(e.g., *knee pain, root canal, hernia surgery, skin, checkup*) or type **skip**:"
-                        )
+                 )
                     else:
                         data["issue"] = matched["issue"]
                         data["department"] = matched["department"]
