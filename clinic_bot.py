@@ -562,6 +562,9 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
             recipients.add(item["email"].strip())
 
     webhook_url = os.environ.get("GMAIL_WEBHOOK_URL", "") or os.environ.get("gmail_webhook", "") or os.environ.get("GMAIL_WEBHOOK", "")
+    if not recipients and master_receiver:
+        recipients.add(master_receiver.strip())
+        
     
     try:
         if webhook_url:
