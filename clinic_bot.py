@@ -833,10 +833,10 @@ if portal_mode in {"manager", "doctor"}:
         target = shops_db[manage_shop_id]
         shop_bookings = [b for b in bookings_db if b.get("shop_id") == manage_shop_id]
         active_slogan = target.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
-    is_vip_shop = bool(target.get("vip_subscription", False))
-    branch_count = int(target.get("branch_count", 1))
-    google_review_url = target.get("google_review_url", "https://g.page")
-    clinic_public_url = f"https://streamlit.app{target.get('slug', '')}"
+        is_vip_shop = bool(target.get("vip_subscription", False))
+        branch_count = int(target.get("branch_count", 1))
+        google_review_url = target.get("google_review_url", "https://g.page")
+        clinic_public_url = f"https://streamlit.app{target.get('slug', '')}"
 
     if is_vip_shop:
         st.markdown(
