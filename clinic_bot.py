@@ -189,47 +189,40 @@ st.markdown(
         font-size: 16px !important;
         font-weight: 600 !important;
     }}
-       /* ULTRA-PREMIUM PRIVATE HOSPITAL SMOOTH TYPING BAR */
+       /* SIMPLE ULTRA-CLEAN COMPACT CHAT INPUT */
         [data-testid="stChatInput"] {{
-            max-width: 640px !important;
+            max-width: 620px !important;
             margin: 0 auto !important;
             padding: 2px 0 !important;
         }}
         [data-testid="stChatInput"] > div {{
-            background: rgba(255, 255, 255, 0.96) !important;
-            backdrop-filter: blur(12px) !important;
-            border: 1px solid rgba(197, 160, 89, 0.55) !important;
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
             border-radius: 999px !important;
-            box-shadow: 0 4px 18px rgba(6, 78, 59, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-            min-height: 40px !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+            min-height: 38px !important;
             padding: 2px 6px 2px 16px !important;
-            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
         }}
         [data-testid="stChatInput"] > div:focus-within {{
-            border: 1.5px solid #064e3b !important;
-            box-shadow: 0 8px 26px rgba(6, 78, 59, 0.16), 0 0 0 3px rgba(197, 160, 89, 0.22) !important;
-            transform: translateY(-1px) !important;
+            border-color: #0f172a !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
         }}
         [data-testid="stChatInput"] textarea {{
             font-size: 0.88rem !important;
             line-height: 1.35 !important;
-            padding: 7px 4px !important;
-            min-height: 32px !important;
+            padding: 6px 4px !important;
+            min-height: 30px !important;
             color: #0f172a !important;
         }}
         [data-testid="stChatInput"] button {{
-            background: linear-gradient(135deg, #064e3b 0%, #09152b 100%) !important;
-            color: #e5c17b !important;
-            border: 1px solid rgba(197, 160, 89, 0.6) !important;
+            background: #0f172a !important;
+            color: #ffffff !important;
             border-radius: 50% !important;
-            width: 31px !important;
-            height: 31px !important;
-            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+            width: 30px !important;
+            height: 30px !important;
         }}
-        [data-testid="stChatInput"] button:hover {{
-            transform: scale(1.06) !important;
-            box-shadow: 0 4px 12px rgba(6, 78, 59, 0.3) !important;
-        }}
+
 
                                             
     /* Clean Rounded Action Buttons */
