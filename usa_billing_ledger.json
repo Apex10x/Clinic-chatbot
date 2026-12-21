@@ -37,5 +37,18 @@
     "final_total": 135.0,
     "status": "PAID IN FULL",
     "created_at": "2026-12-21 20:20:22"
+  },
+  {
+    "bill_id": "MTH-795190",
+    "booking_id": "MONTHLY-SUB",
+    "shop_id": "Shop 1",
+    "patient_name": "Aurelia Private Clinic Suite 1",
+    "service": "Monthly Bill (December 2026)",
+    "subtotal": 299.0,
+    "discount_pct": 15.0,
+    "discount": 44.85,
+    "final_total": 254.15,
+    "status": "SENT TO SHOP",
+    "created_at": "2026-12-21 20:23:10"
   }
 ]
