@@ -189,7 +189,34 @@ st.markdown(
         font-size: 16px !important;
         font-weight: 600 !important;
     }}
-
+       /* SLEEK COMPACT LUXURY CHAT INPUT */
+        [data-testid="stChatInput"] {{
+            max-width: 680px !important;
+            margin: 0 auto !important;
+            padding: 4px 0 !important;
+        }}
+        [data-testid="stChatInput"] > div {{
+            background: #ffffff !important;
+            border: 1.5px solid #c5a059 !important;
+            border-radius: 50px !important;
+            box-shadow: 0 6px 20px rgba(9, 21, 43, 0.12) !important;
+            min-height: 44px !important;
+            padding: 2px 8px 2px 16px !important;
+        }}
+        [data-testid="stChatInput"] textarea {{
+            font-size: 0.9rem !important;
+            padding: 8px 4px !important;
+            min-height: 36px !important;
+            color: #0f172a !important;
+        }}
+        [data-testid="stChatInput"] button {{
+            background: linear-gradient(135deg, #09152b 0%, #13274f 100%) !important;
+            color: #e5c17b !important;
+            border-radius: 50% !important;
+            width: 34px !important;
+            height: 34px !important;
+        }}
+                                            
     /* Clean Rounded Action Buttons */
     .stButton > button, .stDownloadButton > button {{
         background: linear-gradient(135deg, #0d5c6e 0%, #083b47 100%) !important;
