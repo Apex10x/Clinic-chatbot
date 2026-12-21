@@ -1355,7 +1355,7 @@ else:
                                     "Please enter the **Patient's Full Name**:"
                         )
 
-        if step == "ask_name":
+         if step == "ask_name":
                 if not validate_strict_name(clean_reply):
                     bot_reply = "❌ Invalid name. Please enter the **Patient's Full Name** using letters only (e.g., *Sophia Miller*):"
                 else:
