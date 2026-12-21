@@ -189,33 +189,48 @@ st.markdown(
         font-size: 16px !important;
         font-weight: 600 !important;
     }}
-       /* SLEEK COMPACT LUXURY CHAT INPUT */
+       /* ULTRA-PREMIUM PRIVATE HOSPITAL SMOOTH TYPING BAR */
         [data-testid="stChatInput"] {{
-            max-width: 680px !important;
+            max-width: 640px !important;
             margin: 0 auto !important;
-            padding: 4px 0 !important;
+            padding: 2px 0 !important;
         }}
         [data-testid="stChatInput"] > div {{
-            background: #ffffff !important;
-            border: 1.5px solid #c5a059 !important;
-            border-radius: 50px !important;
-            box-shadow: 0 6px 20px rgba(9, 21, 43, 0.12) !important;
-            min-height: 44px !important;
-            padding: 2px 8px 2px 16px !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            backdrop-filter: blur(12px) !important;
+            border: 1px solid rgba(197, 160, 89, 0.55) !important;
+            border-radius: 999px !important;
+            box-shadow: 0 4px 18px rgba(6, 78, 59, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+            min-height: 40px !important;
+            padding: 2px 6px 2px 16px !important;
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }}
+        [data-testid="stChatInput"] > div:focus-within {{
+            border: 1.5px solid #064e3b !important;
+            box-shadow: 0 8px 26px rgba(6, 78, 59, 0.16), 0 0 0 3px rgba(197, 160, 89, 0.22) !important;
+            transform: translateY(-1px) !important;
         }}
         [data-testid="stChatInput"] textarea {{
-            font-size: 0.9rem !important;
-            padding: 8px 4px !important;
-            min-height: 36px !important;
+            font-size: 0.88rem !important;
+            line-height: 1.35 !important;
+            padding: 7px 4px !important;
+            min-height: 32px !important;
             color: #0f172a !important;
         }}
         [data-testid="stChatInput"] button {{
-            background: linear-gradient(135deg, #09152b 0%, #13274f 100%) !important;
+            background: linear-gradient(135deg, #064e3b 0%, #09152b 100%) !important;
             color: #e5c17b !important;
+            border: 1px solid rgba(197, 160, 89, 0.6) !important;
             border-radius: 50% !important;
-            width: 34px !important;
-            height: 34px !important;
+            width: 31px !important;
+            height: 31px !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
         }}
+        [data-testid="stChatInput"] button:hover {{
+            transform: scale(1.06) !important;
+            box-shadow: 0 4px 12px rgba(6, 78, 59, 0.3) !important;
+        }}
+
                                             
     /* Clean Rounded Action Buttons */
     .stButton > button, .stDownloadButton > button {{
