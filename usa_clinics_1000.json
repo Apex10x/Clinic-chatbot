@@ -21,7 +21,13 @@
     "phone": "(800) 555-0199",
     "branch_email": "",
     "timings": "09:00 AM – 07:00 PM EST",
-    "shop_pin": "1002"
+    "shop_pin": "1002",
+    "custom_monthly_fee": 2499.0,
+    "custom_discount_pct": 15.0,
+    "vip_subscription": false,
+    "branch_count": 1,
+    "clinic_slogan": "Trusted Patient Care. Safe, Secured, and Healthy Lives.",
+    "google_review_url": ""
   },
   "Shop 3": {
     "shop_no": 3,
