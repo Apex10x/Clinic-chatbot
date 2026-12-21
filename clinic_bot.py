@@ -1331,16 +1331,16 @@ else:
                             if not matched:
                                 bot_reply = "❌ Please enter a valid symptom, pain, dental, or surgery issue first."
                                    
-                    else:
-                        data["issue"] = matched["issue"]
-                        data["department"] = matched["department"]
-                        data["doctor"] = matched["doctor"]
-                        st.session_state.step = "ask_name"
-                        bot_reply = (
-                            f"Noted: **{data['issue']}**\n"
-                            f"🏥 **Department:** {data['department']}\n"
-                            f"👨‍⚕️ **Specialist:** {data['doctor']}\n\n"
-                            "Please enter the **Patient's Full Name**:"
+                            else:
+                                data["issue"] = matched["issue"]
+                                data["department"] = matched["department"]
+                                data["doctor"] = matched["doctor"]
+                                st.session_state.step = "ask_name"
+                                bot_reply = (
+                                    f"Noted: **{data['issue']}**\n"
+                                    f"🏥 **Department:** {data['department']}\n"
+                                    f"👨‍⚕️ **Specialist:** {data['doctor']}\n\n"
+                                    "Please enter the **Patient's Full Name**:"
                         )
 
         elif step == "ask_name":
