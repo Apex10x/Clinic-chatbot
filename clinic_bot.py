@@ -1363,7 +1363,7 @@ else:
                     st.session_state.step = "ask_age_gender"
                     bot_reply = f"Thank you, **{data['name']}**. Please enter **Age & Gender** (e.g., *32 Female* or *40 Male*):"
     
-            elif step == "ask_age_gender":
+        elif step == "ask_age_gender":
                 if len(clean_reply) < 3 or not re.search(r"\d", clean_reply):
                     bot_reply = "❌ Please enter both **Age and Gender** (e.g., *35 Male*):"
                 else:
