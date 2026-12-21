@@ -1385,7 +1385,7 @@ else:
                 )
 
         elif step == "ask_time":
-            ( import re
+             import re
         t_clean = clean_reply.strip().lower()
         m_time = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", t_clean)
         valid_slot = False
