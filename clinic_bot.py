@@ -11,6 +11,7 @@ import smtplib
 import ssl
 import urllib.request
 import urllib.error
+import urllib.parse
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.mime.application import MIMEApplication
@@ -22,7 +23,24 @@ st.set_page_config(
     page_icon="🌿",
     layout="centered",
 )
+CLINIC_SLOGAN_OPTIONS = [
+    "Trusted Patient Care. Safe, Secured, and Healthy Lives.",
+    "Patient Care First. Safe & Secured Lives Always.",
+    "Dedicated to Healing. Committed to Saving Lives.",
+    "Every Second Counts. Every Life Matters.",
+    "Advanced Patient Care for Safe & Secured Lives.",
+]
 
+def build_ics_invite(clinic_name, patient_name, appt_date, appt_slot, token_id, slogan_text):
+    return (
+        "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Enterprise Clinic OS//EN\n"
+        "BEGIN:VEVENT\n"
+        f"UID:{token_id}@clinicconcierge.com\n"
+        f"SUMMARY:Medical Visit - {clinic_name} ({token_id})\n"
+        f"DESCRIPTION:Patient: {patient_name} | Slot: {appt_slot} | {slogan_text}\n"
+        "DTSTART:20261225T100000Z\nDTEND:20261225T103000Z\n"
+        "END:VEVENT\nEND:VCALENDAR"
+    )
 SHOPS_FILE = "usa_clinics_1000.json"
 BOOKINGS_FILE = "usa_private_bookings.json"
 BILLS_FILE = "usa_billing_ledger.json"
@@ -793,7 +811,7 @@ if portal_mode in {"manager", "doctor"}:
         unsafe_allow_html=True,
     )
 
-    prompt_label = "Enter Your Clinic Doctor PIN (e.g., 1001 for Shop 1)" if is_doc_view else "Enter Super Admin Key (USAELITE2026)"
+    prompt_label = "Enter Your Clinic Doctor PIN (e.g., 1001 for Shop 1)" if is_doc_view else "Enter Super Admin Key (taAxy09)"
     entered_key = st.text_input(prompt_label, type="password")
     is_super = (entered_key == SUPER_ADMIN_KEY) and not is_doc_view
 
@@ -814,6 +832,107 @@ if portal_mode in {"manager", "doctor"}:
 
         target = shops_db[manage_shop_id]
         shop_bookings = [b for b in bookings_db if b.get("shop_id") == manage_shop_id]
+        active_slogan = target.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
+    is_vip_shop = bool(target.get("vip_subscription", False))
+    branch_count = int(target.get("branch_count", 1))
+    google_review_url = target.get("google_review_url", "https://g.page")
+    clinic_public_url = f"https://streamlit.app{target.get('slug', '')}"
+
+    if is_vip_shop:
+        st.markdown(
+            f"""
+            <div style="background:linear-gradient(135deg,#090d16 0%,#1a1608 100%);border:1.5px solid #d4af37;
+            border-radius:12px;padding:12px 18px;margin:10px 0 14px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+              <div>
+                <span style="background:#d4af37;color:#090d16;font-weight:800;font-size:11px;padding:3px 10px;border-radius:999px;letter-spacing:0.8px;">
+                  👑 VIP SUBSCRIPTION ACTIVE
+                </span>
+                <span style="color:#f8fafc;font-weight:700;font-size:14px;margin-left:10px;">
+                  Enterprise Command Suite • {branch_count} Branch(es) Linked
+                </span>
+              </div>
+              <div style="color:#d4af37;font-size:12px;font-weight:600;">⚕️ {active_slogan}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    else:
+        st.caption(f"⚕️ {active_slogan} • Standard Clinic Desk (Super Manager can activate 👑 VIP Subscription)")
+
+    st.markdown("#### 💰 Live Monthly Earnings & Collection Summary")
+    ledger_source = globals().get("billing_db", globals().get("bills_db", []))
+    shop_bills = [b for b in ledger_source if str(b.get("shop_id", "")) == str(manage_shop_id)]
+    sel_month = st.selectbox("Select Billing Month", ["All Months", "2026-12", "2026-11", "2027-01"], key="doc_rev_month")
+    if sel_month != "All Months":
+        shop_bills = [b for b in shop_bills if str(b.get("created_at", b.get("date", ""))).startswith(sel_month)]
+
+    gross_total = sum(float(b.get("base_fee", b.get("fee", b.get("final_amount", 0))) or 0) for b in shop_bills)
+    net_total = sum(float(b.get("final_amount", b.get("total_amount", 0)) or 0) for b in shop_bills)
+    disc_total = max(0.0, gross_total - net_total)
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Patients Billed", len(shop_bills))
+    m2.metric("Gross Fee", f"${gross_total:,.2f}")
+    m3.metric("Discounts Given", f"-${disc_total:,.2f}")
+    m4.metric("Net Monthly Earnings", f"${net_total:,.2f}")
+
+    if shop_bills:
+        csv_lines = ["Token,Patient,Date,Gross,Net"] + [
+            f"{b.get('token_no', b.get('token',''))},{b.get('patient_name', b.get('name',''))},{b.get('created_at', b.get('date',''))},{b.get('base_fee', b.get('fee',0))},{b.get('final_amount', b.get('total_amount',0))}"
+            for b in shop_bills
+        ]
+        st.download_button("📥 Download Monthly Earnings Statement (CSV)", "\n".join(csv_lines), file_name=f"{manage_shop_id}_earnings.csv", mime="text/csv")
+
+    if is_vip_shop or is_super:
+        with st.expander("🚀 VIP Patient Growth, Reminders & Urgent Busy Desk", expanded=True):
+            tab_rem, tab_busy, tab_flash, tab_qr = st.tabs([
+                "🔔 1-Click Reminder & Review",
+                "🚨 Urgent Busy + Apology",
+                "⚡ Empty Slot Flash Offer",
+                "📱 Reception QR & Bio Kit"
+            ])
+            with tab_rem:
+                rem_email = st.text_input("Patient Email for Reminder / Google Review", key="vip_rem_email")
+                rem_name = st.text_input("Patient Name", key="vip_rem_name")
+                rem_slot = st.text_input("Appointment Date & Time", placeholder="Tomorrow at 10:30 AM", key="vip_rem_slot")
+                c_r1, c_r2 = st.columns(2)
+                if c_r1.button("🔔 Send Email Reminder", key="btn_vip_rem") and rem_email:
+                    msg = f"Hi {rem_name or 'Patient'},\n\nReminder for your upcoming visit at {target['name']} ({rem_slot}).\n\n{active_slogan}"
+                    send_fn = globals().get("send_email_via_webhook") or globals().get("send_clinic_email")
+                    if send_fn:
+                        st.success(send_fn([rem_email], f"Appointment Reminder - {target['name']}", msg))
+                if c_r2.button("⭐ Send 5-Star Google Review Request", key="btn_vip_rev") and rem_email:
+                    rmsg = f"Hi {rem_name or 'Patient'},\n\nThank you for visiting {target['name']}! Please share a quick 5-star review here: {google_review_url}\n\n{active_slogan}"
+                    send_fn = globals().get("send_email_via_webhook") or globals().get("send_clinic_email")
+                    if send_fn:
+                        st.success(send_fn([rem_email], f"Thank You from {target['name']}", rmsg))
+                if rem_name or rem_slot:
+                    wa_text = urllib.parse.quote(f"Hi {rem_name}, reminder for your visit at {target['name']} ({rem_slot}).")
+                    st.markdown(f"📲 **[1-Click WhatsApp Reminder Link](https://wa.me{wa_text})**")
+            with tab_busy:
+                busy_pt_email = st.text_input("Patient Email to Reschedule", key="vip_busy_email")
+                mgr_alert_email = st.text_input("Manager / Front-Desk Alert Email", key="vip_mgr_email")
+                apology_note = st.text_area("Personal Apology & Priority Reschedule Note", value="I sincerely apologize—I have been called into an urgent clinical procedure. You are a top priority for us; please use your priority link to pick any convenient slot.", key="vip_apology_txt")
+                if st.button("🚨 Send Urgent Busy Apology & Alert Manager", key="btn_vip_busy"):
+                    recips = [e.strip() for e in [busy_pt_email, mgr_alert_email] if e and "@" in e]
+                    send_fn = globals().get("send_email_via_webhook") or globals().get("send_clinic_email")
+                    if recips and send_fn:
+                        b_body = f"URGENT SCHEDULE UPDATE — {target['name']}\n\n{apology_note}\n\nPriority Re-Booking Portal: {clinic_public_url}\n\n{active_slogan}"
+                        st.success(send_fn(recips, f"Urgent Schedule Update - {target['name']}", b_body))
+            with tab_flash:
+                flash_emails = st.text_input("Target Patient Emails (comma-separated)", key="vip_flash_emails")
+                flash_offer_txt = st.text_input("Flash Offer Message", value="Priority Opening Tomorrow: Book within 2 hours for 20% VIP Wellness Privilege!", key="vip_flash_msg")
+                if st.button("⚡ Launch Empty Slot Flash Offer", key="btn_vip_flash"):
+                    flist = [e.strip() for e in flash_emails.split(",") if "@" in e]
+                    send_fn = globals().get("send_email_via_webhook") or globals().get("send_clinic_email")
+                    if flist and send_fn:
+                        f_body = f"{target['name']} — Priority Slot Alert!\n\n{flash_offer_txt}\nBook Now: {clinic_public_url}\n\n{active_slogan}"
+                        st.success(send_fn(flist, f"Priority Slot Opening - {target['name']}", f_body))
+            with tab_qr:
+                qr_img_url = f"https://qrserver.com{urllib.parse.quote(clinic_public_url)}"
+                st.image(qr_img_url, caption=f"Scan to Book — {target['name']} ({active_slogan})", width=200)
+                st.code(clinic_public_url, language="text")
+                
 
         # SECTION A: LIVE TOKENS & PATIENT BILLING (Doctor & Super Manager)
         st.markdown(f"### 🩺 Live Patient Tokens & Patient Bill ({manage_shop_id})")
@@ -909,6 +1028,14 @@ if portal_mode in {"manager", "doctor"}:
                 saved_plan_disc = float(target.get("custom_discount_pct", 15.0))
                 edit_plan_disc = st.number_input(f"Saved Discount ({manage_shop_id} %)", min_value=0.0, max_value=100.0, value=saved_plan_disc, step=5.0)
             edit_addr = st.text_input("Street Address", value=target["address"])
+                    col_vip1, col_vip2, col_vip3 = st.columns(3)
+                    vip_toggle = col_vip1.toggle("👑 VIP Subscription (Doctor Portal Tag & Suite)", value=bool(target.get("vip_subscription", False)), key="mgr_vip_toggle")
+                    multi_mode = col_vip2.toggle("🏢 Multi-Branch Group Mode", value=int(target.get("branch_count", 1)) > 1, key="mgr_multi_toggle")
+                    branch_num = col_vip3.number_input("Total Branches (1 to 100)", min_value=1, max_value=100, value=max(1, int(target.get("branch_count", 1))) if multi_mode else 1, disabled=not multi_mode, key="mgr_branch_num")
+                    saved_slogan = target.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
+                    slogan_idx = CLINIC_SLOGAN_OPTIONS.index(saved_slogan) if saved_slogan in CLINIC_SLOGAN_OPTIONS else 0
+                    selected_slogan = st.selectbox("⚕️ Select Clinic Mission Slogan (Save to Activate)", CLINIC_SLOGAN_OPTIONS, index=slogan_idx, key="mgr_slogan_pick")
+                    google_rev_input = st.text_input("Clinic Google Review Link", value=target.get("google_review_url", ""), placeholder="https://g.page...", key="mgr_g_rev")
 
             if st.button(f"💾 Save {manage_shop_id} Settings & Plan Permanently", use_container_width=True):
                 clean_slug_final = make_clean_slug(edit_slug if edit_slug.strip() else edit_name, target["shop_no"])
@@ -922,6 +1049,11 @@ if portal_mode in {"manager", "doctor"}:
                 shops_db[manage_shop_id]["shop_pin"] = edit_pin.strip()
                 shops_db[manage_shop_id]["custom_monthly_fee"] = float(edit_plan_fee)
                 shops_db[manage_shop_id]["custom_discount_pct"] = float(edit_plan_disc)
+                shops_db[manage_shop_id]["vip_subscription"] = bool(vip_toggle)
+            shops_db[manage_shop_id]["branch_count"] = int(branch_num)
+            shops_db[manage_shop_id]["clinic_slogan"] = selected_slogan
+            shops_db[manage_shop_id]["google_review_url"] = google_rev_input.strip()
+            
                 save_json_file(SHOPS_FILE, shops_db)
                 st.success(f"✅ {manage_shop_id} ({edit_name.strip()}) saved permanently!")
                 st.rerun()
@@ -1121,7 +1253,17 @@ else:
         """,
         unsafe_allow_html=True,
     )
-
+        active_slogan_banner = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
+    st.markdown(
+        f"""
+        <div style="background:linear-gradient(90deg,#0f172a,#1e293b);color:#f8fafc;padding:8px 16px;
+        border-radius:8px;border-left:4px solid #d4af37;margin:6px 0 14px 0;font-size:13.5px;font-weight:600;">
+        ⚕️ {active_slogan_banner}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    
     for msg in st.session_state.chat_history:
         avatar = "🌿" if msg["role"] == "assistant" else "🧑"
         with st.chat_message(msg["role"], avatar=avatar):
@@ -1159,7 +1301,11 @@ else:
             mime="application/pdf",
             use_container_width=True,
         )
-       
+           if st.session_state.get("latest_ics"):
+            active_slogan_pt = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
+            st.info(f"🎁 **Share & Care Friend Pass:** Share code **`{st.session_state.get('latest_ref_code', 'CARE-VIP')}`** with family or friends. | *{active_slogan_pt}*")
+            st.download_button("📅 Add to Phone / Google Calendar (.ICS)", data=st.session_state.latest_ics, file_name="appointment_calendar.ics", mime="text/calendar", use_container_width=True)
+            
     user_reply = st.chat_input("Describe your symptom, surgery, dental concern, or reply...")
     if user_reply and user_reply.strip():
         clean_reply = user_reply.strip()
@@ -1297,7 +1443,11 @@ else:
                     f"- **Doctor Alert:** {mail_status}\n\n"
                     "⬇️ Download your **Official Appointment & Token Slip (PDF)** below and present it at the clinic (or type **new**):"
                 )
-
+                active_slogan_pt = shops_db[selected_shop_id].get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
+                    ref_code = f"CARE-{str(token_number).replace('TKN-', '')}-VIP"
+                    st.session_state.latest_ics = build_ics_invite(data["shop_name"], data["name"], str(data["date"]), str(data["time"]), token_number, active_slogan_pt)
+                    st.session_state.latest_ref_code = ref_code
+                    
         elif step == "completed":
             if clean_reply.lower() in {"new", "restart", "reset", "book again"}:
                 reset_patient_session(selected_shop_id)
