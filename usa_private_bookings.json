@@ -193,5 +193,20 @@
     "date": "Today",
     "time": "09:00 AM",
     "created_at": "2026-12-21 20:02:48"
+  },
+  {
+    "booking_id": "CLN-45886D",
+    "token_no": "TKN-014",
+    "shop_id": "Shop 1",
+    "shop_name": "Aurelia Private Clinic Suite 1",
+    "issue": "Dermatology, Aesthetic & Plastic Surgery",
+    "department": "Skin, Laser & Aesthetic Suite",
+    "doctor": "Dr. Ethan Sterling, MD (Dermatologist & Plastic Surgeon)",
+    "name": "Amit Singh",
+    "age_gender": "30 Male",
+    "phone": "(584) 436-6844",
+    "date": "Today",
+    "time": "09:30 AM",
+    "created_at": "2026-12-21 20:06:42"
   }
 ]
