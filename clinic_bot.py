@@ -934,9 +934,9 @@ if portal_mode in {"manager", "doctor"}:
                     st.code(clinic_public_url, language="text")
                     
             with st.expander("🔑 Security: Change My Doctor Portal PIN / Password"):
-            new_doc_key = st.text_input("Enter New Secret Portal PIN / Password", type="password", placeholder="Min 4 characters (e.g., 8842 or Miami@26)", key="self_new_doc_key")
-            confirm_doc_key = st.text_input("Confirm New PIN / Password", type="password", key="self_confirm_doc_key")
-            if st.button("🔐 Update My Portal PIN / Password", key="btn_self_pwd_save"):
+             new_doc_key = st.text_input("Enter New Secret Portal PIN / Password", type="password", placeholder="Min 4 characters (e.g., 8842 or Miami@26)", key="self_new_doc_key")
+             confirm_doc_key = st.text_input("Confirm New PIN / Password", type="password", key="self_confirm_doc_key")
+             if st.button("🔐 Update My Portal PIN / Password", key="btn_self_pwd_save"):
                 if len(new_doc_key.strip()) < 4:
                     st.error("❌ PIN / Password must be at least 4 characters long.")
                 elif new_doc_key.strip() != confirm_doc_key.strip():
