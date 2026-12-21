@@ -148,5 +148,20 @@
     "date": "Today",
     "time": "2:30",
     "created_at": "2026-12-21 18:26:47"
+  },
+  {
+    "booking_id": "CLN-765C4E",
+    "token_no": "TKN-011",
+    "shop_id": "Shop 1",
+    "shop_name": "Aurelia Private Clinic Suite 1",
+    "issue": "Cosmetic Dentistry, Root Canal & Oral Surgery",
+    "department": "Dental & Maxillofacial Implant Studio",
+    "doctor": "Dr. Sophia Martinez, DDS (Senior Dental Surgeon)",
+    "name": "Amit Singh",
+    "age_gender": "32 Male",
+    "phone": "(686) 854-8755",
+    "date": "Today3",
+    "time": "6",
+    "created_at": "2026-12-21 18:53:12"
   }
 ]
