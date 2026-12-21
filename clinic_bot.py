@@ -1329,8 +1329,8 @@ else:
                     else:
                             matched = analyze_and_fix_symptom(clean_reply)
                             if not matched:
-                            bot_reply = "❌ Please enter a valid symptom, pain, dental, or surgery issue first."
-                               
+                                bot_reply = "❌ Please enter a valid symptom, pain, dental, or surgery issue first."
+                                   
                     else:
                         data["issue"] = matched["issue"]
                         data["department"] = matched["department"]
