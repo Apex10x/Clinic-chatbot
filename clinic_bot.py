@@ -519,10 +519,19 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
 # 4. Multi-Sender (10-20 Senders) & Manager Email Engine
 # ---------------------------------------------------------
 def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_filename: str, shop_id: str, extra_to: str = "") -> str:
-    default_sender = st.secrets.get("SMTP_EMAIL", "") if hasattr(st, "secrets") else ""
-    default_password = st.secrets.get("SMTP_PASSWORD", "") if hasattr(st, "secrets") else ""
-    master_receiver = st.secrets.get("MASTER_RECEIVER_EMAIL", default_sender) if hasattr(st, "secrets") else default_sender
+   def _safe_secret(k, d=""):
+        val = os.environ.get(k, "")
+        if val:
+            return val
+        try:
+            return st.secrets.get(k, d)
+        except Exception:
+            return d
 
+    default_sender = _safe_secret("SMTP_EMAIL", "")
+    default_password = _safe_secret("SMTP_PASSWORD", "")
+    master_receiver = _safe_secret("MASTER_RECEIVER_EMAIL", default_sender)
+    
     chosen_sender = default_sender
     chosen_password = default_password
     for s_acc in sender_pool_db:
