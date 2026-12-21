@@ -1326,7 +1326,7 @@ else:
                     has_med_word = any(k in clean_reply.lower() for k in med_keywords)
                     if not has_med_word or len(clean_reply.strip()) < 4 or clean_reply.strip().isdigit():
                         bot_reply = "❌ Please enter a valid **symptom, pain, dental, or surgery issue** first (do not enter your name yet)."
-                else:
+            else:
                     matched = analyze_and_fix_symptom(clean_reply)
                     if not matched:
                         bot_reply = (
