@@ -811,7 +811,7 @@ if portal_mode in {"manager", "doctor"}:
         unsafe_allow_html=True,
     )
 
-    prompt_label = "Enter Your Clinic Doctor PIN (e.g., 1001 for Shop 1)" if is_doc_view else "Enter Super Admin Key (taAxy09)"
+    prompt_label = "Enter Your Clinic Doctor PIN (e.g., 1001 for Shop 1)" if is_doc_view else "Enter Super Admin Key (abcd)"
     entered_key = st.text_input(prompt_label, type="password")
     is_super = (entered_key == SUPER_ADMIN_KEY) and not is_doc_view
 
