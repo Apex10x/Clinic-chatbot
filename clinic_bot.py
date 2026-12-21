@@ -1599,8 +1599,8 @@ else:
         if clean_reply.lower() in {"new", "restart", "reset", "book again"}:
             reset_patient_session(selected_shop_id)
             st.rerun()
-            else:
-                bot_reply = "Your appointment is confirmed! ✅ Download your PDF slip below or type **new**."
+    else:
+        bot_reply = "Your appointment is confirmed! ✅ Download your PDF slip below or type **new**."
 
         st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
         with st.chat_message("assistant", avatar="🌿"):
