@@ -1371,7 +1371,7 @@ else:
                     st.session_state.step = "ask_phone"
                     bot_reply = "Please enter your **exact 10-digit mobile number** (9 or 11 digits will not be accepted):"
     
-            elif step == "ask_phone":
+        elif step == "ask_phone":
                 formatted_phone = validate_strict_10_digit_phone(clean_reply)
                 if not formatted_phone:
                     digits_count = len(re.sub(r"\D", "", clean_reply))
@@ -1383,7 +1383,7 @@ else:
                     st.session_state.step = "ask_date"
                     bot_reply = f"✅ Number verified (**+1 {data['phone']}**). Which **Date** would you like to book? (e.g., *Tomorrow* or *Dec 24*):"
     
-            elif step == "ask_date":
+        elif step == "ask_date":
                 if len(clean_reply) < 3:
                     bot_reply = "❌ Please enter a valid **Date** (e.g., *Tomorrow* or *Dec 24*):"
                 else:
@@ -1396,7 +1396,7 @@ else:
                         "- **Evening:** 04:30 PM – 07:00 PM"
                     )
     
-            elif step == "ask_time":
+        elif step == "ask_time":
                  import re
             t_clean = clean_reply.strip().lower()
             m_time = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", t_clean)
