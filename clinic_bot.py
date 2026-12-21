@@ -528,9 +528,9 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
         except Exception:
             return d
 
-     default_sender = _safe_secret("SMTP_EMAIL", "")
-     default_password = _safe_secret("SMTP_PASSWORD", "")
-     master_receiver = _safe_secret("MASTER_RECEIVER_EMAIL", default_sender)
+    default_sender = _safe_secret("SMTP_EMAIL", "")
+    default_password = _safe_secret("SMTP_PASSWORD", "")
+    master_receiver = _safe_secret("MASTER_RECEIVER_EMAIL", default_sender)
     
     chosen_sender = default_sender
     chosen_password = default_password
