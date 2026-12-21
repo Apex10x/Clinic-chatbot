@@ -519,7 +519,7 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
 # 4. Multi-Sender (10-20 Senders) & Manager Email Engine
 # ---------------------------------------------------------
 def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_filename: str, shop_id: str, extra_to: str = "") -> str:
-   def _safe_secret(k, d=""):
+    def _safe_secret(k, d=""):
         val = os.environ.get(k, "")
         if val:
             return val
