@@ -1301,10 +1301,10 @@ else:
             use_container_width=True,
         )
         if st.session_state.get("latest_ics"):
-        active_slogan_pt = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
-        st.info(f"🎁 **Share & Care Friend Pass:** Share code **`{st.session_state.get('latest_ref_code', 'CARE-VIP')}`** with family or friends. | *{active_slogan_pt}*")
-        st.download_button("📅 Add to Phone / Google Calendar (.ICS)", data=st.session_state.latest_ics, file_name="appointment_calendar.ics", mime="text/calendar", use_container_width=True)
-        
+            active_slogan_pt = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
+            st.info(f"🎁 **Share & Care Friend Pass:** Share code **`{st.session_state.get('latest_ref_code', 'CARE-VIP')}`** with family or friends. | *{active_slogan_pt}*")
+            st.download_button("📅 Add to Phone / Google Calendar (.ICS)", data=st.session_state.latest_ics, file_name="appointment_calendar.ics", mime="text/calendar", use_container_width=True)
+            
     user_reply = st.chat_input("Describe your symptom, surgery, dental concern, or reply...")
     if user_reply and user_reply.strip():
         clean_reply = user_reply.strip()
