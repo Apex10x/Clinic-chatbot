@@ -1411,11 +1411,11 @@ else:
         if not valid_slot:
             bot_reply = "❌ Outside open clinic slots! Break hours (**12:01 PM–12:59 PM** & **04:01 PM–04:29 PM**) and after **07:00 PM** are closed. Please enter a time within **09:00 AM–12:00 PM**, **01:00 PM–04:00 PM**, or **04:30 PM–07:00 PM**."
         else:
-        slot_taken = any(
-                    b.get("shop_id") == selected_shop_id
-                    and str(b.get("date", "")).strip().lower() == str(data.get("date", "")).strip().lower()
-                    and str(b.get("time", "")).strip().lower() == clean_reply.lower()
-                    for b in bookings_db
+            slot_taken = any(
+                        b.get("shop_id") == selected_shop_id
+                        and str(b.get("date", "")).strip().lower() == str(data.get("date", "")).strip().lower()
+                        and str(b.get("time", "")).strip().lower() == clean_reply.lower()
+                        for b in bookings_db
                 )
                 if slot_taken:
                     bot_reply = (
