@@ -264,7 +264,12 @@ st.markdown(
 # 2. Permanent Storage Engine (Local + Optional GitHub Sync)
 # ---------------------------------------------------------
 def _github_sync_save(filepath: str, json_text: str):
-    token = st.secrets.get("GITHUB_TOKEN", "") if hasattr(st, "secrets") else ""
+    token = os.environ.get("GITHUB_TOKEN", "")
+    if not token:
+        try:
+            token = st.secrets.get("GITHUB_TOKEN", "")
+        except Exception:
+            token = ""
     repo = "Apex10x/Clinic-chatbot"
     if not token or not repo:
         return
