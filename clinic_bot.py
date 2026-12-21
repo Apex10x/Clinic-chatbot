@@ -1487,26 +1487,69 @@ else:
             if not valid_slot:
                 bot_reply = "❌ Outside open clinic slots! Break hours (**12:01 PM–12:59 PM** & **04:01 PM–04:29 PM**) and after **07:00 PM** are closed. Please enter a time within **09:00 AM–12:00 PM**, **01:00 PM–04:00 PM**, or **04:30 PM–07:00 PM**."
             else:
-                    slot_taken = any(
-                                b.get("shop_id") == selected_shop_id
-                                and str(b.get("date", "")).strip().lower() == str(data.get("date", "")).strip().lower()
-                                and str(b.get("time", "")).strip().lower() == clean_reply.lower()
-                                for b in bookings_db
-                        )
-                    if slot_taken:
+                def _parse_slot_mins(t_str):
+                    m_s = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", str(t_str).strip().lower())
+                    if not m_s:
+                        return -1
+                    h_v = int(m_s.group(1))
+                    m_v = int(m_s.group(2) or 0)
+                    mer_v = m_s.group(3)
+                    if not (1 <= h_v <= 12 and 0 <= m_v <= 59):
+                        return -1
+                    if mer_v == "am":
+                        h24_v = 0 if h_v == 12 else h_v
+                    elif mer_v == "pm":
+                        h24_v = 12 if h_v == 12 else h_v + 12
+                    else:
+                        h24_v = h_v if 9 <= h_v <= 12 else (h_v + 12 if 1 <= h_v <= 7 else -1)
+                    return (h24_v * 60 + m_v) if h24_v != -1 else -1
+
+                def _fmt_mins(total_m):
+                    h24_v = (total_m // 60) % 24
+                    m_v = total_m % 60
+                    mer_v = "AM" if h24_v < 12 else "PM"
+                    h12_v = 12 if (h24_v % 12) == 0 else (h24_v % 12)
+                    return f"{h12_v:02d}:{m_v:02d} {mer_v}"
+
+                def _is_clinic_open_mins(total_m):
+                    return ((9 * 60) <= total_m < (12 * 60)) or ((13 * 60) <= total_m < (16 * 60)) or ((16 * 60 + 30) <= total_m < (19 * 60))
+
+                same_day_mins = []
+                for b in bookings_db:
+                    if b.get("shop_id") == selected_shop_id and str(b.get("date", "")).strip().lower() == str(data.get("date", "")).strip().lower():
+                        bm = _parse_slot_mins(b.get("time", ""))
+                        if bm != -1:
+                            same_day_mins.append(bm)
+
+                req_hr_start = (hr24 * 60) if m_time else (9 * 60 if t_clean == "morning" else (13 * 60 if t_clean == "afternoon" else (16 * 60 + 30)))
+                assigned_mins = None
+                for cand_m in [req_hr_start, req_hr_start + 30]:
+                    if _is_clinic_open_mins(cand_m) and sum(1 for bm in same_day_mins if abs(bm - cand_m) < 30) == 0:
+                        assigned_mins = cand_m
+                        break
+
+                if assigned_mins is None:
+                    next_suggested = None
+                    for check_m in range(9 * 60, 19 * 60, 30):
+                        if _is_clinic_open_mins(check_m) and sum(1 for bm in same_day_mins if abs(bm - check_m) < 30) == 0:
+                            next_suggested = _fmt_mins(check_m)
+                            break
+                    if next_suggested:
                         bot_reply = (
-                            f"⚠️ **That slot ({data['date']} • {clean_reply}) is already booked.**\n"
-                            "Please enter a different **Time** (e.g., *10:30 AM*, *02:30 PM*, or *05:30 PM*):"
+                            f"⚠️ **All 2 slots in that hour ({data['date']}) are full!**\n\n"
+                            f"👉 Next available slot is **{next_suggested}** — type **{next_suggested}** (or pick another open hour) to book!"
                         )
                     else:
-                        data["time"] = clean_reply
-                        data["created_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        
-                        shop_existing_count = len([b for b in bookings_db if b.get("shop_id") == selected_shop_id])
-                        token_number = f"TKN-{shop_existing_count + 1:03d}"
-                        data["token_no"] = token_number
-                        st.session_state.step = "completed"
-        
+                        bot_reply = f"⚠️ **All slots for {data['date']} are completely full!** Please enter another **Date**."
+                else:
+                    final_time_str = _fmt_mins(assigned_mins)
+                    data["time"] = final_time_str
+                    data["created_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    shop_existing_count = len([b for b in bookings_db if b.get("shop_id") == selected_shop_id])
+                    token_number = f"TKN-{shop_existing_count + 1:03d}"
+                    data["token_no"] = token_number
+                    st.session_state.step = "completed"
+                    
                         bookings_db.append(dict(data))
                         save_json_file(BOOKINGS_FILE, bookings_db)
         
