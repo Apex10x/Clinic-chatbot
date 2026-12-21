@@ -1550,55 +1550,55 @@ else:
                     data["token_no"] = token_number
                     st.session_state.step = "completed"
                     
-                        bookings_db.append(dict(data))
-                        save_json_file(BOOKINGS_FILE, bookings_db)
-        
-                        pdf_bytes = create_official_pdf(data)
-                        st.session_state.latest_pdf = pdf_bytes
-        
-                        issue_text = data["issue"] if data["issue"] else "Private Consultation"
-                        mail_status = dispatch_master_emails(
-                            subject=f"New Patient [{token_number}] - {data['shop_name']} - {data['name']}",
-                            body_text=(
-                                f"NEW CLINIC APPOINTMENT & TOKEN ALERT\n"
-                                f"==========================================\n"
-                                f"Clinic      : {data['shop_name']} ({data['shop_id']})\n"
-                                f"Token No.   : {token_number}\n"
-                                f"Slip ID     : {data['booking_id']}\n"
-                                f"Patient     : {data['name']} ({data['age_gender']})\n"
-                                f"Phone       : +1 {data['phone']}\n"
-                                f"Care/Surgery: {issue_text}\n"
-                                f"Department  : {data['department']}\n"
-                                f"Specialist  : {data['doctor']}\n"
-                                f"Date & Time : {data['date']} at {data['time']}\n"
-                                f"==========================================\n"
-                                f"Patient PDF Slip attached.\n"
-                            ),
-                            pdf_bytes=pdf_bytes,
-                            pdf_filename=f"Appointment_{token_number}.pdf",
-                            shop_id=data["shop_id"],
-                        )
-        
-                        bot_reply = (
-                            f"✅ **Appointment Confirmed — {data['shop_name']}**\n\n"
-                            f"- **Token Number:** `{token_number}`\n"
-                            f"- **Patient Name:** {data['name']} ({data['age_gender']})\n"
-                            f"- **Phone Number:** +1 {data['phone']}\n"
-                            f"- **Care / Surgery:** {issue_text}\n"
-                            f"- **Specialist:** {data['doctor']}\n"
-                            f"- **Date & Time:** {data['date']} at {data['time']}\n"
-                            f"- **Doctor Alert:** {mail_status}\n\n"
-                            "⬇️ Download your **Official Appointment & Token Slip (PDF)** below and present it at the clinic (or type **new**):"
-                        )
-                        active_slogan_pt = shops_db[selected_shop_id].get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
-                        ref_code = f"CARE-{str(token_number).replace('TKN-', '')}-VIP"
-                        st.session_state.latest_ics = build_ics_invite(data["shop_name"], data["name"], str(data["date"]), str(data["time"]), token_number, active_slogan_pt)
-                        st.session_state.latest_ref_code = ref_code
-                        
-        if step == "completed":
-            if clean_reply.lower() in {"new", "restart", "reset", "book again"}:
-                reset_patient_session(selected_shop_id)
-                st.rerun()
+                    bookings_db.append(dict(data))
+                    save_json_file(BOOKINGS_FILE, bookings_db)
+    
+                    pdf_bytes = create_official_pdf(data)
+                    st.session_state.latest_pdf = pdf_bytes
+    
+                    issue_text = data["issue"] if data["issue"] else "Private Consultation"
+                    mail_status = dispatch_master_emails(
+                        subject=f"New Patient [{token_number}] - {data['shop_name']} - {data['name']}",
+                        body_text=(
+                            f"NEW CLINIC APPOINTMENT & TOKEN ALERT\n"
+                            f"==========================================\n"
+                            f"Clinic      : {data['shop_name']} ({data['shop_id']})\n"
+                            f"Token No.   : {token_number}\n"
+                            f"Slip ID     : {data['booking_id']}\n"
+                            f"Patient     : {data['name']} ({data['age_gender']})\n"
+                            f"Phone       : +1 {data['phone']}\n"
+                            f"Care/Surgery: {issue_text}\n"
+                            f"Department  : {data['department']}\n"
+                            f"Specialist  : {data['doctor']}\n"
+                            f"Date & Time : {data['date']} at {data['time']}\n"
+                            f"==========================================\n"
+                            f"Patient PDF Slip attached.\n"
+                        ),
+                        pdf_bytes=pdf_bytes,
+                        pdf_filename=f"Appointment_{token_number}.pdf",
+                        shop_id=data["shop_id"],
+                    )
+    
+                    bot_reply = (
+                        f"✅ **Appointment Confirmed — {data['shop_name']}**\n\n"
+                        f"- **Token Number:** `{token_number}`\n"
+                        f"- **Patient Name:** {data['name']} ({data['age_gender']})\n"
+                        f"- **Phone Number:** +1 {data['phone']}\n"
+                        f"- **Care / Surgery:** {issue_text}\n"
+                        f"- **Specialist:** {data['doctor']}\n"
+                        f"- **Date & Time:** {data['date']} at {data['time']}\n"
+                        f"- **Doctor Alert:** {mail_status}\n\n"
+                        "⬇️ Download your **Official Appointment & Token Slip (PDF)** below and present it at the clinic (or type **new**):"
+                    )
+                    active_slogan_pt = shops_db[selected_shop_id].get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
+                    ref_code = f"CARE-{str(token_number).replace('TKN-', '')}-VIP"
+                    st.session_state.latest_ics = build_ics_invite(data["shop_name"], data["name"], str(data["date"]), str(data["time"]), token_number, active_slogan_pt)
+                    st.session_state.latest_ref_code = ref_code
+                    
+    if step == "completed":
+        if clean_reply.lower() in {"new", "restart", "reset", "book again"}:
+            reset_patient_session(selected_shop_id)
+            st.rerun()
             else:
                 bot_reply = "Your appointment is confirmed! ✅ Download your PDF slip below or type **new**."
 
