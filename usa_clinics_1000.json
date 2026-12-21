@@ -13,12 +13,12 @@
   },
   "Shop 2": {
     "shop_no": 2,
-    "name": "Aurelia Private Clinic Suite 2",
-    "slug": "aurelia-private-clinic-suite-2",
+    "name": "Usa private Clinic 2",
+    "slug": "usa-private-clinic-2",
     "tagline": "24x7 Private Specialist Consultation & Outpatient Surgery",
-    "city": "Beverly Hills, CA",
+    "city": "Washington Dc",
     "address": "202 Park Avenue, Beverly Hills, CA",
-    "phone": "(800) 555-0199",
+    "phone": "(800) 555-0112",
     "branch_email": "amitrajput545467@gmail.com",
     "timings": "09:00 AM – 07:00 PM EST",
     "shop_pin": "1002",
@@ -27,7 +27,7 @@
     "vip_subscription": false,
     "branch_count": 1,
     "clinic_slogan": "Trusted Patient Care. Safe, Secured, and Healthy Lives.",
-    "google_review_url": "https://clinic-chatbot-xheq.onrender.com/?Aclinic=shop-2"
+    "google_review_url": ""
   },
   "Shop 3": {
     "shop_no": 3,
