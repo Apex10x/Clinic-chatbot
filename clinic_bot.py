@@ -1355,139 +1355,139 @@ else:
                                     "Please enter the **Patient's Full Name**:"
                         )
 
-        elif step == "ask_name":
-            if not validate_strict_name(clean_reply):
-                bot_reply = "❌ Invalid name. Please enter the **Patient's Full Name** using letters only (e.g., *Sophia Miller*):"
-            else:
-                data["name"] = clean_reply.title()
-                st.session_state.step = "ask_age_gender"
-                bot_reply = f"Thank you, **{data['name']}**. Please enter **Age & Gender** (e.g., *32 Female* or *40 Male*):"
-
-        elif step == "ask_age_gender":
-            if len(clean_reply) < 3 or not re.search(r"\d", clean_reply):
-                bot_reply = "❌ Please enter both **Age and Gender** (e.g., *35 Male*):"
-            else:
-                data["age_gender"] = clean_reply.title()
-                st.session_state.step = "ask_phone"
-                bot_reply = "Please enter your **exact 10-digit mobile number** (9 or 11 digits will not be accepted):"
-
-        elif step == "ask_phone":
-            formatted_phone = validate_strict_10_digit_phone(clean_reply)
-            if not formatted_phone:
-                digits_count = len(re.sub(r"\D", "", clean_reply))
-                bot_reply = (
-                    f"❌ **Invalid Phone Number ({digits_count} digits).** Please enter **strictly 10 valid digits** (e.g., `2125550147`):"
-                )
-            else:
-                data["phone"] = formatted_phone
-                st.session_state.step = "ask_date"
-                bot_reply = f"✅ Number verified (**+1 {data['phone']}**). Which **Date** would you like to book? (e.g., *Tomorrow* or *Dec 24*):"
-
-        elif step == "ask_date":
-            if len(clean_reply) < 3:
-                bot_reply = "❌ Please enter a valid **Date** (e.g., *Tomorrow* or *Dec 24*):"
-            else:
-                data["date"] = clean_reply
-                st.session_state.step = "ask_time"
-                bot_reply = (
-                    "Select a preferred **Time Slot**:\n\n"
-                    "- **Morning:** 09:00 AM – 12:00 PM\n"
-                    "- **Afternoon:** 01:00 PM – 04:00 PM\n"
-                    "- **Evening:** 04:30 PM – 07:00 PM"
-                )
-
-        elif step == "ask_time":
-             import re
-        t_clean = clean_reply.strip().lower()
-        m_time = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", t_clean)
-        valid_slot = False
-        if t_clean in {"morning", "afternoon", "evening"}:
-            valid_slot = True
-        elif m_time:
-            hr = int(m_time.group(1))
-            mins = int(m_time.group(2) or 0)
-            mer = m_time.group(3)
-            if 1 <= hr <= 12 and 0 <= mins <= 59:
-                if mer == "am":
-                    hr24 = 12 if hr == 12 else hr
-                elif mer == "pm":
-                    hr24 = 12 if hr == 12 else hr + 12
+            elif step == "ask_name":
+                if not validate_strict_name(clean_reply):
+                    bot_reply = "❌ Invalid name. Please enter the **Patient's Full Name** using letters only (e.g., *Sophia Miller*):"
                 else:
-                    hr24 = hr if 9 <= hr <= 12 else (hr + 12 if 1 <= hr <= 7 else -1)
-                if hr24 != -1:
-                    total_mins = hr24 * 60 + mins
-                    in_morning = (9 * 60) <= total_mins <= (12 * 60)
-                    in_afternoon = (13 * 60) <= total_mins <= (16 * 60)
-                    in_evening = (16 * 60 + 30) <= total_mins <= (19 * 60)
-                    valid_slot = in_morning or in_afternoon or in_evening
-        if not valid_slot:
-            bot_reply = "❌ Outside open clinic slots! Break hours (**12:01 PM–12:59 PM** & **04:01 PM–04:29 PM**) and after **07:00 PM** are closed. Please enter a time within **09:00 AM–12:00 PM**, **01:00 PM–04:00 PM**, or **04:30 PM–07:00 PM**."
-        else:
-                slot_taken = any(
-                            b.get("shop_id") == selected_shop_id
-                            and str(b.get("date", "")).strip().lower() == str(data.get("date", "")).strip().lower()
-                            and str(b.get("time", "")).strip().lower() == clean_reply.lower()
-                            for b in bookings_db
-                    )
-                if slot_taken:
+                    data["name"] = clean_reply.title()
+                    st.session_state.step = "ask_age_gender"
+                    bot_reply = f"Thank you, **{data['name']}**. Please enter **Age & Gender** (e.g., *32 Female* or *40 Male*):"
+    
+            elif step == "ask_age_gender":
+                if len(clean_reply) < 3 or not re.search(r"\d", clean_reply):
+                    bot_reply = "❌ Please enter both **Age and Gender** (e.g., *35 Male*):"
+                else:
+                    data["age_gender"] = clean_reply.title()
+                    st.session_state.step = "ask_phone"
+                    bot_reply = "Please enter your **exact 10-digit mobile number** (9 or 11 digits will not be accepted):"
+    
+            elif step == "ask_phone":
+                formatted_phone = validate_strict_10_digit_phone(clean_reply)
+                if not formatted_phone:
+                    digits_count = len(re.sub(r"\D", "", clean_reply))
                     bot_reply = (
-                        f"⚠️ **That slot ({data['date']} • {clean_reply}) is already booked.**\n"
-                        "Please enter a different **Time** (e.g., *10:30 AM*, *02:30 PM*, or *05:30 PM*):"
+                        f"❌ **Invalid Phone Number ({digits_count} digits).** Please enter **strictly 10 valid digits** (e.g., `2125550147`):"
                     )
                 else:
-                    data["time"] = clean_reply
-                    data["created_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    data["phone"] = formatted_phone
+                    st.session_state.step = "ask_date"
+                    bot_reply = f"✅ Number verified (**+1 {data['phone']}**). Which **Date** would you like to book? (e.g., *Tomorrow* or *Dec 24*):"
     
-                    shop_existing_count = len([b for b in bookings_db if b.get("shop_id") == selected_shop_id])
-                    token_number = f"TKN-{shop_existing_count + 1:03d}"
-                    data["token_no"] = token_number
-                    st.session_state.step = "completed"
-    
-                    bookings_db.append(dict(data))
-                    save_json_file(BOOKINGS_FILE, bookings_db)
-    
-                    pdf_bytes = create_official_pdf(data)
-                    st.session_state.latest_pdf = pdf_bytes
-    
-                    issue_text = data["issue"] if data["issue"] else "Private Consultation"
-                    mail_status = dispatch_master_emails(
-                        subject=f"New Patient [{token_number}] - {data['shop_name']} - {data['name']}",
-                        body_text=(
-                            f"NEW CLINIC APPOINTMENT & TOKEN ALERT\n"
-                            f"==========================================\n"
-                            f"Clinic      : {data['shop_name']} ({data['shop_id']})\n"
-                            f"Token No.   : {token_number}\n"
-                            f"Slip ID     : {data['booking_id']}\n"
-                            f"Patient     : {data['name']} ({data['age_gender']})\n"
-                            f"Phone       : +1 {data['phone']}\n"
-                            f"Care/Surgery: {issue_text}\n"
-                            f"Department  : {data['department']}\n"
-                            f"Specialist  : {data['doctor']}\n"
-                            f"Date & Time : {data['date']} at {data['time']}\n"
-                            f"==========================================\n"
-                            f"Patient PDF Slip attached.\n"
-                        ),
-                        pdf_bytes=pdf_bytes,
-                        pdf_filename=f"Appointment_{token_number}.pdf",
-                        shop_id=data["shop_id"],
-                    )
-    
+            elif step == "ask_date":
+                if len(clean_reply) < 3:
+                    bot_reply = "❌ Please enter a valid **Date** (e.g., *Tomorrow* or *Dec 24*):"
+                else:
+                    data["date"] = clean_reply
+                    st.session_state.step = "ask_time"
                     bot_reply = (
-                        f"✅ **Appointment Confirmed — {data['shop_name']}**\n\n"
-                        f"- **Token Number:** `{token_number}`\n"
-                        f"- **Patient Name:** {data['name']} ({data['age_gender']})\n"
-                        f"- **Phone Number:** +1 {data['phone']}\n"
-                        f"- **Care / Surgery:** {issue_text}\n"
-                        f"- **Specialist:** {data['doctor']}\n"
-                        f"- **Date & Time:** {data['date']} at {data['time']}\n"
-                        f"- **Doctor Alert:** {mail_status}\n\n"
-                        "⬇️ Download your **Official Appointment & Token Slip (PDF)** below and present it at the clinic (or type **new**):"
+                        "Select a preferred **Time Slot**:\n\n"
+                        "- **Morning:** 09:00 AM – 12:00 PM\n"
+                        "- **Afternoon:** 01:00 PM – 04:00 PM\n"
+                        "- **Evening:** 04:30 PM – 07:00 PM"
                     )
-                    active_slogan_pt = shops_db[selected_shop_id].get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
-                    ref_code = f"CARE-{str(token_number).replace('TKN-', '')}-VIP"
-                    st.session_state.latest_ics = build_ics_invite(data["shop_name"], data["name"], str(data["date"]), str(data["time"]), token_number, active_slogan_pt)
-                    st.session_state.latest_ref_code = ref_code
-                    
+    
+            elif step == "ask_time":
+                 import re
+            t_clean = clean_reply.strip().lower()
+            m_time = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", t_clean)
+            valid_slot = False
+            if t_clean in {"morning", "afternoon", "evening"}:
+                valid_slot = True
+            elif m_time:
+                hr = int(m_time.group(1))
+                mins = int(m_time.group(2) or 0)
+                mer = m_time.group(3)
+                if 1 <= hr <= 12 and 0 <= mins <= 59:
+                    if mer == "am":
+                        hr24 = 12 if hr == 12 else hr
+                    elif mer == "pm":
+                        hr24 = 12 if hr == 12 else hr + 12
+                    else:
+                        hr24 = hr if 9 <= hr <= 12 else (hr + 12 if 1 <= hr <= 7 else -1)
+                    if hr24 != -1:
+                        total_mins = hr24 * 60 + mins
+                        in_morning = (9 * 60) <= total_mins <= (12 * 60)
+                        in_afternoon = (13 * 60) <= total_mins <= (16 * 60)
+                        in_evening = (16 * 60 + 30) <= total_mins <= (19 * 60)
+                        valid_slot = in_morning or in_afternoon or in_evening
+            if not valid_slot:
+                bot_reply = "❌ Outside open clinic slots! Break hours (**12:01 PM–12:59 PM** & **04:01 PM–04:29 PM**) and after **07:00 PM** are closed. Please enter a time within **09:00 AM–12:00 PM**, **01:00 PM–04:00 PM**, or **04:30 PM–07:00 PM**."
+            else:
+                    slot_taken = any(
+                                b.get("shop_id") == selected_shop_id
+                                and str(b.get("date", "")).strip().lower() == str(data.get("date", "")).strip().lower()
+                                and str(b.get("time", "")).strip().lower() == clean_reply.lower()
+                                for b in bookings_db
+                        )
+                    if slot_taken:
+                        bot_reply = (
+                            f"⚠️ **That slot ({data['date']} • {clean_reply}) is already booked.**\n"
+                            "Please enter a different **Time** (e.g., *10:30 AM*, *02:30 PM*, or *05:30 PM*):"
+                        )
+                    else:
+                        data["time"] = clean_reply
+                        data["created_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        
+                        shop_existing_count = len([b for b in bookings_db if b.get("shop_id") == selected_shop_id])
+                        token_number = f"TKN-{shop_existing_count + 1:03d}"
+                        data["token_no"] = token_number
+                        st.session_state.step = "completed"
+        
+                        bookings_db.append(dict(data))
+                        save_json_file(BOOKINGS_FILE, bookings_db)
+        
+                        pdf_bytes = create_official_pdf(data)
+                        st.session_state.latest_pdf = pdf_bytes
+        
+                        issue_text = data["issue"] if data["issue"] else "Private Consultation"
+                        mail_status = dispatch_master_emails(
+                            subject=f"New Patient [{token_number}] - {data['shop_name']} - {data['name']}",
+                            body_text=(
+                                f"NEW CLINIC APPOINTMENT & TOKEN ALERT\n"
+                                f"==========================================\n"
+                                f"Clinic      : {data['shop_name']} ({data['shop_id']})\n"
+                                f"Token No.   : {token_number}\n"
+                                f"Slip ID     : {data['booking_id']}\n"
+                                f"Patient     : {data['name']} ({data['age_gender']})\n"
+                                f"Phone       : +1 {data['phone']}\n"
+                                f"Care/Surgery: {issue_text}\n"
+                                f"Department  : {data['department']}\n"
+                                f"Specialist  : {data['doctor']}\n"
+                                f"Date & Time : {data['date']} at {data['time']}\n"
+                                f"==========================================\n"
+                                f"Patient PDF Slip attached.\n"
+                            ),
+                            pdf_bytes=pdf_bytes,
+                            pdf_filename=f"Appointment_{token_number}.pdf",
+                            shop_id=data["shop_id"],
+                        )
+        
+                        bot_reply = (
+                            f"✅ **Appointment Confirmed — {data['shop_name']}**\n\n"
+                            f"- **Token Number:** `{token_number}`\n"
+                            f"- **Patient Name:** {data['name']} ({data['age_gender']})\n"
+                            f"- **Phone Number:** +1 {data['phone']}\n"
+                            f"- **Care / Surgery:** {issue_text}\n"
+                            f"- **Specialist:** {data['doctor']}\n"
+                            f"- **Date & Time:** {data['date']} at {data['time']}\n"
+                            f"- **Doctor Alert:** {mail_status}\n\n"
+                            "⬇️ Download your **Official Appointment & Token Slip (PDF)** below and present it at the clinic (or type **new**):"
+                        )
+                        active_slogan_pt = shops_db[selected_shop_id].get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
+                        ref_code = f"CARE-{str(token_number).replace('TKN-', '')}-VIP"
+                        st.session_state.latest_ics = build_ics_invite(data["shop_name"], data["name"], str(data["date"]), str(data["time"]), token_number, active_slogan_pt)
+                        st.session_state.latest_ref_code = ref_code
+                        
         if step == "completed":
             if clean_reply.lower() in {"new", "restart", "reset", "book again"}:
                 reset_patient_session(selected_shop_id)
