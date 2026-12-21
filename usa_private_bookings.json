@@ -13,5 +13,20 @@
     "date": "Tomorrow",
     "time": "4",
     "created_at": "2026-12-21 14:43:08"
+  },
+  {
+    "booking_id": "CLN-EE8D33",
+    "token_no": "TKN-002",
+    "shop_id": "Shop 1",
+    "shop_name": "Aurelia Private Clinic Suite 1",
+    "issue": "Hair Losd",
+    "department": "General Outpatient Consultation",
+    "doctor": "Dr. Benjamin Cole, MD (Senior Physician)",
+    "name": "Amit",
+    "age_gender": "30 Male",
+    "phone": "(564) 657-5858",
+    "date": "Today",
+    "time": "6",
+    "created_at": "2026-12-21 14:54:56"
   }
 ]
