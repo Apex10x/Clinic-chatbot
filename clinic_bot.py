@@ -561,7 +561,7 @@ def dispatch_master_emails(subject: str, body_text: str, pdf_bytes: bytes, pdf_f
         if item.get("scope") in ("ALL", shop_id) and item.get("email"):
             recipients.add(item["email"].strip())
         if not recipients and master_receiver:
-        recipients.add(master_receiver.strip())
+            recipients.add(master_receiver.strip())
         
 
     webhook_url = os.environ.get("GMAIL_WEBHOOK_URL", "") or os.environ.get("gmail_webhook", "") or os.environ.get("GMAIL_WEBHOOK", "")
