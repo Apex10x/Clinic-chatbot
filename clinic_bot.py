@@ -1221,14 +1221,14 @@ if portal_mode in {"manager", "doctor"}:
                 )
                 st.success(f"✅ Patient Bill Saved & Sent! {mail_res}")
 
-            if st.session_state.get("manager_bill_pdf"):
-                st.download_button(
-                    label="⬇️ Download Patient Final Bill PDF",
-                    data=st.session_state.manager_bill_pdf,
-                    file_name=st.session_state.manager_bill_name,
-                    mime="application/pdf",
-                    use_container_width=True,
-                )
+                if st.session_state.get("manager_bill_pdf"):
+                    st.download_button(
+                        label="⬇️ Download Patient Final Bill PDF",
+                        data=st.session_state.manager_bill_pdf,
+                        file_name=st.session_state.manager_bill_name,
+                        mime="application/pdf",
+                        use_container_width=True,
+                    )
         else:
             st.info("No patient tokens booked in this clinic yet.")
             # SECTION B: SUPER MANAGER ONLY (Individual Setup & Single / All-Shop Monthly Billing)
