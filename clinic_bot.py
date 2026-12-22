@@ -376,7 +376,7 @@ def init_1000_shops():
             "shop_no": i,
             "name": default_name,
             "slug": make_clean_slug(default_name, i),
-            "tagline": "24x7 Private Specialist Consultation & Outpatient Surgery",
+            "tagline": "Dedicated Specialist Care & Seamless Priority Scheduling",
             "city": city_label,
             "address": f"{200 + i} Park Avenue, {city_label}",
             "phone": "(800) 555-0199",
