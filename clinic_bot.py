@@ -1472,8 +1472,8 @@ if portal_mode in {"manager", "doctor"}:
             st.write(f"**2. Doctor Billing Portal Link (PIN: `{shops_db[manage_shop_id]['shop_pin']}`):**")
             st.code(f"{base_app_url}/?portal=doctor", language="text")
 
-    elif entered_key:
-        st.error("Access Denied: Invalid Super Manager Key or Doctor PIN")
+elif entered_key:
+    st.error("Access Denied: Invalid Super Manager Key or Doctor PIN")
         
 else:
     selected_shop_id = resolve_clinic_from_url()
