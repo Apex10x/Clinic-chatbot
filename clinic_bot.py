@@ -887,6 +887,17 @@ if portal_mode in {"manager", "doctor"}:
             unsafe_allow_html=True,
         )
     else:
+        st.markdown(
+            """
+            <div class="clinic-card" style="min-height:115px;display:flex;align-items:center;justify-content:center;">
+                <div style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(197,160,89,0.75);display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.45);box-shadow:0 4px 20px rgba(0,0,0,0.3);">
+                    <span style="color:#c5a059;font-size:18px;line-height:1;">✦</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        
        
     prompt_label = "Enter Your Clinic Doctor PIN " if is_doc_view else " Admin Key "
     entered_key = st.text_input(prompt_label, type="password")
