@@ -1304,7 +1304,7 @@ else:
     selected_shop_id = resolve_clinic_from_url()
 
     if "chat_history" not in st.session_state or st.session_state.get("active_shop") != selected_shop_id:
-    reset_patient_session(selected_shop_id)
+        reset_patient_session(selected_shop_id)
     current_shop = shops_db[selected_shop_id]
     custom_tagline = current_shop.get("tagline", "Comprehensive Specialist Care & Priority Outpatient Consultations")
 
