@@ -1432,53 +1432,11 @@ else:
     
     
     
+    st.markdown("<style>[data-testid='stChatMessageAvatarAssistant'],[data-testid='stChatMessageAvatarUser'],[data-testid='stChatMessage']>div:first-child{display:none !important;}</style>", unsafe_allow_html=True)
     for msg in st.session_state.chat_history:
-        if msg["role"] == "assistant":
-            with st.chat_message("assistant", avatar="✨"):
-                st.markdown(
-                    """<style>
-                    [data-testid="stChatMessageAvatarAssistant"],
-                    [data-testid="stChatMessageAvatarUser"],
-                    [data-testid="stChatMessage"] > div:first-child {
-                        background: transparent !important;
-                        background-color: transparent !important;
-                        border: none !important;
-                        box-shadow: none !important;
-                    }
-                    [data-testid="stChatMessageAvatarAssistant"],
-                    [data-testid="stChatMessageAvatarUser"] {
-                        width: 26px !important;
-                        height: 26px !important;
-                        min-width: 26px !important;
-                        position: relative !important;
-                        overflow: hidden !important;
-                    }
-                    [data-testid="stChatMessageAvatarAssistant"] *,
-                    [data-testid="stChatMessageAvatarUser"] * {
-                        display: none !important;
-                    }
-                    [data-testid="stChatMessageAvatarAssistant"]::before {
-                        content: "";
-                        position: absolute;
-                        inset: 0;
-                        background-repeat: no-repeat;
-                        background-position: center;
-                        background-size: 20px 20px;
-                        background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0M5QTI1NSIgZD0iTTEwIDNDMTAgNy44IDExLjggOS42IDE2LjUgOS42QzExLjggOS42IDEwIDExLjQgMTAgMTYuMkMxMCAxMS40IDguMiA5LjYgMy41IDkuNkM4LjIgOS42IDEwIDcuOCAxMCAzWiIvPjxwYXRoIGZpbGw9IiNDNUEwNTkiIGQ9Ik0xOC41IDEuNUMxOC41IDMuOSAxOS40IDQuOCAyMS44IDQuOEMxOS40IDQuOCAxOC41IDUuNyAxOC41IDguMUMxOC41IDUuNyAxNy42IDQuOCAxNS4yIDQuOEMxNy42IDQuOCAxOC41IDMuOSAxOC41IDEuNVoiLz48L3N2Zz4=");
-                    }
-                    [data-testid="stChatMessageAvatarUser"]::before {
-                        content: "";
-                        position: absolute;
-                        inset: 0;
-                        background-repeat: no-repeat;
-                        background-position: center;
-                        background-size: 18px 18px;
-                        background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjgiIHI9IjQiLz48cGF0aCBkPSJNNCAyMGE4IDggMCAwIDEgMTYgMCIvPjwvc3ZnPg==");
-                    }
-                    </style>""",
-                    unsafe_allow_html=True,
-                )
-                st.markdown(msg["content"])
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+            
         else:
             with st.chat_message("user", avatar="👤"):
                 st.markdown(msg["content"])
