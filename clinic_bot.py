@@ -925,6 +925,17 @@ if portal_mode in {"manager", "doctor"}:
                 fill: #34D399 !important;
                 color: #34D399 !important;
             }
+            [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+                background: #FAF8F4 !important;
+                color: #0F172A !important;
+            }
+            .clinic-card {
+                background-image: url("{hospital_img_url}") !important;
+            }
+            label, p, span, h1, h2, h3, [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {
+                color: #0F172A !important;
+            }
+                
             </style>
             <div class="clinic-card" style="min-height:110px;padding:0;border:1px solid rgba(226,232,240,0.45);box-shadow:0 18px 40px rgba(0,0,0,0.48);"></div>
             """,
