@@ -1069,16 +1069,34 @@ if portal_mode in {"manager", "doctor"}:
                 for b in shop_bills
             ]
             st.download_button("📥 Download Monthly Earnings Statement (CSV)", "\n".join(csv_lines), file_name=f"{manage_shop_id}_earnings.csv", mime="text/csv")
-            st.markdown("### Advance Booking Window")
-            _c_win1, _c_win2 = st.columns([2, 1])
-            with _c_win1:
-                _win_days = st.number_input("Max Upcoming Days to Search (1–30 Days)", min_value=1, max_value=30, value=int(shops_db[manage_shop_id].get("max_lookahead_days", 3)), step=1, key=f"win_days_{manage_shop_id}")
-            with _c_win2:
-                st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-                if st.button("✦  Save Days", key=f"save_win_{manage_shop_id}", use_container_width=True):
-                    shops_db[manage_shop_id]["max_lookahead_days"] = int(_win_days)
-                    save_shops(shops_db)
-                    st.success(f"✦ Booking search window set to {int(_win_days)} day(s).")
+            st.markdown("### Clinic Schedule & Emergency Hold")
+        _c_win1, _c_win2, _c_win3 = st.columns([1.4, 1.3, 1.1])
+        with _c_win1:
+            _sched_opts = [
+                "8-Hour (09:00 AM - 05:00 PM)",
+                "12-Hour (09:00 AM - 09:00 PM)",
+                "16-Hour (07:00 AM - 11:00 PM)",
+                "24-Hour (24/7 Open)"
+            ]
+            _cur_sched = shops_db[manage_shop_id].get("schedule_mode", _sched_opts[1])
+            if _cur_sched not in _sched_opts:
+                _cur_sched = _sched_opts[1]
+            _sel_sched = st.selectbox("Operating Hours", options=_sched_opts, index=_sched_opts.index(_cur_sched), key=f"sched_mode_{manage_shop_id}")
+        with _c_win2:
+            _hold_opts = ["None"] + [f"{(h%12 or 12):02d}:00 {'AM' if h<12 else 'PM'}" for h in range(0, 24)]
+            _cur_hold = shops_db[manage_shop_id].get("emergency_hold_hr", "None")
+            if _cur_hold not in _hold_opts:
+                _cur_hold = "None"
+            _sel_hold = st.selectbox("Emergency / VIP Hold", options=_hold_opts, index=_hold_opts.index(_cur_hold), key=f"em_hold_{manage_shop_id}")
+        with _c_win3:
+            _win_days = st.number_input("Search Days (1-30)", min_value=1, max_value=30, value=int(shops_db[manage_shop_id].get("max_lookahead_days", 3)), step=1, key=f"win_days_{manage_shop_id}")
+        if st.button("✦  Save Schedule & Hold", key=f"save_sched_{manage_shop_id}", use_container_width=True):
+            shops_db[manage_shop_id]["schedule_mode"] = _sel_sched
+            shops_db[manage_shop_id]["emergency_hold_hr"] = _sel_hold
+            shops_db[manage_shop_id]["max_lookahead_days"] = int(_win_days)
+            save_shops(shops_db)
+            st.success(f"✦ Saved: {_sel_sched} | Emergency Hold: {_sel_hold} | Window: {int(_win_days)} day(s).")
+            
                     
         if is_vip_shop or is_super:
             with st.expander("🚀 VIP Patient Growth, Reminders & Urgent Busy Desk", expanded=True):
