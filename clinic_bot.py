@@ -1434,7 +1434,7 @@ else:
     
     
     for msg in st.session_state.chat_history:
-        avatar = "🌿" if msg["role"] == "assistant" else "🧑"
+        avatar = "✦" if msg["role"] == "assistant" else "👤"
         with st.chat_message(msg["role"], avatar=avatar):
             st.markdown(msg["content"])
 
