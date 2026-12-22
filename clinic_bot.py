@@ -1479,6 +1479,7 @@ else:
                     unsafe_allow_html=True,
              )            
                 st.markdown(msg["content"])
+                
         else:
             with st.chat_message("user", avatar="👤"):
                 st.markdown(msg["content"])
