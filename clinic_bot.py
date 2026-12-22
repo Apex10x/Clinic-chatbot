@@ -1432,7 +1432,8 @@ else:
     
     
     
-    st.markdown("<style>[data-testid='stChatMessageAvatarAssistant'],[data-testid='stChatMessageAvatarUser'],[data-testid='stChatMessage']>div:first-child{display:none !important;}</style>", unsafe_allow_html=True)
+    st.markdown("""<style>[data-testid='stChatMessageAvatarAssistant'],[data-testid='stChatMessageAvatarUser'],[data-testid='stChatMessage']>div:first-child{display:none !important;}[data-testid='stChatMessage']{background:#FFFFFF !important;border:1px solid rgba(197,160,89,0.28) !important;border-radius:14px !important;padding:14px 16px !important;margin-bottom:10px !important;box-shadow:0 4px 14px rgba(15,23,42,0.03) !important;}[data-testid='stChatMessage']:has([data-testid='stChatMessageAvatarAssistant'])::before{content:"✦  AURELIA CONCIERGE";display:block;font-size:10px;font-weight:700;letter-spacing:2px;color:#B48A3E;margin-bottom:6px;}[data-testid='stChatMessage']:has([data-testid='stChatMessageAvatarUser']){background:#F8FAFC !important;border:1px solid rgba(148,163,184,0.28) !important;}[data-testid='stChatMessage']:has([data-testid='stChatMessageAvatarUser'])::before{content:"PATIENT";display:block;font-size:10px;font-weight:700;letter-spacing:2px;color:#64748B;margin-bottom:4px;}</style>""", unsafe_allow_html=True)
+    
     for msg in st.session_state.chat_history:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
