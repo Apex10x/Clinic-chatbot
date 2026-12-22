@@ -1133,37 +1133,57 @@ if portal_mode in {"manager", "doctor"}:
             chosen_booking = shop_bookings[booking_labels.index(chosen_label)]
 
             st.markdown(
-                f"""
-                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #0f172a;border-radius:10px;padding:14px 16px;margin:8px 0 14px 0;">
-                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px;">
-                        <span style="background:#0f172a;color:#c5a059;font-weight:700;font-size:12px;padding:3px 10px;border-radius:6px;letter-spacing:0.6px;">TOKEN: {chosen_booking.get('token_no', 'TKN')}</span>
-                        <span style="color:#0f172a;font-weight:700;font-size:15px;">{chosen_booking['name']} <span style="color:#64748b;font-weight:500;font-size:13px;">({chosen_booking['age_gender']})</span></span>
+            f"""
+            <style>
+            [data-testid="stTextInput"] input {{
+                color: #0F172A !important;
+                font-weight: 500 !important;
+            }}
+            </style>
+            <div style="background:#FFFFFF;border:1px solid rgba(197,160,89,0.5);border-radius:14px;padding:16px 18px;margin:10px 0 14px 0;box-shadow:0 4px 16px rgba(15,23,42,0.04);">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #F1F5F9;">
+                    <div style="color:#0F172A;font-size:15px;font-weight:700;">{chosen_booking['name']} <span style="color:#64748B;font-weight:500;font-size:13px;">({chosen_booking.get('gender','')} {chosen_booking.get('age','')})</span></div>
+                    <span style="background:#0F172A;color:#F3E5AB;border:1px solid rgba(197,160,89,0.6);border-radius:6px;padding:4px 10px;font-size:10.5px;font-weight:700;letter-spacing:1.2px;">{chosen_booking.get('token_no','TKN')}</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div>
+                        <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">PROCEDURE</div>
+                        <div style="color:#0F172A;font-size:13px;font-weight:600;line-height:1.35;">{chosen_booking.get('issue') or 'General Consultation'}</div>
                     </div>
-                    <div style="color:#334155;font-size:13.5px;line-height:1.5;">
-                        <strong>Care / Procedure:</strong> {chosen_booking['issue'] or 'General Consultation'} &nbsp;&nbsp;•&nbsp;&nbsp;
-                        <strong>Scheduled Slot:</strong> {chosen_booking['date']} at {chosen_booking['time']}
+                    <div>
+                        <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">SCHEDULED SLOT</div>
+                        <div style="color:#0F172A;font-size:13px;font-weight:600;line-height:1.35;">{chosen_booking['date']} • {chosen_booking['time']}</div>
                     </div>
                 </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-            service_desc = st.text_input("Procedure / Consultation / Surgery Name", value=chosen_booking.get("issue") or "Consultation")
-            col_b1, col_b2, col_b3 = st.columns(3)
-            with col_b1:
-                gross_amt = st.number_input("Doctor Fee ($ USD)", min_value=0.0, value=150.0, step=10.0)
-            with col_b2:
-                discount_pct = st.number_input("Doctor Discount (%)", min_value=0.0, max_value=100.0, value=10.0, step=5.0)
-            with col_b3:
-                pay_status = st.selectbox("Payment Status", options=["PAID IN FULL", "PARTIAL PAID", "PENDING"])
+        service_desc = st.text_input("Treatment / Procedure", value=chosen_booking.get("issue") or "General Consultation")
+        col_b1, col_b2, col_b3 = st.columns(3)
+        with col_b1:
+            gross_amt = st.number_input("Consultation Fee (USD)", min_value=0.0, value=150.0, step=10.0)
+        with col_b2:
+            discount_pct = st.number_input("Discount (%)", min_value=0.0, max_value=100.0, value=10.0, step=5.0)
+        with col_b3:
+            pay_status = st.selectbox("Payment Status", options=["PAID IN FULL", "PARTIAL PAID", "INSURANCE CLAIM", "PENDING"])
 
-            patient_email_opt = st.text_input("Patient Email (Send Patient Bill PDF)", placeholder="patient@gmail.com")
-            discount_val = round((gross_amt * discount_pct) / 100.0, 2)
-            net_payable = round(gross_amt - discount_val, 2)
-            st.markdown(f"**Original Fee:** `${gross_amt:,.2f}`  •  **Discount ({discount_pct}%):** `-${discount_val:,.2f}`  •  **Final Patient Bill:** `${net_payable:,.2f}`")
+        patient_email_opt = st.text_input("Patient Email", placeholder="patient@gmail.com")
+        discount_val = round((gross_amt * discount_pct) / 100.0, 2)
+        net_payable = round(gross_amt - discount_val, 2)
+        st.markdown(
+            f"""
+            <div style="background:#FAF9F6;border:1px solid rgba(197,160,89,0.45);border-radius:12px;padding:12px 16px;margin:8px 0 12px 0;display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:#475569;font-size:12px;font-weight:600;">Fee: ${gross_amt:,.2f} &nbsp;•&nbsp; Discount ({discount_pct}%): -${discount_val:,.2f}</span>
+                <span style="color:#0F172A;font-size:15px;font-weight:700;">Total: ${net_payable:,.2f}</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-            if st.button("💳 Generate Patient Bill & Send PDF", use_container_width=True):
+        if st.button("✦  Generate & Dispatch Patient Invoice", use_container_width=True):
+        
                 bill_record = {
                     "bill_id": f"INV-{uuid.uuid4().hex[:6].upper()}",
                     "booking_id": chosen_booking["booking_id"],
