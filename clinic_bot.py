@@ -875,13 +875,14 @@ portal_mode = str(st.query_params.get("portal", "")).strip().lower()
 
 if portal_mode in {"manager", "doctor"}:
     is_doc_view = portal_mode == "doctor"
-    header_badge = "Doctor & Clinic Billing Desk • Private Access" if is_doc_view else "Super Manager Control • 1,000 Clinics"
-    header_title = "🩺 Doctor Token & Patient Billing" if is_doc_view else "🔐 Super Manager & 1,000 Shops Billing"
+    header_badge = "CLINICAL OPERATIONS & BILLING DESK  •  PRIVATE ACCESS" if is_doc_view else "RESTRICTED SYSTEM GATEWAY  •  ENCRYPTED ACCESS"
+    header_title = "Clinical Console & Patient Billing" if is_doc_view else "Executive Administration"
     header_sub = (
-        "View Patient Tokens • Set Consultation/Surgery Fee & Discount • Send Patient Bill PDF"
+        "Live Patient Tokens  •  Consultation & Procedure Billing  •  Instant Receipt Dispatch"
         if is_doc_view
-        else "Customize All 1,000 Shops Separately • Send Single or All-Shop Monthly Bills • Create Clinic Links"
+        else "Authorized Personnel Only  •  Confidential System Access"
     )
+    
 
     st.markdown(
         f"""
