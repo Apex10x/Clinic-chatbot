@@ -1473,7 +1473,7 @@ else:
             unsafe_allow_html=True,
         )
         st.download_button(
-            label=f"✦  Download Official Appointment Pass ({tkn_label}.pdf)",
+            label="✦  Download Appointment PDF",
             data=st.session_state.latest_pdf,
             file_name=f"Appointment_{tkn_label}.pdf",
             mime="application/pdf",
