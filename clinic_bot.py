@@ -1132,7 +1132,10 @@ if portal_mode in {"manager", "doctor"}:
             chosen_label = st.selectbox("Select Patient Token", options=booking_labels)
             chosen_booking = shop_bookings[booking_labels.index(chosen_label)]
 
-            _pt_age_gender = " • ".join([x for x in [str(chosen_booking.get("gender", "")).strip(), f"{chosen_booking.get('age')} Yrs" if str(chosen_booking.get("age", "")).strip() else ""] if x]) or "Verified Patient"
+            _g = str(chosen_booking.get("gender") or chosen_booking.get("patient_gender") or "").strip()
+        _a = str(chosen_booking.get("age") or chosen_booking.get("patient_age") or "").strip()
+        _pt_age_gender = "  •  ".join([x for x in [_g, f"{_a} Yrs" if _a else ""] if x]) or "Gender & Age: Not Recorded"
+        
         st.markdown(
             f"""
             <style>
