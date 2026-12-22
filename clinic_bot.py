@@ -1565,33 +1565,47 @@ else:
                     st.session_state.step = "completed"
                     
                     bookings_db.append(dict(data))
-                    save_json_file(BOOKINGS_FILE, bookings_db)
-    
                     pdf_bytes = create_official_pdf(data)
                     st.session_state.latest_pdf = pdf_bytes
-    
                     issue_text = data["issue"] if data["issue"] else "Private Consultation"
-                    mail_status = dispatch_master_emails(
-                        subject=f"New Patient [{token_number}] - {data['shop_name']} - {data['name']}",
-                        body_text=(
-                            f"NEW CLINIC APPOINTMENT & TOKEN ALERT\n"
-                            f"==========================================\n"
-                            f"Clinic      : {data['shop_name']} ({data['shop_id']})\n"
-                            f"Token No.   : {token_number}\n"
-                            f"Slip ID     : {data['booking_id']}\n"
-                            f"Patient     : {data['name']} ({data['age_gender']})\n"
-                            f"Phone       : +1 {data['phone']}\n"
-                            f"Care/Surgery: {issue_text}\n"
-                            f"Department  : {data['department']}\n"
-                            f"Specialist  : {data['doctor']}\n"
-                            f"Date & Time : {data['date']} at {data['time']}\n"
-                            f"==========================================\n"
-                            f"Patient PDF Slip attached.\n"
-                        ),
-                        pdf_bytes=pdf_bytes,
-                        pdf_filename=f"Appointment_{token_number}.pdf",
-                        shop_id=data["shop_id"],
-                    )
+
+                    def _bg_save_and_mail(_b_copy, _d_copy, _tok, _iss, _pdf):
+                        try:
+                            save_json_file(BOOKINGS_FILE, _b_copy)
+                        except Exception:
+                            pass
+                        try:
+                            dispatch_master_emails(
+                                subject=f"New Patient [{_tok}] - {_d_copy['shop_name']} - {_d_copy['name']}",
+                                body_text=(
+                                    f"NEW CLINIC APPOINTMENT & TOKEN ALERT\n"
+                                    f"====================================\n"
+                                    f"Clinic     : {_d_copy['shop_name']} ({_d_copy['shop_id']})\n"
+                                    f"Token No.  : {_tok}\n"
+                                    f"Slip ID    : {_d_copy['booking_id']}\n"
+                                    f"Patient    : {_d_copy['name']} ({_d_copy['age_gender']})\n"
+                                    f"Phone      : +1 {_d_copy['phone']}\n"
+                                    f"Care/Surg  : {_iss}\n"
+                                    f"Department : {_d_copy['department']}\n"
+                                    f"Specialist : {_d_copy['doctor']}\n"
+                                    f"Date & Time: {_d_copy['date']} at {_d_copy['time']}\n"
+                                    f"====================================\n"
+                                    f"Patient PDF Slip attached.\n"
+                                ),
+                                pdf_bytes=_pdf,
+                                pdf_filename=f"Appointment_{_tok}.pdf",
+                                shop_id=_d_copy["shop_id"],
+                            )
+                        except Exception:
+                            pass
+
+                    threading.Thread(
+                        target=_bg_save_and_mail,
+                        args=(list(bookings_db), dict(data), token_number, issue_text, pdf_bytes),
+                        daemon=True,
+                    ).start()
+                    mail_status = "Queued in background"
+                    
     
                     bot_reply = (
                         f"✅ **Appointment Confirmed — {data['shop_name']}**\n\n"
