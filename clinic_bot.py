@@ -1483,9 +1483,6 @@ else:
             with st.chat_message("user", avatar="👤"):
                 st.markdown(msg["content"])
                 
-            else:
-                with st.chat_message("user", avatar="👤"):
-                    st.markdown(msg["content"])
                 
 
     if st.session_state.step == "completed" and st.session_state.get("latest_pdf"):
