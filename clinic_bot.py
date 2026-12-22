@@ -1875,8 +1875,8 @@ else:
                                 )
                             else:
                                 bot_reply = f"✦ **All slots for {data['date']} are completely booked.** Please enter another date and time (e.g., **Tomorrow at 11:00 AM**)."
-                        else:
-                            final_time_str = fmt_mins(assigned_mins)
+                    else:
+                        final_time_str = fmt_mins(assigned_mins)
                             
                     data["time"] = final_time_str
                     data["created_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
