@@ -1648,22 +1648,89 @@ else:
                     bot_reply = f"✅ Number verified (**+1 {data['phone']}**). Which **Date** would you like to book? (e.g., *Tomorrow* or *Dec 24*):"
     
         elif step == "ask_date":
-                if len(clean_reply) < 3:
-                    bot_reply = "❌ Please enter a valid **Date** (e.g., *Tomorrow* or *Dec 24*):"
+                import re
+                _d_raw = clean_reply.strip()
+                _d_low = _d_raw.lower()
+                _m_rel = re.match(r"^(today|tomorrow|tommorow)\b(.*)$", _d_low)
+                _day_label = None
+                _embedded_time = ""
+                if _m_rel:
+                    _day_label = "Today" if _m_rel.group(1) == "today" else "Tomorrow"
+                    _rest = _m_rel.group(2).strip()
+                    if _rest:
+                        _m_num = re.search(r"\b(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\b", _rest)
+                        if _m_num and not re.search(r"[a-z]{3,}", re.sub(r"\b(?:am|pm|at|on)\b", "", _rest)):
+                            _embedded_time = _m_num.group(1).strip()
+                        else:
+                            _day_label = None
+                elif len(_d_raw) >= 3 and re.search(r"\d", _d_raw) and not re.search(r"[^a-z0-9\s,/\-:]", _d_low):
+                    _day_label = _d_raw
+
+                if not _day_label:
+                    bot_reply = "✦ Please enter a valid **Date** (e.g., **Today**, **Tomorrow**, or **Tomorrow 4 PM**)."
                 else:
-                    data["date"] = clean_reply
-                    st.session_state.step = "ask_time"
-                    bot_reply = (
-                        "Select a preferred **Time Slot**:\n\n"
-                        "- **Morning:** 09:00 AM – 12:00 PM\n"
-                        "- **Afternoon:** 01:00 PM – 04:00 PM\n"
-                        "- **Evening:** 04:30 PM – 07:00 PM"
-                    )
-    
-        elif step == "ask_time":
-            import re
-            t_clean = clean_reply.strip().lower()
-            m_time = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", t_clean)
+                    def _day_open_hours(d_str):
+                        _b_mins = []
+                        for _b in bookings_db:
+                            if _b.get("shop_id") == selected_shop_id and str(_b.get("date", "")).strip().lower() == d_str.lower():
+                                _ms = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", str(_b.get("time", "")).lower())
+                                if _ms:
+                                    _h, _m = int(_ms.group(1)), int(_ms.group(2) or 0)
+                                    _ap = _ms.group(3)
+                                    if _ap == "am": _h24 = 0 if _h == 12 else _h
+                                    elif _ap == "pm": _h24 = 12 if _h == 12 else _h + 12
+                                    else: _h24 = _h + 12 if 1 <= _h <= 7 else _h
+                                    _b_mins.append(_h24 * 60 + _m)
+                        _hrs = []
+                        for _h in range(9, 19):
+                            _hm = _h * 60
+                            if _hm == 12 * 60 + 30 or (16 * 60 < _hm < 16 * 60 + 30):
+                                continue
+                            if sum(1 for bm in _b_mins if abs(bm - _hm) < 30) == 0 or sum(1 for bm in _b_mins if abs(bm - (_hm + 30)) < 30) == 0:
+                                _hh = 12 if (_h % 12 == 0) else (_h % 12)
+                                _ap_s = "AM" if _h < 12 else "PM"
+                                _hrs.append(f"{_hh:02d}:00 {_ap_s}")
+                        return _hrs
+
+                    _avail_hrs = _day_open_hours(_day_label)
+                    if not _avail_hrs:
+                        _next_days = ["Tomorrow", (datetime.now() + timedelta(days=2)).strftime("%b %d"), (datetime.now() + timedelta(days=3)).strftime("%b %d"), (datetime.now() + timedelta(days=4)).strftime("%b %d")]
+                        if _day_label == "Tomorrow":
+                            _next_days = _next_days[1:]
+                        _found_day, _found_hrs = None, []
+                        for _nd in _next_days:
+                            _nh = _day_open_hours(_nd)
+                            if _nh:
+                                _found_day, _found_hrs = _nd, _nh
+                                break
+                        if _found_day:
+                            data["date"] = _found_day
+                            st.session_state.step = "ask_time"
+                            bot_reply = (
+                                f"✦ **All slots for {_day_label} are completely booked.**\n\n"
+                                f"✦ Next available day is **{_found_day}** — open hours: **{', '.join(_found_hrs[:6])}**.\n\n"
+                                f"✦ Please reply with your preferred time for **{_found_day}**."
+                            )
+                        else:
+                            bot_reply = f"✦ **All slots for {_day_label} and upcoming days are full.** Please enter a later date."
+                    elif _embedded_time:
+                        data["date"] = _day_label
+                        st.session_state.step = "ask_time"
+                        clean_reply = _embedded_time
+                        step = "ask_time"
+                    else:
+                        data["date"] = _day_label
+                        st.session_state.step = "ask_time"
+                        bot_reply = (
+                            f"✦ **{ _day_label }** selected — open hours: **{', '.join(_avail_hrs[:6])}**.\n\n"
+                            "✦ Please reply with your preferred **Time** (e.g., **04:00 PM** or **Morning / Afternoon / Evening**):"
+                        )
+
+            if step == "ask_time":
+                import re
+                t_clean = clean_reply.strip().lower()
+                m_time = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", t_clean)
+                
             valid_slot = False
             if t_clean in {"morning", "afternoon", "evening"}:
                 valid_slot = True
