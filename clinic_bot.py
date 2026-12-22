@@ -817,14 +817,14 @@ def reset_patient_session(selected_shop_id: str):
     st.session_state.chat_history = [
         {
             "role": "assistant",
-            "content": (
-                f"Welcome to **{shop['name']}** ({shop['city']}). 🌿\n\n"
-                "How may we assist you today? Please enter your concern or select a category:\n"
-                "- **Surgery** *(Hernia, Appendix, Gallbladder, Piles, Laser)*\n"
-                "- **Dental** *(Root Canal, Implant, Tooth Pain, Braces)*\n"
-                "- **Pain & Ortho** *(Knee, Back Pain, Spine, Fracture)*\n"
-                "- **Heart / Neuro / Skin / Eye / ENT / Other**\n\n"
-                "*(Misspelled words auto-correct automatically, or type **skip** for general consultation):*"
+           "content": (
+                f"Good day. Welcome to **{shop['name']}** ({shop['city']}).\n\n"
+                "Please share your primary symptom or select a specialty below to reserve your priority consultation:\n"
+                "- **Surgical & Outpatient Care** *(Hernia, Gallbladder, Laparoscopic, Laser)*\n"
+                "- **Restorative & Cosmetic Dental** *(Implants, Root Canal, Crowns, Pain)*\n"
+                "- **Orthopedics & Spine** *(Joint, Back Pain, Sports Injury, Fracture)*\n"
+                "- **Cardiology, Dermatology, Neurology & ENT**\n\n"
+                "*Type your concern below, or enter **general** for a private physician consultation.*"
             ),
         }
     ]
@@ -1306,17 +1306,16 @@ else:
 
     if "chat_history" not in st.session_state or st.session_state.get("active_shop") != selected_shop_id:
         reset_patient_session(selected_shop_id)
-
-    current_shop = shops_db[selected_shop_id]
-    custom_tagline = current_shop.get("tagline", "24x7 Private Specialist Consultation & Outpatient Surgery")
+        current_shop = shops_db[selected_shop_id]
+    custom_tagline = current_shop.get("tagline", "Comprehensive Specialist Care & Priority Outpatient Consultations")
 
     st.markdown(
         f"""
         <div class="clinic-card">
-            <div class="clinic-badge">24x7 Private Clinic Portal • Verified Practice</div>
+            <div class="clinic-badge">PRIVATE CONCIERGE PRACTICE &nbsp;•&nbsp; BOARD-CERTIFIED SPECIALISTS</div>
             <div class="clinic-title">{current_shop['name']}</div>
             <div class="clinic-tagline">{custom_tagline}</div>
-            <div class="clinic-meta">📍 {current_shop['address']}  •  🕒 {current_shop['timings']}  •  ☎️ {current_shop['phone']}</div>
+            <div class="clinic-meta">✦ {current_shop['address']} &nbsp;&nbsp;|&nbsp;&nbsp; {current_shop['timings']} &nbsp;&nbsp;|&nbsp;&nbsp; {current_shop['phone']}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1324,13 +1323,13 @@ else:
     active_slogan_banner = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
     st.markdown(
         f"""
-        <div style="background:linear-gradient(90deg,#0f172a,#1e293b);color:#f8fafc;padding:8px 16px;
-        border-radius:8px;border-left:4px solid #d4af37;margin:6px 0 14px 0;font-size:13.5px;font-weight:600;">
-        ⚕️ {active_slogan_banner}
+        <div style="background:linear-gradient(90deg,#0f172a,#1e293b);color:#e2e8f0;padding:9px 16px;border-radius:8px;border-left:3px solid #d4af37;margin:6px 0 14px 0;font-size:13px;letter-spacing:0.3px;font-weight:500;">
+            <span style="color:#d4af37;margin-right:6px;">✦</span> {active_slogan_banner}
         </div>
         """,
         unsafe_allow_html=True,
     )
+    
     
     for msg in st.session_state.chat_history:
         avatar = "🌿" if msg["role"] == "assistant" else "🧑"
