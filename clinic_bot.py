@@ -1402,11 +1402,13 @@ else:
 
     st.markdown(
         f"""
-        <div class="clinic-card">
-            <div class="clinic-badge">PRIVATE CONCIERGE PRACTICE &nbsp;•&nbsp; BOARD-CERTIFIED SPECIALISTS</div>
-            <div class="clinic-title">{current_shop['name']}</div>
-            <div class="clinic-tagline">{custom_tagline}</div>
-            <div class="clinic-meta">✦ {current_shop['address']} &nbsp;&nbsp;|&nbsp;&nbsp; {current_shop['timings']} &nbsp;&nbsp;|&nbsp;&nbsp; {current_shop['phone']}</div>
+        <div class="clinic-card" style="border:none !important;border-radius:18px;box-shadow:0 14px 34px rgba(15,23,42,0.12);padding:20px 22px;min-height:195px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="color:rgba(241,245,249,0.88);font-size:10.5px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;">PRIVATE CLINIC</div>
+            <div style="margin-top:auto;">
+                <div style="font-family:'Playfair Display',Georgia,serif;color:#FFFFFF;font-size:25px;font-weight:600;line-height:1.2;letter-spacing:-0.2px;text-shadow:0 2px 10px rgba(0,0,0,0.35);">{current_shop['name']}</div>
+                <div style="height:1px;background:rgba(255,255,255,0.22);margin:9px 0 8px 0;"></div>
+                <div style="color:rgba(241,245,249,0.92);font-size:12px;letter-spacing:0.2px;">{current_shop['address']} &nbsp;•&nbsp; {current_shop['timings']} &nbsp;•&nbsp; {current_shop['phone']}</div>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1414,12 +1416,21 @@ else:
     active_slogan_banner = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
     st.markdown(
         f"""
-        <div style="background:linear-gradient(90deg,#0f172a,#1e293b);color:#e2e8f0;padding:9px 16px;border-radius:8px;border-left:3px solid #d4af37;margin:6px 0 14px 0;font-size:13px;letter-spacing:0.3px;font-weight:500;">
-            <span style="color:#d4af37;margin-right:6px;">✦</span> {active_slogan_banner}
+        <style>
+        [data-testid="stChatMessageAvatarAssistant"] {{
+            background: transparent !important;
+            color: #C5A059 !important;
+            font-size: 20px !important;
+            box-shadow: none !important;
+        }}
+        </style>
+        <div style="text-align:center;color:#64748B;font-size:12px;font-weight:500;letter-spacing:0.3px;margin:10px 0 18px 0;">
+            <span style="color:#475569;margin-right:5px;">✦</span> {active_slogan_banner}
         </div>
         """,
         unsafe_allow_html=True,
     )
+    
     
     
     for msg in st.session_state.chat_history:
