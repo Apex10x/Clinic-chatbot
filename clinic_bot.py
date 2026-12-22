@@ -1826,7 +1826,20 @@ else:
                     return f"{h12_v:02d}:{m_v:02d} {mer_v}"
 
                 def _is_clinic_open_mins(total_m):
-                    return ((9 * 60) <= total_m < (12 * 60)) or ((13 * 60) <= total_m < (16 * 60)) or ((16 * 60 + 30) <= total_m < (19 * 60))
+                        _sm = str(shops_db[selected_shop_id].get("schedule_mode", "12-Hour (09:00 AM - 09:00 PM)"))
+                        _em = str(shops_db[selected_shop_id].get("emergency_hold_hr", "None"))
+                        if _em != "None":
+                            _em_m = _parse_slot_mins(_em)
+                            if _em_m != -1 and _em_m <= total_m < _em_m + 60:
+                                return False
+                        if "8-Hour" in _sm:
+                            return (9 * 60 <= total_m < 12 * 60) or (13 * 60 <= total_m < 17 * 60)
+                        elif "16-Hour" in _sm:
+                            return (7 * 60 <= total_m < 12 * 60) or (13 * 60 <= total_m < 16 * 60) or (16 * 60 + 30 <= total_m < 23 * 60)
+                        elif "24-Hour" in _sm:
+                            return 0 <= total_m < 24 * 60
+                        return (9 * 60 <= total_m < 12 * 60) or (13 * 60 <= total_m < 16 * 60) or (16 * 60 + 30 <= total_m < 21 * 60)
+                        
 
                 same_day_mins = []
                 for b in bookings_db:
