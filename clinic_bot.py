@@ -1436,9 +1436,44 @@ else:
         if msg["role"] == "assistant":
             with st.chat_message("assistant", avatar="✨"):
                 st.markdown(
-                    """<style>[data-testid="stChatMessageAvatarAssistant"]{background:transparent !important;box-shadow:none !important;color:transparent !important;position:relative;}[data-testid="stChatMessageAvatarAssistant"]::after{content:"";position:absolute;inset:0;background-repeat:no-repeat;background-position:center;background-size:22px 22px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24'%3E%3Cpath fill='%23C9A255' d='M10 3C10 7.8 11.8 9.6 16.5 9.6C11.8 9.6 10 11.4 10 16.2C10 11.4 8.2 9.6 3.5 9.6C8.2 9.6 10 7.8 10 3Z'/%3E%3Cpath fill='%23D4AF37' d='M18.5 1.5C18.5 3.9 19.4 4.8 21.8 4.8C19.4 4.8 18.5 5.7 18.5 8.1C18.5 5.7 17.6 4.8 15.2 4.8C17.6 4.8 18.5 3.9 18.5 1.5Z'/%3E%3C/svg%3E");}</style>""",
+                    """<style>
+                    [data-testid="stChatMessageAvatarAssistant"],
+                    [data-testid="stChatMessageAvatarUser"] {
+                        background: transparent !important;
+                        border: none !important;
+                        box-shadow: none !important;
+                        width: 26px !important;
+                        height: 26px !important;
+                        min-width: 26px !important;
+                        position: relative !important;
+                        overflow: hidden !important;
+                    }
+                    [data-testid="stChatMessageAvatarAssistant"] *,
+                    [data-testid="stChatMessageAvatarUser"] * {
+                        display: none !important;
+                    }
+                    [data-testid="stChatMessageAvatarAssistant"]::before {
+                        content: "";
+                        position: absolute;
+                        inset: 0;
+                        background-repeat: no-repeat;
+                        background-position: center;
+                        background-size: 20px 20px;
+                        background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0M5QTI1NSIgZD0iTTEwIDNDMTAgNy44IDExLjggOS42IDE2LjUgOS42QzExLjggOS42IDEwIDExLjQgMTAgMTYuMkMxMCAxMS40IDguMiA5LjYgMy41IDkuNkM4LjIgOS42IDEwIDcuOCAxMCAzWiIvPjxwYXRoIGZpbGw9IiNDNUEwNTkiIGQ9Ik0xOC41IDEuNUMxOC41IDMuOSAxOS40IDQuOCAyMS44IDQuOEMxOS40IDQuOCAxOC41IDUuNyAxOC41IDguMUMxOC41IDUuNyAxNy42IDQuOCAxNS4yIDQuOEMxNy42IDQuOCAxOC41IDMuOSAxOC41IDEuNVoiLz48L3N2Zz4=");
+                    }
+                    [data-testid="stChatMessageAvatarUser"]::before {
+                        content: "";
+                        position: absolute;
+                        inset: 0;
+                        background-repeat: no-repeat;
+                        background-position: center;
+                        background-size: 18px 18px;
+                        background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjgiIHI9IjQiLz48cGF0aCBkPSJNNCAyMGE4IDggMCAwIDEgMTYgMCIvPjwvc3ZnPg==");
+                    }
+                    </style>""",
                     unsafe_allow_html=True,
                 )
+                
                 st.markdown(msg["content"])
         else:
             with st.chat_message("user", avatar="👤"):
