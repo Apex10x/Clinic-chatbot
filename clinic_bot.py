@@ -887,37 +887,51 @@ if portal_mode in {"manager", "doctor"}:
             unsafe_allow_html=True,
         )
     else:
-        _opt9_img = "https://images.unsplash." + "com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=92"
         st.markdown(
-            f"""
+            """
             <style>
-            [data-testid="stAppViewContainer"] {{
+            [data-testid="stAppViewContainer"] {
                 background: radial-gradient(circle at top, #132043 0%, #0B132B 100%) !important;
-            }}
-            [data-testid="stTextInput"] label p {{
+            }
+            [data-testid="stTextInput"] label p {
                 color: #E2E8F0 !important;
                 font-size: 12px !important;
                 font-weight: 600 !important;
                 letter-spacing: 2.5px !important;
                 text-transform: uppercase !important;
-            }}
-            [data-testid="stTextInput"] div[data-baseweb="input"] {{
-                background: rgba(255, 255, 255, 0.06) !important;
-                border: 1px solid rgba(226, 232, 240, 0.35) !important;
+            }
+            [data-testid="stTextInput"] div[data-baseweb="input"],
+            [data-testid="stTextInput"] div[data-baseweb="base-input"] {
+                background: #162244 !important;
+                background-color: #162244 !important;
+                border: 1px solid rgba(52, 211, 153, 0.55) !important;
                 border-radius: 12px !important;
-                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
-            }}
-            [data-testid="stTextInput"] input {{
-                color: #F8FAFC !important;
-            }}
-            [data-testid="stTextInput"] button {{
-                color: #CBD5E1 !important;
-            }}
+            }
+            [data-testid="stTextInput"] input {
+                background: #162244 !important;
+                background-color: #162244 !important;
+                color: #34D399 !important;
+                -webkit-text-fill-color: #34D399 !important;
+                caret-color: #34D399 !important;
+                font-family: Arial, Helvetica, sans-serif !important;
+                font-size: 18px !important;
+                font-weight: 600 !important;
+                letter-spacing: 2px !important;
+            }
+            [data-testid="stTextInput"] button {
+                background: transparent !important;
+                color: #34D399 !important;
+            }
+            [data-testid="stTextInput"] button svg {
+                fill: #34D399 !important;
+                color: #34D399 !important;
+            }
             </style>
-            <div style="width:100%;height:155px;border-radius:16px;border:1px solid rgba(226,232,240,0.45);background:linear-gradient(180deg,rgba(11,19,43,0.12),rgba(11,19,43,0.42)),url('{_opt9_img}') center/cover no-repeat;box-shadow:0 18px 40px rgba(0,0,0,0.48),inset 0 0 0 1px rgba(255,255,255,0.12);margin-bottom:20px;"></div>
+            <div class="clinic-card" style="min-height:110px;padding:0;border:1px solid rgba(226,232,240,0.45);box-shadow:0 18px 40px rgba(0,0,0,0.48);"></div>
             """,
             unsafe_allow_html=True,
         )
+        
         
         
         
