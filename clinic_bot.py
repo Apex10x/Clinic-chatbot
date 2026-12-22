@@ -1800,7 +1800,7 @@ else:
                         h24_v = h_v if 9 <= h_v <= 12 else (h_v + 12 if 1 <= h_v <= 7 else -1)
                     return (h24_v * 60 + m_v) if h24_v != -1 else -1
 
-                def _fmt_mins(total_m):
+                def fmt_mins(total_m):
                     h24_v = (total_m // 60) % 24
                     m_v = total_m % 60
                     mer_v = "AM" if h24_v < 12 else "PM"
