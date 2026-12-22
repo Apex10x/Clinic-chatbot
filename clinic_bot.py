@@ -1485,7 +1485,7 @@ else:
     if user_reply and user_reply.strip():
         clean_reply = user_reply.strip()
         st.session_state.chat_history.append({"role": "user", "content": clean_reply})
-        with st.chat_message("user", avatar="🧑"):
+        with st.chat_message("user"):
             st.markdown(clean_reply)
 
         step = st.session_state.step
