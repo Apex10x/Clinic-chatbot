@@ -1,15 +1,21 @@
 {
   "Shop 1": {
     "shop_no": 1,
-    "name": "Aurelia Private Clinic Suite 1",
-    "slug": "aurelia-private-clinic-suite-1",
+    "name": "Aurelia Private Medical",
+    "slug": "aurelia-private-medical",
     "tagline": "24x7 Private Specialist Consultation & Outpatient Surgery",
     "city": "New York, NY",
     "address": "201 Park Avenue, New York, NY",
     "phone": "(800) 555-0199",
     "branch_email": "1officialamit10@gmail.com",
     "timings": "09:00 AM – 07:00 PM EST",
-    "shop_pin": "1001"
+    "shop_pin": "1001",
+    "custom_monthly_fee": 299.0,
+    "custom_discount_pct": 15.0,
+    "vip_subscription": false,
+    "branch_count": 1,
+    "clinic_slogan": "Trusted Patient Care. Safe, Secured, and Healthy Lives.",
+    "google_review_url": ""
   },
   "Shop 2": {
     "shop_no": 2,
