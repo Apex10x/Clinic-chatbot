@@ -127,7 +127,7 @@ st.markdown(
             justify-content: space-between !important;
             border: none !important;
             border-radius: 18px !important;
-            padding: 24px 24px !important;
+            padding: 12px 14px 16px 14px !important;
             margin-bottom: 10px !important;
             box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14) !important;
         }}
