@@ -928,7 +928,7 @@ if portal_mode in {"manager", "doctor"}:
             [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
                 background: #FAF8F4 !important;
             }
-            label, label p, [data-testid="stWidgetLabel"] p, p, span, h1, h2, h3, [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {
+            label, label p, [data-testid="stWidgetLabel"] p, p, h1, h2, h3, [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {
                 color: #0F172A !important;
             }
             [data-testid="stTextInput"] input {
