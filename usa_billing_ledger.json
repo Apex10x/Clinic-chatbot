@@ -89,5 +89,18 @@
     "final_total": 135.0,
     "status": "PAID IN FULL",
     "created_at": "2026-12-22 02:26:28"
+  },
+  {
+    "bill_id": "INV-C70009",
+    "booking_id": "CLN-33CB78",
+    "shop_id": "Shop 1",
+    "patient_name": "Amit",
+    "service": "Cosmetic Dentistry, Root Canal & Oral Surgery",
+    "subtotal": 150.0,
+    "discount_pct": 10.0,
+    "discount": 15.0,
+    "final_total": 135.0,
+    "status": "PAID IN FULL",
+    "created_at": "2026-12-22 02:30:50"
   }
 ]
