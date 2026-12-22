@@ -117,16 +117,29 @@
     "created_at": "2026-12-22 02:31:43"
   },
   {
-    "bill_id": "MTH-C79B15",
-    "booking_id": "MONTHLY-SUB",
+    "bill_id": "MTH-B2E3B6",
+    "booking_id": "MONTHLY-BULK",
     "shop_id": "Shop 1",
     "patient_name": "Aurelia Medical",
     "service": "Monthly Bill (December 2026)",
     "subtotal": 9999.0,
-    "discount_pct": 80.0,
-    "discount": 7999.2,
-    "final_total": 1999.8,
-    "status": "SENT TO SHOP",
-    "created_at": "2026-12-22 22:46:50"
+    "discount_pct": 15.0,
+    "discount": 1499.85,
+    "final_total": 8499.15,
+    "status": "SENT TO ALL SHOPS",
+    "created_at": "2026-12-22 22:47:29"
+  },
+  {
+    "bill_id": "MTH-DC6230",
+    "booking_id": "MONTHLY-BULK",
+    "shop_id": "Shop 2",
+    "patient_name": "Usa private Clinic",
+    "service": "Monthly Bill (December 2026)",
+    "subtotal": 2499.0,
+    "discount_pct": 15.0,
+    "discount": 374.85,
+    "final_total": 2124.15,
+    "status": "SENT TO ALL SHOPS",
+    "created_at": "2026-12-22 22:47:31"
   }
 ]
