@@ -71,10 +71,17 @@ TOTAL_SHOPS = 1000
 # ---------------------------------------------------------
 # 1. Ultra-Clean Executive Emerald & Ivory Luxury UI
 # ---------------------------------------------------------
-hospital_img_url = (
-    "https://images.unsplash."
-    + "com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=85"
-)
+_LUXURY_CLINIC_4K_GALLERY = [
+    "https://images.unsplash." + "com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=2400&q=92",
+    "https://images.unsplash." + "com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2400&q=92",
+    "https://images.unsplash." + "com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=2400&q=92",
+    "https://images.unsplash." + "com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=2400&q=92",
+    "https://images.unsplash." + "com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=2400&q=92",
+]
+
+_shop_idx_num = int(re.sub(r"\D", "", str(selected_shop_id)) or 1)
+hospital_img_url = _LUXURY_CLINIC_4K_GALLERY[(_shop_idx_num - 1) % len(_LUXURY_CLINIC_4K_GALLERY)]
+
 font_css_url = (
     "https://fonts.googleapis."
     + "com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
