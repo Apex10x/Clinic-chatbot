@@ -1479,19 +1479,22 @@ else:
             mime="application/pdf",
             use_container_width=True,
         )
-        active_slogan_pt = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
         st.markdown(
             f"""
-            <div style="background:linear-gradient(135deg,#FCFBF7 0%,#F6F2E9 100%);border:1px solid rgba(197,160,89,0.55);border-radius:16px;padding:18px 20px;margin:12px 0;box-shadow:0 6px 18px rgba(15,23,42,0.04);">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-                    <div style="color:#0F172A;font-size:10.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;line-height:1.45;"><span style="color:#B48A3E;margin-right:6px;">✦</span>EXECUTIVE CLINICAL<br>CLEARANCE • VERIFIED</div>
-                    <div style="background:#0F172A;color:#E2C07D;border:1px solid rgba(197,160,89,0.6);border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;letter-spacing:1.2px;white-space:nowrap;">MRN: {tkn_label.replace('TKN-','MD-')}</div>
+            <div style="background:linear-gradient(135deg,#FCFBF8 0%,#F7F4EC 100%);border:1px solid rgba(197,160,89,0.5);border-radius:12px;padding:12px 16px;margin:8px 0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <div style="display:flex;align-items:center;gap:6px;color:#0F172A;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#15803D"/><path d="M8 12.3L10.7 15L16.5 9.2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span>CLINICAL PASS VERIFIED</span>
+                    </div>
+                    <span style="background:#0F172A;color:#F3E5AB;border:1px solid rgba(197,160,89,0.5);border-radius:6px;padding:3px 10px;font-size:10px;font-weight:700;letter-spacing:1px;">MRN • {tkn_label.replace('TKN-','MD-')}</span>
                 </div>
-                <div style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#334155;font-size:14.5px;line-height:1.5;">“{active_slogan_pt}”</div>
+                <div style="color:#64748B;font-size:11.5px;font-weight:500;letter-spacing:0.3px;">256-Bit TLS Encrypted &nbsp;•&nbsp; Private Concierge</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
+        
         _gcal_title = f"Appointment at {current_shop['name']} ({tkn_label})".replace(" ", "+")
         _gcal_details = f"Specialist: {st.session_state.patient_data.get('doctor', 'Specialist')} | Token: {tkn_label} | Patient: {st.session_state.patient_data.get('name', '')}".replace(" ", "+")
         _gcal_loc = current_shop.get("address", "").replace(" ", "+")
