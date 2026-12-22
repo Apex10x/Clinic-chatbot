@@ -1434,10 +1434,17 @@ else:
     
     
     for msg in st.session_state.chat_history:
-        _gold_star_svg = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0M5QTI1NSIgZD0iTTEwIDRMMyAxMS41TDMgMTIuNUwxMCAyMEwxNyAxMi41TDE3IDExLjVaIiBvcGFjaXR5PSIwIi8+PHBhdGggZmlsbD0iI0M5QTI1NSIgZD0iTTEwIDRDMTAgOC4yIDExLjggMTAgMTYgMTBDMTEuOCAxMCAxMCAxMS44IDEwIDE2QzEwIDExLjggOC4yIDEwIDQgMTBDOC4yIDEwIDEwIDguMiAxMCA0WiIvPjxwYXRoIGZpbGw9IiNDNUEwNTkiIGQ9Ik0xOCAyQzE4IDQuMSAxOC45IDUgMjEgNUMxOC45IDUgMTgiIDUuOSAxOCA4QzE4IDUuOSAxNy4xIDUgMTUgNUMxNy4xIDUgMTggNC4xIDE4IDJaIi8+PC9zdmc+"
-        avatar = _gold_star_svg if msg["role"] == "assistant" else "👤"
-        with st.chat_message(msg["role"], avatar=avatar):
-            st.markdown(msg["content"])
+        if msg["role"] == "assistant":
+            with st.chat_message("assistant", avatar="✨"):
+                st.markdown(
+                    """<style>[data-testid="stChatMessageAvatarAssistant"]{background:transparent !important;box-shadow:none !important;color:transparent !important;position:relative;}[data-testid="stChatMessageAvatarAssistant"]::after{content:"";position:absolute;inset:0;background-repeat:no-repeat;background-position:center;background-size:22px 22px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24'%3E%3Cpath fill='%23C9A255' d='M10 3C10 7.8 11.8 9.6 16.5 9.6C11.8 9.6 10 11.4 10 16.2C10 11.4 8.2 9.6 3.5 9.6C8.2 9.6 10 7.8 10 3Z'/%3E%3Cpath fill='%23D4AF37' d='M18.5 1.5C18.5 3.9 19.4 4.8 21.8 4.8C19.4 4.8 18.5 5.7 18.5 8.1C18.5 5.7 17.6 4.8 15.2 4.8C17.6 4.8 18.5 3.9 18.5 1.5Z'/%3E%3C/svg%3E");}</style>""",
+                    unsafe_allow_html=True,
+                )
+                st.markdown(msg["content"])
+        else:
+            with st.chat_message("user", avatar="👤"):
+                st.markdown(msg["content"])
+                
 
     if st.session_state.step == "completed" and st.session_state.get("latest_pdf"):
         tkn_label = st.session_state.patient_data.get("token_no", "TKN-001")
@@ -1709,7 +1716,7 @@ else:
                     st.session_state.latest_ref_code = ref_code
 
         elif step == "completed":
-            if clean_reply.lower() in {"new", "restart", "reset", "book again"}:
+            with st.chat_message("assistant", avatar="✨"):
                 reset_patient_session(selected_shop_id)
                 st.rerun()
         else:
