@@ -1477,7 +1477,7 @@ else:
                     }
                     </style>""",
                     unsafe_allow_html=True,
-                )
+             )
                 
                 st.markdown(msg["content"])
         else:
