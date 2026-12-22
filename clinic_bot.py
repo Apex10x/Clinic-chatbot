@@ -887,16 +887,7 @@ if portal_mode in {"manager", "doctor"}:
             unsafe_allow_html=True,
         )
     else:
-        st.markdown('<div class="clinic-card" style="min-height:110px;"></div>', unsafe_allow_html=True)
-        
-            <div class="clinic-badge">{header_badge}</div>
-            <div class="clinic-title">{header_title}</div>
-            <div class="clinic-tagline">{header_sub}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
+       
     prompt_label = "Enter Your Clinic Doctor PIN " if is_doc_view else " Admin Key "
     entered_key = st.text_input(prompt_label, type="password")
     is_super = (entered_key == SUPER_ADMIN_KEY) and not is_doc_view
