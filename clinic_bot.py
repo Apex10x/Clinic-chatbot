@@ -23,6 +23,25 @@ st.set_page_config(
     page_icon="🌿",
     layout="centered",
 )
+st.markdown(
+    """
+    <style>
+    html, body, [data-testid="stAppViewContainer"] {
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+    }
+    * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    [data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu, footer {
+        display: none !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 CLINIC_SLOGAN_OPTIONS = [
     "256-Bit TLS Encrypted Intake  •  Confidential Concierge Scheduling",
     "Private Specialist Scheduling  •  Instant Priority Confirmation",
