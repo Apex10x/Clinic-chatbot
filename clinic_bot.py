@@ -1888,11 +1888,12 @@ else:
                     st.session_state.latest_ref_code = ref_code
 
         elif step == "completed":
-           with st.chat_message("assistant", avatar="✨"):
-                reset_patient_session(selected_shop_id)
-                st.rerun()
-        else:
-            bot_reply = "Your appointment is confirmed! ✅ Download your PDF slip below or type **new**."
+                if clean_reply.strip().lower() in ["new", "reset", "book"]:
+                    reset_patient_session(selected_shop_id)
+                    st.rerun()
+                else:
+                    bot_reply = "✦ **Your appointment is confirmed.** Download your PDF pass below or type **new** to schedule another visit."
+                    
 
         st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
         with st.chat_message("assistant", avatar="✨"):
