@@ -1434,7 +1434,7 @@ else:
     
     
     for msg in st.session_state.chat_history:
-        _gold_star_svg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24'><path fill='%23C5A059' d='M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z'/></svg>"
+        _gold_star_svg = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0M1QTA1OSIgZD0iTTEyIDJMMTQuNSA5LjVMMjIgMTJMMTQuNSAxNC41TDEyIDIyTDkuNSAxNC41TDIgMTJMOS41IDkuNVoiLz48L3N2Zz4="
         avatar = _gold_star_svg if msg["role"] == "assistant" else "👤"
         with st.chat_message(msg["role"], avatar=avatar):
             st.markdown(msg["content"])
