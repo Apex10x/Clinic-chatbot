@@ -1825,7 +1825,7 @@ else:
                         break
 
                 if assigned_mins is None:
-                            _req_hr_start = (req_mins // 60) * 60
+                            _req_hr_start = req_hr_start
                             _shift_name = "Morning Shift" if _req_hr_start < 12 * 60 else ("Afternoon Shift" if _req_hr_start < 17 * 60 else "Evening Shift")
                             _booked_in_hr = [fmt_mins(bm) for bm in sorted(same_day_mins) if _req_hr_start <= bm < _req_hr_start + 60]
                             _booked_txt = ", ".join(_booked_in_hr) if _booked_in_hr else "both 30-min slots"
