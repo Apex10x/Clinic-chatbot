@@ -17,6 +17,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.application import MIMEApplication
 from datetime import datetime
 from fpdf import FPDF
+import threading
 
 st.set_page_config(
     page_title="Private Luxury Clinic Portal",
