@@ -1030,16 +1030,39 @@ if portal_mode in {"manager", "doctor"}:
                     st.success("✅ Your Doctor Portal PIN has been updated permanently! Use your new PIN on next login.")
                 
         # SECTION A: LIVE TOKENS & PATIENT BILLING (Doctor & Super Manager)
-        st.markdown(f"### 🩺 Live Patient Tokens & Patient Bill ({manage_shop_id})")
+        _mgr_clinic_name = shops_db.get(manage_shop_id, {}).get("name", manage_shop_id)
+        st.markdown(
+            f"""
+            <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);padding:18px 20px;border-radius:12px;border-left:4px solid #c5a059;margin:8px 0 16px 0;box-shadow:0 4px 12px rgba(15,23,42,0.12);">
+                <div style="color:#c5a059;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;">Clinical Operations &amp; Billing Console</div>
+                <div style="color:#ffffff;font-size:20px;font-weight:700;margin-top:3px;letter-spacing:0.2px;">{_mgr_clinic_name}</div>
+                <div style="color:#cbd5e1;font-size:12.5px;margin-top:4px;">Live Patient Tokens &nbsp;•&nbsp; Automated Invoice &amp; Receipt Dispatch</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        
         if shop_bookings:
             booking_labels = [f"{b.get('token_no', 'TKN')} • {b['name']} ({b['issue'] or 'Consultation'}) • +1 {b['phone']}" for b in shop_bookings]
             chosen_label = st.selectbox("Select Patient Token", options=booking_labels)
             chosen_booking = shop_bookings[booking_labels.index(chosen_label)]
 
-            st.info(
-                f"**Token:** `{chosen_booking.get('token_no', 'TKN')}`  |  **Patient:** {chosen_booking['name']} ({chosen_booking['age_gender']})  |  "
-                f"**Concern:** {chosen_booking['issue'] or 'General'}  |  **Slot:** {chosen_booking['date']} ({chosen_booking['time']})"
+            st.markdown(
+                f"""
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #0f172a;border-radius:10px;padding:14px 16px;margin:8px 0 14px 0;">
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px;">
+                        <span style="background:#0f172a;color:#c5a059;font-weight:700;font-size:12px;padding:3px 10px;border-radius:6px;letter-spacing:0.6px;">TOKEN: {chosen_booking.get('token_no', 'TKN')}</span>
+                        <span style="color:#0f172a;font-weight:700;font-size:15px;">{chosen_booking['name']} <span style="color:#64748b;font-weight:500;font-size:13px;">({chosen_booking['age_gender']})</span></span>
+                    </div>
+                    <div style="color:#334155;font-size:13.5px;line-height:1.5;">
+                        <strong>Care / Procedure:</strong> {chosen_booking['issue'] or 'General Consultation'} &nbsp;&nbsp;•&nbsp;&nbsp;
+                        <strong>Scheduled Slot:</strong> {chosen_booking['date']} at {chosen_booking['time']}
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
+            
 
             service_desc = st.text_input("Procedure / Consultation / Surgery Name", value=chosen_booking.get("issue") or "Consultation")
             col_b1, col_b2, col_b3 = st.columns(3)
