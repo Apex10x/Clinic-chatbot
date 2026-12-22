@@ -344,7 +344,8 @@ def load_json_file(filepath: str, default_data):
 def make_clean_slug(text: str, fallback_no: int) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", text.strip().lower()).strip("-")
     return slug if slug else f"clinic-{fallback_no}"
-
+    
+@st.cache_data(ttl=20, show_spinner=False)
 def init_1000_shops():
     if os.path.exists(SHOPS_FILE):
         try:
