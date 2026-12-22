@@ -1019,15 +1019,15 @@ if portal_mode in {"manager", "doctor"}:
                       Enterprise Command Suite • {branch_count} Branch(es) Linked
                     </span>
                   </div>
-                  <div style="color:#d4af37;font-size:12px;font-weight:600;">⚕️ {active_slogan}</div>
+                  <div style="color:#d4af37;font-size:13px;font-weight:600;">✦  {active_slogan}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
         else:
-            st.caption(f"⚕️ {active_slogan} • Standard Clinic Desk (Super Manager can activate 👑 VIP Subscription)")
+            st.caption(f"✦  {active_slogan} — Standard Clinic Desk")
     
-        st.markdown("#### 💰 Live Monthly Earnings & Collection Summary")
+        st.markdown("### Live Monthly Earnings & Collection Summary")
         ledger_source = globals().get("billing_db", globals().get("bills_db", []))
         shop_bills = [b for b in ledger_source if str(b.get("shop_id", "")) == str(manage_shop_id)]
         sel_month = st.selectbox("Select Billing Month", ["All Months", "2026-12", "2026-11", "2027-01"], key="doc_rev_month")
