@@ -1401,12 +1401,12 @@ else:
 
     st.markdown(
         f"""
-        <div class="clinic-card" style="border:none !important;border-radius:18px;box-shadow:0 14px 34px rgba(15,23,42,0.12);padding:24px 24px !important;min-height:290px !important;display:flex;flex-direction:column;justify-content:space-between;">
-            <div style="color:rgba(241,245,249,0.88);font-size:10.5px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;">PRIVATE CLINIC</div>
+        <div class="clinic-card" style="border:none !important;border-radius:18px;box-shadow:0 14px 34px rgba(15,23,42,0.12);padding:12px 14px 16px 14px !important;min-height:290px !important;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="color:rgba(241,245,249,0.85);font-size:10px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;">PRIVATE CLINIC</div>
             <div style="margin-top:auto;">
-                <div style="font-family:'Playfair Display',Georgia,serif;color:#FFFFFF;font-size:25px;font-weight:600;line-height:1.2;letter-spacing:-0.2px;text-shadow:0 2px 10px rgba(0,0,0,0.35);">{current_shop['name']}</div>
-                <div style="height:1px;background:rgba(255,255,255,0.22);margin:9px 0 8px 0;"></div>
-                <div style="color:rgba(241,245,249,0.92);font-size:12px;letter-spacing:0.2px;">{current_shop['address']} &nbsp;•&nbsp; {current_shop['timings']} &nbsp;•&nbsp; {current_shop['phone']}</div>
+                <div style="font-family:'Cormorant Garamond',Georgia,serif;color:#FFFFFF;font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-0.2px;text-shadow:0 2px 10px rgba(0,0,0,0.35);">{current_shop['name']}</div>
+                <div style="height:1px;background:rgba(255,255,255,0.20);margin:6px 0 6px 0;"></div>
+                <div style="color:rgba(241,245,249,0.88);font-size:10.5px;line-height:1.35;letter-spacing:0.15px;">{current_shop['address']} &nbsp;•&nbsp; {current_shop['timings']} &nbsp;•&nbsp; {current_shop['phone']}</div>
             </div>
         </div>
         """,
