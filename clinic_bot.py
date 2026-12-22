@@ -1051,16 +1051,16 @@ if portal_mode in {"manager", "doctor"}:
             ]
             st.download_button("📥 Download Monthly Earnings Statement (CSV)", "\n".join(csv_lines), file_name=f"{manage_shop_id}_earnings.csv", mime="text/csv")
             st.markdown("### Advance Booking Window")
-    _c_win1, _c_win2 = st.columns([2, 1])
-    with _c_win1:
-        _win_days = st.number_input("Max Upcoming Days to Search (1–30 Days)", min_value=1, max_value=30, value=int(shops_db[manage_shop_id].get("max_lookahead_days", 3)), step=1, key=f"win_days_{manage_shop_id}")
-    with _c_win2:
-        st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-        if st.button("✦  Save Days", key=f"save_win_{manage_shop_id}", use_container_width=True):
-            shops_db[manage_shop_id]["max_lookahead_days"] = int(_win_days)
-            save_shops(shops_db)
-            st.success(f"✦ Booking search window set to {int(_win_days)} day(s).")
-            
+            _c_win1, _c_win2 = st.columns([2, 1])
+            with _c_win1:
+                _win_days = st.number_input("Max Upcoming Days to Search (1–30 Days)", min_value=1, max_value=30, value=int(shops_db[manage_shop_id].get("max_lookahead_days", 3)), step=1, key=f"win_days_{manage_shop_id}")
+            with _c_win2:
+                st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+                if st.button("✦  Save Days", key=f"save_win_{manage_shop_id}", use_container_width=True):
+                    shops_db[manage_shop_id]["max_lookahead_days"] = int(_win_days)
+                    save_shops(shops_db)
+                    st.success(f"✦ Booking search window set to {int(_win_days)} day(s).")
+                    
         if is_vip_shop or is_super:
             with st.expander("🚀 VIP Patient Growth, Reminders & Urgent Busy Desk", expanded=True):
                 tab_rem, tab_busy, tab_flash, tab_qr = st.tabs([
