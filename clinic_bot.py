@@ -79,8 +79,7 @@ _LUXURY_CLINIC_4K_GALLERY = [
     "https://images.unsplash." + "com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=2400&q=92",
 ]
 
-_shop_idx_num = int(re.sub(r"\D", "", str(selected_shop_id)) or 1)
-hospital_img_url = _LUXURY_CLINIC_4K_GALLERY[(_shop_idx_num - 1) % len(_LUXURY_CLINIC_4K_GALLERY)]
+hospital_img_url = _LUXURY_CLINIC_4K_GALLERY[0]
 
 font_css_url = (
     "https://fonts.googleapis."
