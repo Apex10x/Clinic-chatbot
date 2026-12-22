@@ -176,7 +176,24 @@ st.markdown(
         line-height: 1.5 !important;
         text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55) !important;
     }}
+    label, label *, [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] *, [data-testid="stCaptionContainer"], small {{
+            color: #0F172A !important;
+            -webkit-text-fill-color: #0F172A !important;
+            opacity: 1 !important;
+            font-weight: 600 !important;
+        }}
+        input, textarea, select, [data-baseweb="select"] div, [data-baseweb="input"] input {{
+            color: #0F172A !important;
+            -webkit-text-fill-color: #0F172A !important;
+            opacity: 1 !important;
+        }}
+        input::placeholder, textarea::placeholder {{
+            color: #475569 !important;
+            -webkit-text-fill-color: #475569 !important;
+            opacity: 1 !important;
+        }}
 
+     
     /* BOTTOM AREA: ZERO BOXES — ONLY LARGE, CLEAN & SIMPLE TEXT */
     .stChatMessage {{
         background: transparent !important;
