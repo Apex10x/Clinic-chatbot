@@ -875,18 +875,20 @@ portal_mode = str(st.query_params.get("portal", "")).strip().lower()
 
 if portal_mode in {"manager", "doctor"}:
     is_doc_view = portal_mode == "doctor"
-    header_badge = "CLINICAL OPERATIONS & BILLING DESK  •  PRIVATE ACCESS" if is_doc_view else "RESTRICTED SYSTEM GATEWAY  •  ENCRYPTED ACCESS"
-    header_title = "Clinical Console & Patient Billing" if is_doc_view else "Executive Administration"
-    header_sub = (
-        "Live Patient Tokens  •  Consultation & Procedure Billing  •  Instant Receipt Dispatch"
-        if is_doc_view
-        else "Authorized Personnel Only  •  Confidential System Access"
-    )
-    
-
-    st.markdown(
-        f"""
-        <div class="clinic-card">
+    if is_doc_view:
+        st.markdown(
+            """
+            <div class="clinic-card">
+                <div class="clinic-badge">CLINICAL OPERATIONS &amp; BILLING DESK &nbsp;•&nbsp; PRIVATE ACCESS</div>
+                <div class="clinic-title">Clinical Console &amp; Patient Billing</div>
+                <div class="clinic-tagline">Live Patient Tokens &nbsp;•&nbsp; Consultation &amp; Procedure Billing &nbsp;•&nbsp; Instant Receipt Dispatch</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown('<div class="clinic-card" style="min-height:110px;"></div>', unsafe_allow_html=True)
+        
             <div class="clinic-badge">{header_badge}</div>
             <div class="clinic-title">{header_title}</div>
             <div class="clinic-tagline">{header_sub}</div>
