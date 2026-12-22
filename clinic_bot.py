@@ -114,24 +114,24 @@ st.markdown(
         max-width: 740px !important;
     }}
 
-    /* TOP BANNER: REAL HOSPITAL INTERIOR PHOTO + CLINIC NAME OVERLAY */
     .clinic-card {{
-        background-image:
-            linear-gradient(180deg, rgba(6, 28, 38, 0.38) 0%, rgba(6, 28, 38, 0.78) 100%),
-            url("{hospital_img_url}") !important;
-        background-size: cover !important;
-        background-position: center center !important;
-        background-repeat: no-repeat !important;
-        min-height: 145px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: flex-end !important;
-        border: none !important;
-        border-radius: 16px !important;
-        padding: 14px 18px !important;
-        margin-bottom: 8px !important;
-        box-shadow: 0 14px 32px rgba(6, 28, 38, 0.22) !important;
-    }}
+            background-image:
+                linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.65) 100%),
+                url("{hospital_img_url}") !important;
+            background-size: cover !important;
+            background-position: center center !important;
+            background-repeat: no-repeat !important;
+            min-height: 335px !important;
+            height: 335px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            border: none !important;
+            border-radius: 18px !important;
+            padding: 24px 24px !important;
+            margin-bottom: 10px !important;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14) !important;
+        }}
 
     .clinic-badge {{
         display: inline-block;
