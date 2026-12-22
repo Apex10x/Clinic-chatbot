@@ -1434,7 +1434,7 @@ else:
     
     
     for msg in st.session_state.chat_history:
-        _gold_star_svg = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii04IC04IDQwIDQwIj48cGF0aCBmaWxsPSIjQzVBMDU5IiBkPSJNMTIgMkwxNC41IDkuNUwyMiAxMkwxNC41IDE0LjVMMTIgMjJMOS41IDE0LjVMMiAxMkw5LjUgOS41WiIvPjwvc3ZnPg=="
+        _gold_star_svg = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0M5QTI1NSIgZD0iTTEwIDRMMyAxMS41TDMgMTIuNUwxMCAyMEwxNyAxMi41TDE3IDExLjVaIiBvcGFjaXR5PSIwIi8+PHBhdGggZmlsbD0iI0M5QTI1NSIgZD0iTTEwIDRDMTAgOC4yIDExLjggMTAgMTYgMTBDMTEuOCAxMCAxMCAxMS44IDEwIDE2QzEwIDExLjggOC4yIDEwIDQgMTBDOC4yIDEwIDEwIDguMiAxMCA0WiIvPjxwYXRoIGZpbGw9IiNDNUEwNTkiIGQ9Ik0xOCAyQzE4IDQuMSAxOC45IDUgMjEgNUMxOC45IDUgMTgiIDUuOSAxOCA4QzE4IDUuOSAxNy4xIDUgMTUgNUMxNy4xIDUgMTggNC4xIDE4IDJaIi8+PC9zdmc+"
         avatar = _gold_star_svg if msg["role"] == "assistant" else "👤"
         with st.chat_message(msg["role"], avatar=avatar):
             st.markdown(msg["content"])
