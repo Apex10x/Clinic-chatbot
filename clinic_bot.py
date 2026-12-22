@@ -24,12 +24,11 @@ st.set_page_config(
     layout="centered",
 )
 CLINIC_SLOGAN_OPTIONS = [
-    "Trusted Patient Care. Safe, Secured, and Healthy Lives.",
-    "Patient Care First. Safe & Secured Lives Always.",
-    "Dedicated to Healing. Committed to Saving Lives.",
-    "Every Second Counts. Every Life Matters.",
-    "Advanced Patient Care for Safe & Secured Lives.",
+    "256-Bit TLS Encrypted Intake  •  Confidential Concierge Scheduling",
+    "Private Specialist Scheduling  •  Instant Priority Confirmation",
+    "Direct Physician Intake  •  Seamless Appointment Reservation",
 ]
+
 
 def build_ics_invite(clinic_name, patient_name, appt_date, appt_slot, token_id, slogan_text):
     return (
