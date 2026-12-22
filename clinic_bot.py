@@ -1435,7 +1435,7 @@ else:
     for msg in st.session_state.chat_history:
         if msg["role"] == "assistant":
             with st.chat_message("assistant", avatar="✨"):
-               st.markdown(
+                st.markdown(
                     """<style>
                     [data-testid="stChatMessageAvatarAssistant"],
                     [data-testid="stChatMessageAvatarUser"],
@@ -1477,8 +1477,12 @@ else:
                     }
                     </style>""",
                     unsafe_allow_html=True,
-             )            
-                st.markdown(msg["content"])      
+                )
+                st.markdown(msg["content"])
+        else:
+            with st.chat_message("user", avatar="👤"):
+                st.markdown(msg["content"])
+                
         else:
             with st.chat_message("user", avatar="👤"):
                 st.markdown(msg["content"])
