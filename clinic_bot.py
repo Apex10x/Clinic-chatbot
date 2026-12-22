@@ -807,10 +807,7 @@ def resolve_clinic_from_url() -> str:
                 return s_id
             if make_clean_slug(s_info.get("name", ""), s_info.get("shop_no", 1)) == target_slug:
                 return s_id
-    if url_shop and str(url_shop).isdigit():
-        s_num = int(url_shop)
-        if 1 <= s_num <= TOTAL_SHOPS:
-            return f"Shop {s_num}"
+                
     return "Shop 1"
 
 def reset_patient_session(selected_shop_id: str):
