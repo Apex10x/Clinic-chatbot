@@ -1132,7 +1132,8 @@ if portal_mode in {"manager", "doctor"}:
             chosen_label = st.selectbox("Select Patient Token", options=booking_labels)
             chosen_booking = shop_bookings[booking_labels.index(chosen_label)]
 
-            st.markdown(
+            _pt_age_gender = " • ".join([x for x in [str(chosen_booking.get("gender", "")).strip(), f"{chosen_booking.get('age')} Yrs" if str(chosen_booking.get("age", "")).strip() else ""] if x]) or "Verified Patient"
+        st.markdown(
             f"""
             <style>
             [data-testid="stTextInput"] input {{
@@ -1141,18 +1142,22 @@ if portal_mode in {"manager", "doctor"}:
             }}
             </style>
             <div style="background:#FFFFFF;border:1px solid rgba(197,160,89,0.5);border-radius:14px;padding:16px 18px;margin:10px 0 14px 0;box-shadow:0 4px 16px rgba(15,23,42,0.04);">
-                <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #F1F5F9;">
-                    <div style="color:#0F172A;font-size:15px;font-weight:700;">{chosen_booking['name']} <span style="color:#64748B;font-weight:500;font-size:13px;">({chosen_booking.get('gender','')} {chosen_booking.get('age','')})</span></div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #F1F5F9;">
+                    <div>
+                        <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">PATIENT NAME</div>
+                        <div style="color:#0F172A;font-size:16px;font-weight:700;">{chosen_booking['name']}</div>
+                        <div style="color:#475569;font-size:12px;font-weight:500;margin-top:2px;">{_pt_age_gender}</div>
+                    </div>
                     <span style="background:#0F172A;color:#F3E5AB;border:1px solid rgba(197,160,89,0.6);border-radius:6px;padding:4px 10px;font-size:10.5px;font-weight:700;letter-spacing:1.2px;">{chosen_booking.get('token_no','TKN')}</span>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                     <div>
-                        <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">PROCEDURE</div>
+                        <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">TREATMENT</div>
                         <div style="color:#0F172A;font-size:13px;font-weight:600;line-height:1.35;">{chosen_booking.get('issue') or 'General Consultation'}</div>
                     </div>
                     <div>
-                        <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">SCHEDULED SLOT</div>
-                        <div style="color:#0F172A;font-size:13px;font-weight:600;line-height:1.35;">{chosen_booking['date']} • {chosen_booking['time']}</div>
+                        <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">APPOINTMENT TIME</div>
+                        <div style="color:#0F172A;font-size:13px;font-weight:600;line-height:1.35;">{chosen_booking['date']} at {chosen_booking['time']}</div>
                     </div>
                 </div>
             </div>
@@ -1160,7 +1165,8 @@ if portal_mode in {"manager", "doctor"}:
             unsafe_allow_html=True,
         )
 
-        service_desc = st.text_input("Treatment / Procedure", value=chosen_booking.get("issue") or "General Consultation")
+        service_desc = st.text_input("Treatment", value=chosen_booking.get("issue") or "General Consultation")
+        
         col_b1, col_b2, col_b3 = st.columns(3)
         with col_b1:
             gross_amt = st.number_input("Consultation Fee (USD)", min_value=0.0, value=150.0, step=10.0)
