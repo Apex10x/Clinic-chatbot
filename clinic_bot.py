@@ -1435,13 +1435,18 @@ else:
     for msg in st.session_state.chat_history:
         if msg["role"] == "assistant":
             with st.chat_message("assistant", avatar="✨"):
-                st.markdown(
+               st.markdown(
                     """<style>
                     [data-testid="stChatMessageAvatarAssistant"],
-                    [data-testid="stChatMessageAvatarUser"] {
+                    [data-testid="stChatMessageAvatarUser"],
+                    [data-testid="stChatMessage"] > div:first-child {
                         background: transparent !important;
+                        background-color: transparent !important;
                         border: none !important;
                         box-shadow: none !important;
+                    }
+                    [data-testid="stChatMessageAvatarAssistant"],
+                    [data-testid="stChatMessageAvatarUser"] {
                         width: 26px !important;
                         height: 26px !important;
                         min-width: 26px !important;
