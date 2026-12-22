@@ -1481,7 +1481,12 @@ else:
             
             
 
-            st.download_button("📅 Add to Phone / Google Calendar (.ICS)", data=st.session_state.latest_ics, file_name="appointment_calendar.ics", mime="text/calendar", use_container_width=True)
+            _gcal_title = f"Appointment at {current_shop['name']} ({tkn_label})".replace(" ", "+")
+        _gcal_details = f"Specialist: {st.session_state.patient_data.get('doctor', 'Specialist')} | Token: {tkn_label} | Patient: {st.session_state.patient_data.get('name', '')}".replace(" ", "+")
+        _gcal_loc = current_shop.get("address", "").replace(" ", "+")
+        _gcal_url = f"https://google.com{_gcal_title}&details={_gcal_details}&location={_gcal_loc}"
+        st.link_button("Add to Google Calendar", _gcal_url, use_container_width=True)
+        
             
     user_reply = st.chat_input("Describe your symptom, surgery, dental concern, or reply...")
     if user_reply and user_reply.strip():
