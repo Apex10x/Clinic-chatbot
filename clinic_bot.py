@@ -1434,7 +1434,8 @@ else:
     
     
     for msg in st.session_state.chat_history:
-        avatar = "✦" if msg["role"] == "assistant" else "👤"
+        _gold_star_svg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24'><path fill='%23C5A059' d='M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z'/></svg>"
+        avatar = _gold_star_svg if msg["role"] == "assistant" else "👤"
         with st.chat_message(msg["role"], avatar=avatar):
             st.markdown(msg["content"])
 
@@ -1715,6 +1716,6 @@ else:
             bot_reply = "Your appointment is confirmed! ✅ Download your PDF slip below or type **new**."
 
         st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
-        with st.chat_message("assistant", avatar="✦"):
+        with st.chat_message("assistant", avatar=_gold_star_svg):
             st.markdown(bot_reply)
         st.rerun()
