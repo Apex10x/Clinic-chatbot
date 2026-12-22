@@ -1446,46 +1446,57 @@ else:
         tkn_label = st.session_state.patient_data.get("token_no", "TKN-001")
         st.markdown(
             f"""
-            <div style="
-                background-image: linear-gradient(90deg, rgba(8, 42, 54, 0.86) 0%, rgba(13, 92, 110, 0.72) 100%), url('{hospital_img_url}');
-                background-size: cover;
-                background-position: center;
-                border-radius: 14px 14px 4px 4px;
-                padding: 16px 20px;
-                margin-top: 8px;
-                margin-bottom: 6px;
-                color: #ffffff;
-                box-shadow: 0 8px 22px rgba(8, 42, 54, 0.18);
-            ">
-                <div style="font-size: 0.7rem; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: #bae6fd;">
-                    Official Medical Pass Ready • {tkn_label}
-                </div>
-                <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.25rem; font-weight: 700; margin-top: 2px;">
-                    {current_shop['name']} — Appointment Slip
-                </div>
+            <style>
+            [data-testid="stDownloadButton"] button,
+            [data-testid="stLinkButton"] a {{
+                background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
+                color: #F8FAFC !important;
+                border: 1px solid rgba(197, 160, 89, 0.55) !important;
+                border-radius: 12px !important;
+                padding: 13px 18px !important;
+                font-weight: 500 !important;
+                letter-spacing: 0.4px !important;
+                box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14) !important;
+            }}
+            [data-testid="stDownloadButton"] button p,
+            [data-testid="stLinkButton"] a p {{
+                color: #F3E5AB !important;
+                font-size: 13.5px !important;
+                letter-spacing: 0.5px !important;
+            }}
+            </style>
+            <div style="background-image:linear-gradient(180deg, rgba(15,23,42,0.42) 0%, rgba(15,23,42,0.78) 100%), url('{hospital_img_url}');background-size:cover;background-position:center;border-radius:16px;padding:22px 22px;margin:8px 0 12px 0;box-shadow:0 12px 28px rgba(15,23,42,0.14);">
+                <div style="color:#E2C07D;font-size:10px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:8px;">OFFICIAL MEDICAL PASS READY &nbsp;•&nbsp; {tkn_label}</div>
+                <div style="font-family:'Playfair Display',Georgia,serif;color:#FFFFFF;font-size:23px;font-weight:600;line-height:1.25;">{current_shop['name']} —<br>Appointment Slip</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
         st.download_button(
-            label=f"🏥 Download Official Appointment Slip with Hospital Pass ({tkn_label}.pdf)",
+            label=f"✦  Download Official Appointment Pass ({tkn_label}.pdf)",
             data=st.session_state.latest_pdf,
             file_name=f"Appointment_{tkn_label}.pdf",
             mime="application/pdf",
             use_container_width=True,
         )
-        if st.session_state.get("latest_ics"):
-            active_slogan_pt = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
-            st.markdown(f'<div style="background:linear-gradient(135deg,#fcfbf7 0%,#f3efe4 100%);border:1px solid #c5a059;border-top:4px solid #064e3b;border-radius:12px;padding:16px 20px;margin:10px 0 14px 0;box-shadow:0 8px 24px rgba(6,78,59,0.12);"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(197,160,89,0.35);padding-bottom:8px;margin-bottom:8px;"><span style="color:#064e3b;font-size:0.75rem;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;">⚕️ EXECUTIVE CLINICAL CLEARANCE • VERIFIED</span><span style="background:#064e3b;color:#f5e6c4;font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:4px;letter-spacing:1px;">MRN: {st.session_state.get("latest_ref_code", "MED-001").replace("CARE-", "MD-").replace("-VIP", "")}</span></div><div style="color:#1e293b;font-family:Georgia,serif;font-size:0.92rem;font-style:italic;letter-spacing:0.2px;">“{active_slogan_pt}”</div></div>', unsafe_allow_html=True)
-            
-            
-            
-
-            _gcal_title = f"Appointment at {current_shop['name']} ({tkn_label})".replace(" ", "+")
+        active_slogan_pt = current_shop.get("clinic_slogan", CLINIC_SLOGAN_OPTIONS[0])
+        st.markdown(
+            f"""
+            <div style="background:linear-gradient(135deg,#FCFBF7 0%,#F6F2E9 100%);border:1px solid rgba(197,160,89,0.55);border-radius:16px;padding:18px 20px;margin:12px 0;box-shadow:0 6px 18px rgba(15,23,42,0.04);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+                    <div style="color:#0F172A;font-size:10.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;line-height:1.45;"><span style="color:#B48A3E;margin-right:6px;">✦</span>EXECUTIVE CLINICAL<br>CLEARANCE • VERIFIED</div>
+                    <div style="background:#0F172A;color:#E2C07D;border:1px solid rgba(197,160,89,0.6);border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;letter-spacing:1.2px;white-space:nowrap;">MRN: {tkn_label.replace('TKN-','MD-')}</div>
+                </div>
+                <div style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#334155;font-size:14.5px;line-height:1.5;">“{active_slogan_pt}”</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        _gcal_title = f"Appointment at {current_shop['name']} ({tkn_label})".replace(" ", "+")
         _gcal_details = f"Specialist: {st.session_state.patient_data.get('doctor', 'Specialist')} | Token: {tkn_label} | Patient: {st.session_state.patient_data.get('name', '')}".replace(" ", "+")
         _gcal_loc = current_shop.get("address", "").replace(" ", "+")
         _gcal_url = f"https://google.com{_gcal_title}&details={_gcal_details}&location={_gcal_loc}"
-        st.link_button("Add to Google Calendar", _gcal_url, use_container_width=True)
+        st.link_button("✦  Add to Google Calendar", _gcal_url, use_container_width=True)
         
             
     user_reply = st.chat_input("Describe your symptom, surgery, dental concern, or reply...")
