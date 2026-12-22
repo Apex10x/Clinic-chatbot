@@ -42,6 +42,25 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+import os as _os
+_orig_st_exception = st.exception
+def _safe_st_exception(err):
+    _is_local = _os.environ.get("RENDER") is None and "streamlit.app" not in _os.environ.get("HOSTNAME", "")
+    _is_debug = st.query_params.get("debug") == "1"
+    if _is_local or _is_debug:
+        _orig_st_exception(err)
+    else:
+        st.markdown(
+            """
+            <div style="max-width:460px;margin:60px auto;background:#FFFFFF;border:1px solid rgba(197,160,89,0.55);border-radius:18px;padding:32px 26px;text-align:center;box-shadow:0 16px 40px rgba(15,23,42,0.08);">
+                <div style="color:#A17A32;font-size:11px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:8px;">✦ &nbsp; CONCIERGE DESK</div>
+                <div style="color:#0F172A;font-size:22px;font-weight:700;margin-bottom:10px;">Scheduled System Upgrade</div>
+                <div style="color:#475569;font-size:14px;line-height:1.6;">Our digital booking concierge is currently undergoing a brief scheduled upgrade to serve you better. Please refresh in a few minutes or contact our front desk directly.</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+st.exception = _safe_st_exception
 
 CLINIC_SLOGAN_OPTIONS = [
     "256-Bit TLS Encrypted Intake  •  Confidential Concierge Scheduling",
