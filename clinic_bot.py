@@ -1856,32 +1856,28 @@ else:
                         break
 
                 if assigned_mins is None:
-                            _req_hr_start = req_hr_start
-                            _shift_name = "Morning Shift" if _req_hr_start < 12 * 60 else ("Afternoon Shift" if _req_hr_start < 17 * 60 else "Evening Shift")
-                            _booked_in_hr = [fmt_mins(bm) for bm in sorted(same_day_mins) if _req_hr_start <= bm < _req_hr_start + 60]
-                            _booked_txt = ", ".join(_booked_in_hr) if _booked_in_hr else "both 30-min slots"
                             _open_hours = []
-                            for _hr in range(9, 19):
+                            for _hr in range(0, 24):
                                 _hm = _hr * 60
                                 if _is_clinic_open_mins(_hm) and (sum(1 for bm in same_day_mins if abs(bm - _hm) < 30) == 0 or sum(1 for bm in same_day_mins if abs(bm - (_hm + 30)) < 30) == 0):
                                     _open_hours.append(fmt_mins(_hm))
-                            _open_list_txt = ", ".join(_open_hours[:6]) if _open_hours else "None"
+                            _open_list_txt = ", ".join(_open_hours[:8]) if _open_hours else "None"
                             next_suggested = None
-                            for check_m in range(9 * 60, 19 * 60, 30):
+                            for check_m in range(0, 24 * 60, 30):
                                 if _is_clinic_open_mins(check_m) and sum(1 for bm in same_day_mins if abs(bm - check_m) < 30) == 0:
                                     next_suggested = fmt_mins(check_m)
                                     break
                             if next_suggested:
                                 bot_reply = (
-                                    f"✦ **{ _shift_name } ({fmt_mins(_req_hr_start)} hour) is full** — booked slots: **{_booked_txt}**.\n\n"
-                                    f"✦ **Open hours on {data['date']}:** {_open_list_txt}\n\n"
-                                    f"✦ Next earliest slot is **{next_suggested}** — reply with **{next_suggested}** (or any open hour) to confirm."
+                                    f"✦ **That time is unavailable.**\n\n"
+                                    f"✦ **Available open hours on {data['date']}:** {_open_list_txt}\n\n"
+                                    f"✦ Next earliest available slot is **{next_suggested}** — reply with **{next_suggested}** (or any open time above) to confirm."
                                 )
                             else:
-                                bot_reply = f"✦ **All shifts for {data['date']} are completely booked.** Please enter another date and time (e.g., **Tomorrow at 11:00 AM**)."
-                                
-                else:
-                    final_time_str = _fmt_mins(assigned_mins)
+                                bot_reply = f"✦ **All slots for {data['date']} are completely booked.** Please enter another date and time (e.g., **Tomorrow at 11:00 AM**)."
+                        else:
+                            final_time_str = fmt_mins(assigned_mins)
+                            
                     data["time"] = final_time_str
                     data["created_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                     shop_existing_count = len([b for b in bookings_db if b.get("shop_id") == selected_shop_id])
