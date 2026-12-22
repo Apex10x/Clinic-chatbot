@@ -403,5 +403,20 @@
     "date": "Yes",
     "time": "02:00 PM",
     "created_at": "2026-12-22 15:48:08"
+  },
+  {
+    "booking_id": "CLN-AF99B0",
+    "token_no": "TKN-027",
+    "shop_id": "Shop 1",
+    "shop_name": "Aurelia Medical",
+    "issue": "Orthopedics, Spine & Joint Replacement",
+    "department": "Orthopedic & Sports Medicine Center",
+    "doctor": "Dr. Jonathan Miller, MD, FAAOS (Orthopedic Surgeon)",
+    "name": "Amit Singh",
+    "age_gender": "Male 30",
+    "phone": "(373) 737-3837",
+    "date": "Today",
+    "time": "03:30 PM",
+    "created_at": "2026-12-22 22:42:33"
   }
 ]
