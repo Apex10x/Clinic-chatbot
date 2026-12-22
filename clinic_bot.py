@@ -1050,7 +1050,17 @@ if portal_mode in {"manager", "doctor"}:
                 for b in shop_bills
             ]
             st.download_button("📥 Download Monthly Earnings Statement (CSV)", "\n".join(csv_lines), file_name=f"{manage_shop_id}_earnings.csv", mime="text/csv")
-    
+            st.markdown("### Advance Booking Window")
+    _c_win1, _c_win2 = st.columns([2, 1])
+    with _c_win1:
+        _win_days = st.number_input("Max Upcoming Days to Search (1–30 Days)", min_value=1, max_value=30, value=int(shops_db[manage_shop_id].get("max_lookahead_days", 3)), step=1, key=f"win_days_{manage_shop_id}")
+    with _c_win2:
+        st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+        if st.button("✦  Save Days", key=f"save_win_{manage_shop_id}", use_container_width=True):
+            shops_db[manage_shop_id]["max_lookahead_days"] = int(_win_days)
+            save_shops(shops_db)
+            st.success(f"✦ Booking search window set to {int(_win_days)} day(s).")
+            
         if is_vip_shop or is_super:
             with st.expander("🚀 VIP Patient Growth, Reminders & Urgent Busy Desk", expanded=True):
                 tab_rem, tab_busy, tab_flash, tab_qr = st.tabs([
@@ -1694,9 +1704,10 @@ else:
 
                     _avail_hrs = _day_open_hours(_day_label)
                     if not _avail_hrs:
-                        _next_days = ["Tomorrow", (datetime.now() + timedelta(days=2)).strftime("%b %d"), (datetime.now() + timedelta(days=3)).strftime("%b %d"), (datetime.now() + timedelta(days=4)).strftime("%b %d")]
-                        if _day_label == "Tomorrow":
-                            _next_days = _next_days[1:]
+                        _max_d = int(shops_db[selected_shop_id].get("max_lookahead_days", 3))
+                        _start_offset = 2 if _day_label == "Tomorrow" else 1
+                        _next_days = [("Tomorrow" if i == 1 else (datetime.now() + timedelta(days=i)).strftime("%b %d")) for i in range(_start_offset, _max_d + 1)]
+                        
                         _found_day, _found_hrs = None, []
                         for _nd in _next_days:
                             _nh = _day_open_hours(_nd)
@@ -1712,7 +1723,7 @@ else:
                                 f"✦ Please reply with your preferred time for **{_found_day}**."
                             )
                         else:
-                            bot_reply = f"✦ **All slots for {_day_label} and upcoming days are full.** Please enter a later date."
+                            bot_reply = f"✦ **All slots for {_day_label} and the next {_max_d} day(s) are completely booked.** Please enter a later date."
                     elif _embedded_time:
                         data["date"] = _day_label
                         st.session_state.step = "ask_time"
