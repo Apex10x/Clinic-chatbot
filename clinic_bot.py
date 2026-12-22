@@ -1715,7 +1715,7 @@ else:
                     st.session_state.latest_ref_code = ref_code
 
         elif step == "completed":
-            with st.chat_message("assistant", avatar="✨"):
+           with st.chat_message("assistant", avatar="✨"):
                 reset_patient_session(selected_shop_id)
                 st.rerun()
         else:
