@@ -928,14 +928,28 @@ if portal_mode in {"manager", "doctor"}:
             [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
                 background: #FAF8F4 !important;
             }
-            label, label p, [data-testid="stWidgetLabel"] p, p, h1, h2, h3, [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {
-                color: #0F172A !important;
+            label, label *, [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] *, [data-testid="stMarkdownContainer"] p, h1, h2, h3, [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {
+                color: #1E293B !important;
             }
             [data-testid="stTextInput"] input {
                 background: #FFFFFF !important;
                 color: #0F172A !important;
                 border: 1.5px solid #94A3B8 !important;
+                border-radius: 10px !important;
             }
+            [data-testid="stButton"] button {
+                background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
+                border: 1px solid rgba(197, 160, 89, 0.65) !important;
+                border-radius: 12px !important;
+                min-height: 44px !important;
+                box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12) !important;
+            }
+            [data-testid="stButton"] button p, [data-testid="stButton"] button span {
+                color: #F3E5AB !important;
+                font-weight: 600 !important;
+                letter-spacing: 0.3px !important;
+            }
+
 
                 
             </style>
