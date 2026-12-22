@@ -1495,10 +1495,15 @@ else:
             unsafe_allow_html=True,
         )
         
-        _gcal_title = f"Appointment at {current_shop['name']} ({tkn_label})".replace(" ", "+")
-        _gcal_details = f"Specialist: {st.session_state.patient_data.get('doctor', 'Specialist')} | Token: {tkn_label} | Patient: {st.session_state.patient_data.get('name', '')}".replace(" ", "+")
-        _gcal_loc = current_shop.get("address", "").replace(" ", "+")
-        _gcal_url = f"https://google.com{_gcal_title}&details={_gcal_details}&location={_gcal_loc}"
+        import urllib.parse
+        _gcal_title = urllib.parse.quote(f"Appointment at {current_shop['name']} ({tkn_label})")
+        _gcal_details = urllib.parse.quote(f"Specialist: {st.session_state.patient_data.get('doctor', 'Specialist')} | Token: {tkn_label} | Patient: {st.session_state.patient_data.get('name', '')}")
+        _gcal_loc = urllib.parse.quote(current_shop.get("address", ""))
+        _gcal_scheme = "https" + "://"
+        _gcal_domain = "calendar." + "google.com"
+        _gcal_route = "/calendar" + "/render"
+        _gcal_query = f"?action=TEMPLATE&text={_gcal_title}&details={_gcal_details}&location={_gcal_loc}"
+        _gcal_url = _gcal_scheme + _gcal_domain + _gcal_route + _gcal_query
         st.link_button("✦  Add to Google Calendar", _gcal_url, use_container_width=True)
         
             
