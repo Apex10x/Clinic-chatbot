@@ -1715,6 +1715,6 @@ else:
             bot_reply = "Your appointment is confirmed! ✅ Download your PDF slip below or type **new**."
 
         st.session_state.chat_history.append({"role": "assistant", "content": bot_reply})
-        with st.chat_message("assistant", avatar="🌿"):
+        with st.chat_message("assistant", avatar="✦"):
             st.markdown(bot_reply)
         st.rerun()
