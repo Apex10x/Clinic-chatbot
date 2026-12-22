@@ -121,8 +121,7 @@ st.markdown(
             background-size: cover !important;
             background-position: center center !important;
             background-repeat: no-repeat !important;
-            min-height: 335px !important;
-            height: 335px !important;
+            min-height: 290px !important;
             display: flex !important;
             flex-direction: column !important;
             justify-content: space-between !important;
@@ -1402,7 +1401,7 @@ else:
 
     st.markdown(
         f"""
-        <div class="clinic-card" style="border:none !important;border-radius:18px;box-shadow:0 14px 34px rgba(15,23,42,0.12);padding:26px 26px !important;min-height:330px !important;display:flex;flex-direction:column;justify-content:space-between;">
+        <div class="clinic-card" style="border:none !important;border-radius:18px;box-shadow:0 14px 34px rgba(15,23,42,0.12);padding:24px 24px !important;min-height:290px !important;display:flex;flex-direction:column;justify-content:space-between;">
             <div style="color:rgba(241,245,249,0.88);font-size:10.5px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;">PRIVATE CLINIC</div>
             <div style="margin-top:auto;">
                 <div style="font-family:'Playfair Display',Georgia,serif;color:#FFFFFF;font-size:25px;font-weight:600;line-height:1.2;letter-spacing:-0.2px;text-shadow:0 2px 10px rgba(0,0,0,0.35);">{current_shop['name']}</div>
