@@ -1202,7 +1202,9 @@ if portal_mode in {"manager", "doctor"}:
             shops_db[manage_shop_id]["clinic_tz"] = _sel_tz
             save_shops(shops_db)
             st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d.")
-            
+            from help_desk import render_airgapped_help_desk
+        render_airgapped_help_desk()
+                    
                     
         if is_vip_shop or is_super:
             with st.expander("🚀 VIP Patient Growth, Reminders & Urgent Busy Desk", expanded=True):
