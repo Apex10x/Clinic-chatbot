@@ -1083,6 +1083,24 @@ if portal_mode in {"manager", "doctor"}:
                 _demo_url = f"https://clinic-concierge.com{urllib.parse.quote(shops_db[manage_shop_id].get('name', 'Clinic'))}"
                 _preview_msg = _mc_tpl.replace("{booking_link}", _demo_url)
                 st.info(f"✦ **5-Second Auto-SMS Preview Sent to Caller:**\n\n\"{_preview_msg}\"")
+            st.markdown("### Google Review Booster + Negative Shield (4-5★ -> Google | 1-3★ -> Private)")
+        _gr_c1, _gr_c2 = st.columns([2, 1])
+        with _gr_c1:
+            _gr_url = st.text_input("Official Google Review Page URL", value=str(shops_db[manage_shop_id].get("google_review_url", "")), placeholder="https://g.page", key=f"gr_url_{manage_shop_id}")
+        with _gr_c2:
+            st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+            if st.button("✦  Save Review Link", key=f"save_gr_{manage_shop_id}", use_container_width=True):
+                shops_db[manage_shop_id]["google_review_url"] = _gr_url.strip()
+                save_shops(shops_db)
+                st.success("✦ Smart Google Review Shield URL saved.")
+        _shield_link = f"?review=1&clinic={urllib.parse.quote(shops_db[manage_shop_id].get('name', 'Clinic'))}"
+        st.caption(f"✦ Patient Smart Rating Link (Add to SMS/Email): `{_shield_link}`")
+        _priv_complaints = shops_db[manage_shop_id].get("private_complaints", [])
+        if _priv_complaints:
+            with st.expander(f"✦ Private Negative Feedback Shield ({len(_priv_complaints)} Blocked from Google)", expanded=False):
+                for _pc in reversed(_priv_complaints[-10:]):
+                    st.warning(f"**{_pc.get('stars', 1)}★** — **{_pc.get('patient', 'Patient')}** ({_pc.get('date', '')}): {_pc.get('feedback', '')}")
+                    
                 
         if shop_bills:
             csv_lines = ["Token,Patient,Date,Gross,Net"] + [
