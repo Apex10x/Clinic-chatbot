@@ -1204,6 +1204,28 @@ if portal_mode in {"manager", "doctor"}:
             st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d.")
             from help_desk import render_airgapped_help_desk
         render_airgapped_help_desk()
+        if is_super:
+            st.markdown("---")
+            with st.expander("✦ Super Admin Master Reset (Clear All Bookings From Start)", expanded=False):
+                st.warning("This will permanently delete ALL bookings from the start across all clinics and reset every time slot to open.")
+                _confirm_rst = st.checkbox("Yes, I want to wipe all bookings from start", key="super_rst_chk")
+                if st.button("✦  Reset & Delete All Bookings Now", key="super_rst_btn", use_container_width=True, disabled=not _confirm_rst):
+                    bookings_db.clear()
+                    if "save_bookings" in globals():
+                        save_bookings(bookings_db)
+                    elif "save_json_file" in globals():
+                        save_json_file("usa_private_bookings.json", bookings_db)
+                    if os.path.exists("appointments.csv"):
+                        try:
+                            with open("appointments.csv", "w", encoding="utf-8") as _f_csv:
+                                _f_csv.write("booking_id,clinic_id,patient_name,phone,email,date,time,symptom,status\n")
+                        except Exception:
+                            pass
+                    if "reset_patient_session" in globals():
+                        reset_patient_session(selected_shop_id)
+                    st.success("✦ All bookings have been deleted from the start! Every slot is now 100% open.")
+                    st.rerun()
+                    
                     
                     
         if is_vip_shop or is_super:
