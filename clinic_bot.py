@@ -1062,7 +1062,7 @@ if portal_mode in {"manager", "doctor"}:
         m2.metric("Gross Fee", f"${gross_total:,.2f}")
         m3.metric("Discounts Given", f"-${disc_total:,.2f}")
         m4.metric("Net Monthly Earnings", f"${net_total:,.2f}")
-    st.markdown("### AI Missed-Call Text-Back (5-Second Auto-SMS)")
+        st.markdown("### AI Missed-Call Text-Back (5-Second Auto-SMS)")
         _mc_on = st.toggle("Enable Instant Missed-Call SMS Auto-Reply", value=bool(shops_db[manage_shop_id].get("missed_call_sms_enabled", True)), key=f"mc_on_{manage_shop_id}")
         _mc_col1, _mc_col2 = st.columns([1.2, 1.8])
         with _mc_col1:
