@@ -418,5 +418,20 @@
     "date": "Today",
     "time": "03:30 PM",
     "created_at": "2026-12-22 22:42:33"
+  },
+  {
+    "booking_id": "CLN-349DEC",
+    "token_no": "TKN-028",
+    "shop_id": "Shop 1",
+    "shop_name": "Aurelia Medical",
+    "issue": "Cosmetic Dentistry, Root Canal & Oral Surgery",
+    "department": "Dental & Maxillofacial Implant Studio",
+    "doctor": "Dr. Sophia Martinez, DDS (Senior Dental Surgeon)",
+    "name": "John",
+    "age_gender": "Male 30",
+    "phone": "(377) 373-7373",
+    "date": "Today",
+    "time": "07:00 PM",
+    "created_at": "2026-12-23 02:06:02"
   }
 ]
