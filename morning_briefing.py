@@ -156,7 +156,32 @@ def render_morning_briefing_panel(
 
     with st.expander("✦ Preview Today's 8:00 AM Doctor Briefing", expanded=False):
         st.code(briefing_msg, language=None)
-
+        import json
+        import streamlit.components.v1 as components
+        _safe_js_txt = json.dumps(briefing_msg.replace("✦", "").replace("↳", ""))
+        components.html(
+            f"""
+            <div style="display:flex;gap:10px;align-items:center;margin-top:6px;">
+              <button onclick='
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance({_safe_js_txt});
+                u.lang = "en-US";
+                u.rate = 0.96;
+                window.speechSynthesis.speak(u);
+              ' style="background:linear-gradient(135deg,#d4af37,#b58e22);color:#0c0d10;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">
+                ✦ Play 1-Minute Voice Briefing
+              </button>
+              <button onclick='window.speechSynthesis.cancel();'
+                style="background:#1c1f26;color:#f5f5f5;border:1px solid #444;padding:8px 14px;border-radius:8px;cursor:pointer;">
+                ⏹ Stop
+              </button>
+            </div>
+            """,
+            height=48,
+        )
+        
+        
+        
     if st.button("✦  Send 1-Minute Morning Briefing to Doctor Now", key=f"mb_send_{shop_id}", use_container_width=True):
         sent_channels = []
         if doc_email.strip() and email_fn:
