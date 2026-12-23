@@ -1100,6 +1100,60 @@ if portal_mode in {"manager", "doctor"}:
             with st.expander(f"✦ Private Negative Feedback Shield ({len(_priv_complaints)} Blocked from Google)", expanded=False):
                 for _pc in reversed(_priv_complaints[-10:]):
                     st.warning(f"**{_pc.get('stars', 1)}★** — **{_pc.get('patient', 'Patient')}** ({_pc.get('date', '')}): {_pc.get('feedback', '')}")
+        st.markdown("### AI Treatment Plan Follow-Up Closer (High-Ticket $2,000+ Leads)")
+        _tp_c1, _tp_c2, _tp_c3 = st.columns([1.2, 1.2, 1])
+        with _tp_c1:
+            _tp_name = st.text_input("Patient Name", placeholder="Sarah Jenkins", key=f"tp_nm_{manage_shop_id}")
+            _tp_contact = st.text_input("Email or Phone (+1...)", placeholder="sarah@email.com", key=f"tp_ct_{manage_shop_id}")
+        with _tp_c2:
+            _tp_proc = st.text_input("Treatment Plan", placeholder="Porcelain Veneers / Implants", key=f"tp_pr_{manage_shop_id}")
+            _tp_amt = st.text_input("Quote Value ($)", placeholder="$3,800", key=f"tp_am_{manage_shop_id}")
+        with _tp_c3:
+            _tp_pay_url = st.text_input("Deposit / Payment Link", placeholder="https://stripe.com...", key=f"tp_url_{manage_shop_id}")
+            st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+            if st.button("✦  Save Pending Plan", key=f"tp_add_{manage_shop_id}", use_container_width=True):
+                if _tp_name.strip() and _tp_proc.strip():
+                    _tp_list = shops_db[manage_shop_id].setdefault("treatment_plans", [])
+                    _tp_list.append({
+                        "patient": _tp_name.strip(),
+                        "contact": _tp_contact.strip(),
+                        "treatment": _tp_proc.strip(),
+                        "amount": _tp_amt.strip() or "$2,500",
+                        "pay_url": _tp_pay_url.strip(),
+                        "created_at": datetime.now().strftime("%Y-%m-%d"),
+                        "status": "Pending (3-Day Auto-Follow-Up)"
+                    })
+                    save_shops(shops_db)
+                    st.success(f"✦ Added {_tp_name.strip()} ({_tp_proc.strip()}) — 3-Day Follow-Up Closer armed.")
+        _saved_tps = shops_db[manage_shop_id].get("treatment_plans", [])
+        if _saved_tps:
+            with st.expander(f"✦ Active High-Ticket Treatment Follow-Ups ({len(_saved_tps)})", expanded=True):
+                for _idx_tp, _tp_item in enumerate(_saved_tps):
+                    try:
+                        _days_old = (datetime.now() - datetime.strptime(_tp_item.get("created_at", datetime.now().strftime("%Y-%m-%d")), "%Y-%m-%d")).days
+                    except Exception:
+                        _days_old = 0
+                    _due_badge = "🔥 DUE NOW (3+ Days)" if _days_old >= 3 else f"⏳ Day {_days_old}/3"
+                    _tcol1, _tcol2 = st.columns([2.2, 1])
+                    with _tcol1:
+                        st.markdown(f"**{_tp_item.get('patient')}** — {_tp_item.get('treatment')} (**{_tp_item.get('amount')}**) | `{_due_badge}` | Status: *{_tp_item.get('status')}*")
+                    with _tcol2:
+                        if st.button("✦  Send Follow-Up + Pay Link", key=f"tp_send_{manage_shop_id}_{_idx_tp}", use_container_width=True):
+                            _c_name_tp = shops_db[manage_shop_id].get("name", "Our Clinic")
+                            _plink = _tp_item.get("pay_url") or f"https://clinic-concierge.com{urllib.parse.quote(_c_name_tp)}"
+                            _fu_msg = (
+                                f"Hi {_tp_item.get('patient')}, following up from {_c_name_tp} regarding your {_tp_item.get('treatment')} plan ({_tp_item.get('amount')}). "
+                                f"We reserved priority scheduling for you this week — lock in your treatment slot here: {_plink}"
+                            )
+                            _ct_val = _tp_item.get("contact", "")
+                            if "@" in _ct_val and "send_gmail_message" in globals():
+                                send_gmail_message(_ct_val, f"Your {_tp_item.get('treatment')} Plan at {_c_name_tp}", _fu_msg)
+                            elif _ct_val.startswith("+") and "send_missed_call_sms" in globals():
+                                send_missed_call_sms(_ct_val, manage_shop_id, _plink)
+                            shops_db[manage_shop_id]["treatment_plans"][_idx_tp]["status"] = f"Follow-Up Sent ({datetime.now().strftime('%b %d')})"
+                            save_shops(shops_db)
+                            st.success(f"✦ Follow-Up + Payment Link dispatched to {_tp_item.get('patient')}!")
+                            
                     
                 
         if shop_bills:
