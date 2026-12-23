@@ -161,24 +161,42 @@ def render_morning_briefing_panel(
         _safe_js_txt = json.dumps(briefing_msg.replace("✦", "").replace("↳", ""))
         components.html(
             f"""
-            <div style="display:flex;gap:10px;align-items:center;margin-top:6px;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;">
               <button onclick='
                 window.speechSynthesis.cancel();
                 const u = new SpeechSynthesisUtterance({_safe_js_txt});
                 u.lang = "en-US";
                 u.rate = 0.96;
+                u.pitch = 1.08;
+                const vs = window.speechSynthesis.getVoices();
+                const fv = vs.find(v => v.lang.includes("en") && /female|samantha|ava|zira|jenny|aria|victoria|karen/i.test(v.name));
+                if (fv) u.voice = fv;
                 window.speechSynthesis.speak(u);
-              ' style="background:linear-gradient(135deg,#d4af37,#b58e22);color:#0c0d10;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">
-                ✦ Play 1-Minute Voice Briefing
+              ' style="background:linear-gradient(135deg,#d4af37,#b58e22);color:#0c0d10;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;">
+                ✦ Female Concierge Voice
+              </button>
+              <button onclick='
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance({_safe_js_txt});
+                u.lang = "en-US";
+                u.rate = 0.95;
+                u.pitch = 0.90;
+                const vs = window.speechSynthesis.getVoices();
+                const mv = vs.find(v => v.lang.includes("en") && /male|alex|daniel|david|guy|mark|tom|aaron/i.test(v.name) && !/female/i.test(v.name));
+                if (mv) u.voice = mv;
+                window.speechSynthesis.speak(u);
+              ' style="background:linear-gradient(135deg,#1e222b,#2c3240);color:#f3d27a;border:1px solid rgba(212,175,55,0.5);padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;">
+                ✦ Male Executive Voice
               </button>
               <button onclick='window.speechSynthesis.cancel();'
-                style="background:#1c1f26;color:#f5f5f5;border:1px solid #444;padding:8px 14px;border-radius:8px;cursor:pointer;">
+                style="background:#14161c;color:#e5e5e5;border:1px solid #444;padding:8px 12px;border-radius:8px;cursor:pointer;">
                 ⏹ Stop
               </button>
             </div>
             """,
-            height=48,
+            height=52,
         )
+        
         
         
         
