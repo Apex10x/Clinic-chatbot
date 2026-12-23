@@ -1962,15 +1962,26 @@ else:
                         break
 
                 if assigned_mins is None:
+                            from zoneinfo import ZoneInfo
+                            _tz_lookup = {
+                                "US Eastern (New York / Miami)": "America/New_York",
+                                "US Central (Texas / Chicago)": "America/Chicago",
+                                "US Mountain (Denver / Phoenix)": "America/Denver",
+                                "US Pacific (California / LA)": "America/Los_Angeles",
+                            }
+                            _cl_tz = _tz_lookup.get(shops_db[selected_shop_id].get("clinic_tz", "US Eastern (New York / Miami)"), "America/New_York")
+                            _cl_now = datetime.now(ZoneInfo(_cl_tz))
+                            _is_today_sel = str(data.get("date", "")).strip() in ("Today", _cl_now.strftime("%Y-%m-%d"), _cl_now.strftime("%b %d, %Y"))
+                            _min_allowed_m = (_cl_now.hour * 60 + _cl_now.minute + 15) if _is_today_sel else 0
                             _open_hours = []
                             for _hr in range(0, 24):
                                 _hm = _hr * 60
-                                if _is_clinic_open_mins(_hm) and (sum(1 for bm in same_day_mins if abs(bm - _hm) < 30) == 0 or sum(1 for bm in same_day_mins if abs(bm - (_hm + 30)) < 30) == 0):
+                                if _hm >= _min_allowed_m and _is_clinic_open_mins(_hm) and (sum(1 for bm in same_day_mins if abs(bm - _hm) < 30) == 0 or sum(1 for bm in same_day_mins if abs(bm - (_hm + 30)) < 30) == 0):
                                     _open_hours.append(fmt_mins(_hm))
                             _open_list_txt = ", ".join(_open_hours[:8]) if _open_hours else "None"
                             next_suggested = None
                             for check_m in range(0, 24 * 60, 30):
-                                if _is_clinic_open_mins(check_m) and sum(1 for bm in same_day_mins if abs(bm - check_m) < 30) == 0:
+                                if check_m >= _min_allowed_m and _is_clinic_open_mins(check_m) and sum(1 for bm in same_day_mins if abs(bm - check_m) < 30) == 0:
                                     next_suggested = fmt_mins(check_m)
                                     break
                             if next_suggested:
@@ -1980,7 +1991,8 @@ else:
                                     f"✦ Next earliest available slot is **{next_suggested}** — reply with **{next_suggested}** (or any open time above) to confirm."
                                 )
                             else:
-                                bot_reply = f"✦ **All slots for {data['date']} are completely booked.** Please enter another date and time (e.g., **Tomorrow at 11:00 AM**)."
+                                bot_reply = f"✦ **No remaining slots on {data['date']}.** Please enter another date and time (e.g., **Tomorrow at 11:00 AM**)."
+                                
                 else:
                     final_time_str = fmt_mins(assigned_mins)
                             
