@@ -1164,7 +1164,7 @@ if portal_mode in {"manager", "doctor"}:
             st.download_button("📥 Download Monthly Earnings Statement (CSV)", "\n".join(csv_lines), file_name=f"{manage_shop_id}_earnings.csv", mime="text/csv")
             st.markdown("### Clinic Schedule & Emergency Hold")
             
-        _c_win1, _c_win2, _c_win3 = st.columns([1.4, 1.3, 1.1])
+        _c_win1, _c_win2, _c_win3, _c_win4 = st.columns([1.3, 1.1, 0.9, 1.3])
         with _c_win1:
             _sched_opts = [
                 "8-Hour (09:00 AM - 05:00 PM)",
@@ -1184,12 +1184,24 @@ if portal_mode in {"manager", "doctor"}:
             _sel_hold = st.selectbox("Emergency / VIP Hold", options=_hold_opts, index=_hold_opts.index(_cur_hold), key=f"em_hold_{manage_shop_id}")
         with _c_win3:
             _win_days = st.number_input("Search Days (1-30)", min_value=1, max_value=30, value=int(shops_db[manage_shop_id].get("max_lookahead_days", 3)), step=1, key=f"win_days_{manage_shop_id}")
-        if st.button("✦  Save Schedule & Hold", key=f"save_sched_{manage_shop_id}", use_container_width=True):
+        with _c_win4:
+            _tz_opts = [
+                "US Eastern (New York / Miami)",
+                "US Central (Texas / Chicago)",
+                "US Mountain (Denver / Phoenix)",
+                "US Pacific (California / LA)"
+            ]
+            _cur_tz = shops_db[manage_shop_id].get("clinic_tz", _tz_opts[0])
+            if _cur_tz not in _tz_opts:
+                _cur_tz = _tz_opts[0]
+            _sel_tz = st.selectbox("US Time Zone", options=_tz_opts, index=_tz_opts.index(_cur_tz), key=f"cl_tz_{manage_shop_id}")
+        if st.button("✦  Save Schedule, Hold & Time Zone", key=f"save_sched_{manage_shop_id}", use_container_width=True):
             shops_db[manage_shop_id]["schedule_mode"] = _sel_sched
             shops_db[manage_shop_id]["emergency_hold_hr"] = _sel_hold
             shops_db[manage_shop_id]["max_lookahead_days"] = int(_win_days)
+            shops_db[manage_shop_id]["clinic_tz"] = _sel_tz
             save_shops(shops_db)
-            st.success(f"✦ Saved: {_sel_sched} | Emergency Hold: {_sel_hold} | Window: {int(_win_days)} day(s).")
+            st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d.")
             
                     
         if is_vip_shop or is_super:
