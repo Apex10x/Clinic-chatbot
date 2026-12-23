@@ -1062,7 +1062,28 @@ if portal_mode in {"manager", "doctor"}:
         m2.metric("Gross Fee", f"${gross_total:,.2f}")
         m3.metric("Discounts Given", f"-${disc_total:,.2f}")
         m4.metric("Net Monthly Earnings", f"${net_total:,.2f}")
-    
+    st.markdown("### AI Missed-Call Text-Back (5-Second Auto-SMS)")
+        _mc_on = st.toggle("Enable Instant Missed-Call SMS Auto-Reply", value=bool(shops_db[manage_shop_id].get("missed_call_sms_enabled", True)), key=f"mc_on_{manage_shop_id}")
+        _mc_col1, _mc_col2 = st.columns([1.2, 1.8])
+        with _mc_col1:
+            _mc_num = st.text_input("Clinic Twilio / Forward Number", value=str(shops_db[manage_shop_id].get("twilio_number", "")), placeholder="+1 (555) 234-5678", key=f"mc_num_{manage_shop_id}")
+        with _mc_col2:
+            _def_sms = f"Hi! Sorry we missed your call at {shops_db[manage_shop_id].get('name', 'our clinic')}. Book your priority appointment in 30 seconds here: {{booking_link}}"
+            _mc_tpl = st.text_input("Auto-SMS Template ({booking_link} auto-fills)", value=str(shops_db[manage_shop_id].get("missed_call_tpl", _def_sms)), key=f"mc_tpl_{manage_shop_id}")
+        _mc_b1, _mc_b2 = st.columns([1, 1])
+        with _mc_b1:
+            if st.button("✦  Save Text-Back Settings", key=f"save_mc_{manage_shop_id}", use_container_width=True):
+                shops_db[manage_shop_id]["missed_call_sms_enabled"] = bool(_mc_on)
+                shops_db[manage_shop_id]["twilio_number"] = _mc_num.strip()
+                shops_db[manage_shop_id]["missed_call_tpl"] = _mc_tpl.strip()
+                save_shops(shops_db)
+                st.success("✦ AI Missed-Call Text-Back settings saved.")
+        with _mc_b2:
+            if st.button("✦  Simulate 5s Missed-Call SMS", key=f"sim_mc_{manage_shop_id}", use_container_width=True):
+                _demo_url = f"https://clinic-concierge.com{urllib.parse.quote(shops_db[manage_shop_id].get('name', 'Clinic'))}"
+                _preview_msg = _mc_tpl.replace("{booking_link}", _demo_url)
+                st.info(f"✦ **5-Second Auto-SMS Preview Sent to Caller:**\n\n\"{_preview_msg}\"")
+                
         if shop_bills:
             csv_lines = ["Token,Patient,Date,Gross,Net"] + [
                 f"{b.get('token_no', b.get('token',''))},{b.get('patient_name', b.get('name',''))},{b.get('created_at', b.get('date',''))},{b.get('base_fee', b.get('fee',0))},{b.get('final_amount', b.get('total_amount',0))}"
@@ -1070,6 +1091,7 @@ if portal_mode in {"manager", "doctor"}:
             ]
             st.download_button("📥 Download Monthly Earnings Statement (CSV)", "\n".join(csv_lines), file_name=f"{manage_shop_id}_earnings.csv", mime="text/csv")
             st.markdown("### Clinic Schedule & Emergency Hold")
+            
         _c_win1, _c_win2, _c_win3 = st.columns([1.4, 1.3, 1.1])
         with _c_win1:
             _sched_opts = [
@@ -1956,3 +1978,38 @@ else:
         with st.chat_message("assistant", avatar="✨"):
             st.markdown(bot_reply)
         st.rerun()
+        # --- AI Missed-Call 5-Second Text-Back Engine ---
+def send_missed_call_sms(caller_phone: str, shop_id: str, base_app_url: str = ""):
+    shop_cfg = shops_db.get(shop_id, {})
+    if not shop_cfg.get("missed_call_sms_enabled", True):
+        return False, "Disabled for this clinic"
+    sid = os.environ.get("TWILIO_SID", "")
+    tok = os.environ.get("TWILIO_TOKEN", "")
+    from_num = shop_cfg.get("twilio_number", "") or os.environ.get("TWILIO_PHONE", "")
+    if not sid or not tok or not from_num:
+        return False, "Twilio credentials pending"
+    clinic_slug = urllib.parse.quote(shop_cfg.get("name", "Clinic"))
+    link = f"{base_app_url.rstrip('/')}/?clinic={clinic_slug}" if base_app_url else f"?clinic={clinic_slug}"
+    tpl = shop_cfg.get("missed_call_tpl") or f"Hi! Sorry we missed your call at {shop_cfg.get('name', 'our clinic')}. Book your priority appointment in 30 seconds here: {{booking_link}}"
+    body_txt = tpl.replace("{booking_link}", link)
+    try:
+        import base64
+        auth = base64.b64encode(f"{sid}:{tok}".encode()).decode()
+        data_enc = urllib.parse.urlencode({"To": caller_phone, "From": from_num, "Body": body_txt}).encode("utf-8")
+        req = urllib.request.Request(
+            f"https://twilio.com{sid}/Messages.json",
+            data=data_enc,
+            headers={"Authorization": f"Basic {auth}", "Content-Type": "application/x-www-form-urlencoded"},
+            method="POST",
+        )
+        urllib.request.urlopen(req, timeout=8)
+        return True, body_txt
+    except Exception as e:
+        return False, str(e)
+
+if st.query_params.get("missed_call_from"):
+    _caller = str(st.query_params.get("missed_call_from")).strip()
+    _target_sid = str(st.query_params.get("shop_id", "1")).strip()
+    _ok, _res_msg = send_missed_call_sms(_caller, _target_sid)
+    st.success(f"✦ Missed-Call Text-Back Triggered: {_res_msg}" if _ok else f"✦ Text-Back Standby: {_res_msg}")
+    
