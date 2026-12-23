@@ -2030,4 +2030,41 @@ if st.query_params.get("missed_call_from"):
     _target_sid = str(st.query_params.get("shop_id", "1")).strip()
     _ok, _res_msg = send_missed_call_sms(_caller, _target_sid)
     st.success(f"✦ Missed-Call Text-Back Triggered: {_res_msg}" if _ok else f"✦ Text-Back Standby: {_res_msg}")
+    # --- Smart Google Review Booster + Negative Feedback Shield ---
+if st.query_params.get("review") == "1":
+    _rev_clinic_q = str(st.query_params.get("clinic", "")).strip().lower()
+    _rev_sid = "1"
+    for _k_id, _s_val in shops_db.items():
+        if _rev_clinic_q and _rev_clinic_q in str(_s_val.get("name", "")).lower():
+            _rev_sid = _k_id
+            break
+    _rev_shop = shops_db.get(_rev_sid, {})
+    _rev_cname = _rev_shop.get("name", "Our Clinic")
+    _g_link = _rev_shop.get("google_review_url", "").strip()
+    st.markdown("---")
+    st.markdown(f"### ✦ Rate Your Experience at {_rev_cname}")
+    _stars = st.radio("How was your visit today?", ["★★★★★ (5 - Excellent)", "★★★★☆ (4 - Good)", "★★★☆☆ (3 - Average)", "★★☆☆☆ (2 - Poor)", "★☆☆☆☆ (1 - Very Poor)"], index=0, key="pub_rev_stars")
+    _star_num = _stars.count("★")
+    if _star_num >= 4:
+        st.success("✦ Thank you! We are thrilled you had a great experience.")
+        if _g_link:
+            st.link_button("✦  Post Your 5-Star Review on Google", _g_link, use_container_width=True)
+        else:
+            st.info("✦ Google Review link will appear here once configured by the clinic.")
+    else:
+        st.warning("✦ We are sorry we didn't meet your expectations. Please share your feedback privately with our Medical Director below so we can make it right:")
+        _p_name = st.text_input("Your Name (Optional)", key="priv_rev_name")
+        _p_msg = st.text_area("How can we improve?", key="priv_rev_msg")
+        if st.button("✦  Send Private Feedback to Management", key="priv_rev_btn", use_container_width=True):
+            if _p_msg.strip():
+                _clist = shops_db[_rev_sid].setdefault("private_complaints", [])
+                _clist.append({
+                    "stars": _star_num,
+                    "patient": _p_name.strip() or "Anonymous Patient",
+                    "feedback": _p_msg.strip(),
+                    "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                })
+                save_shops(shops_db)
+                st.success("✦ Your private feedback has been sent directly to our clinic director.")
+                
     
