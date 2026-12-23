@@ -1204,7 +1204,7 @@ if portal_mode in {"manager", "doctor"}:
             st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d.")
             from tax_report_helper import render_eom_tax_report
         render_eom_tax_report(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=save_shops, all_shops_dict=shops_db)
-            from help_desk import render_airgapped_help_desk
+        from help_desk import render_airgapped_help_desk
         render_airgapped_help_desk()
         if is_super:
             st.markdown("---")
