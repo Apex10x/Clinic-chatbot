@@ -47,69 +47,75 @@ st.markdown("""
 @import url('https://googleapis.com');
 
 .stApp {
-    background: radial-gradient(circle at 50% 0%, #161C2C 0%, #07090E 65%, #030407 100%) !important;
-    color: #F4EFE6 !important;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    background-color: #FAF8F5 !important;
+    color: #1C1917 !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    -webkit-font-smoothing: antialiased !important;
 }
 
 h1, h2, h3, .luxury-title {
-    font-family: 'Cinzel', serif !important;
-    background: linear-gradient(135deg, #FFF0C2 0%, #D4AF37 50%, #9E7B1C 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    letter-spacing: 1.5px !important;
-    text-transform: uppercase;
+    font-family: 'Cormorant Garamond', Georgia, serif !important;
+    color: #181512 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.3px !important;
 }
 
 div[data-testid="stExpander"], div[data-testid="stForm"], div[data-testid="metric-container"] {
-    background: linear-gradient(145deg, rgba(20, 25, 38, 0.94), rgba(9, 11, 17, 0.98)) !important;
-    border: 1px solid rgba(212, 175, 55, 0.42) !important;
-    border-radius: 16px !important;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 240, 194, 0.18) !important;
-    padding: 16px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E8E3DA !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 30px rgba(28, 25, 23, 0.04) !important;
+    padding: 18px !important;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+div[data-testid="stExpander"]:hover, div[data-testid="metric-container"]:hover {
+    border-color: #D2C8B8 !important;
+    box-shadow: 0 14px 38px rgba(28, 25, 23, 0.07) !important;
 }
 
 label, .stTextInput label, .stSelectbox label, .stNumberInput label, .stDateInput label {
-    color: #E2C15A !important;
+    color: #78716C !important;
     font-size: 11px !important;
-    font-weight: 700 !important;
-    letter-spacing: 2px !important;
+    font-weight: 600 !important;
+    letter-spacing: 1.4px !important;
     text-transform: uppercase !important;
 }
 
 input, textarea, div[data-baseweb="select"] > div {
-    background-color: #0C0F17 !important;
-    color: #FAF6EE !important;
-    border: 1px solid rgba(212, 175, 55, 0.45) !important;
+    background-color: #FCFBF9 !important;
+    color: #1C1917 !important;
+    border: 1px solid #E2DDD3 !important;
     border-radius: 12px !important;
-    padding: 12px 14px !important;
+    padding: 12px 15px !important;
     font-size: 15px !important;
-    transition: all 0.25s ease !important;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 input:focus, textarea:focus {
-    border-color: #FFF0C2 !important;
-    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4) !important;
+    background-color: #FFFFFF !important;
+    border-color: #8C7355 !important;
+    box-shadow: 0 0 0 3px rgba(140, 115, 85, 0.12) !important;
 }
 
 .stButton > button, .stDownloadButton > button {
-    background: linear-gradient(135deg, #FFF0C2 0%, #D4AF37 50%, #A67C1E 100%) !important;
-    color: #07090E !important;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-weight: 800 !important;
+    background-color: #1C1917 !important;
+    color: #FAF8F5 !important;
+    font-family: 'Inter', sans-serif !important;
+    font-weight: 500 !important;
     font-size: 14px !important;
-    letter-spacing: 1.5px !important;
-    text-transform: uppercase !important;
-    border: none !important;
+    letter-spacing: 0.6px !important;
+    border: 1px solid #1C1917 !important;
     border-radius: 12px !important;
-    padding: 14px 22px !important;
-    box-shadow: 0 10px 30px rgba(212, 175, 55, 0.35) !important;
-    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    padding: 14px 24px !important;
+    box-shadow: 0 4px 14px rgba(28, 25, 23, 0.12) !important;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .stButton > button:hover, .stDownloadButton > button:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 15px 40px rgba(212, 175, 55, 0.6) !important;
+    background-color: #2E2925 !important;
+    transform: translateY(-1.5px) !important;
+    box-shadow: 0 10px 24px rgba(28, 25, 23, 0.18) !important;
 }
 </style>
 """, unsafe_allow_html=True)
