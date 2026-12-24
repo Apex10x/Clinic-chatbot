@@ -42,6 +42,78 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+st.markdown("""
+<style>
+@import url('https://googleapis.com');
+
+.stApp {
+    background: radial-gradient(circle at 50% 0%, #161C2C 0%, #07090E 65%, #030407 100%) !important;
+    color: #F4EFE6 !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+h1, h2, h3, .luxury-title {
+    font-family: 'Cinzel', serif !important;
+    background: linear-gradient(135deg, #FFF0C2 0%, #D4AF37 50%, #9E7B1C 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1.5px !important;
+    text-transform: uppercase;
+}
+
+div[data-testid="stExpander"], div[data-testid="stForm"], div[data-testid="metric-container"] {
+    background: linear-gradient(145deg, rgba(20, 25, 38, 0.94), rgba(9, 11, 17, 0.98)) !important;
+    border: 1px solid rgba(212, 175, 55, 0.42) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 240, 194, 0.18) !important;
+    padding: 16px !important;
+}
+
+label, .stTextInput label, .stSelectbox label, .stNumberInput label, .stDateInput label {
+    color: #E2C15A !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 2px !important;
+    text-transform: uppercase !important;
+}
+
+input, textarea, div[data-baseweb="select"] > div {
+    background-color: #0C0F17 !important;
+    color: #FAF6EE !important;
+    border: 1px solid rgba(212, 175, 55, 0.45) !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    font-size: 15px !important;
+    transition: all 0.25s ease !important;
+}
+
+input:focus, textarea:focus {
+    border-color: #FFF0C2 !important;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4) !important;
+}
+
+.stButton > button, .stDownloadButton > button {
+    background: linear-gradient(135deg, #FFF0C2 0%, #D4AF37 50%, #A67C1E 100%) !important;
+    color: #07090E !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-weight: 800 !important;
+    font-size: 14px !important;
+    letter-spacing: 1.5px !important;
+    text-transform: uppercase !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 14px 22px !important;
+    box-shadow: 0 10px 30px rgba(212, 175, 55, 0.35) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.stButton > button:hover, .stDownloadButton > button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 15px 40px rgba(212, 175, 55, 0.6) !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
 import os as _os
 _orig_st_exception = st.exception
 def _safe_st_exception(err):
