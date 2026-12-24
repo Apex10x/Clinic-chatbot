@@ -97,7 +97,7 @@ def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, bi
                 if save_shop_fn and all_shops_dict is not None:
                     save_shop_fn(all_shops_dict)
                 st.rerun()
-              patient_ledger = shop_data.setdefault("patient_profit_ledger", [])
+         patient_ledger = shop_data.setdefault("patient_profit_ledger", [])
     with st.expander("✦ 3-Second Per-Patient Bill (Equipment Profit + Service Charge & Tax)", expanded=True):
         preset_names = [p["treatment"] for p in presets] + ["Custom Service / Treatment"]
         q1, q2, q3 = st.columns([1.2, 1.4, 0.8])
