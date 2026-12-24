@@ -1208,7 +1208,7 @@ if portal_mode in {"manager", "doctor"}:
             render_morning_briefing_panel(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=save_shops, all_shops_dict=shops_db, email_fn=globals().get("send_gmail_message"), sms_fn=globals().get("send_missed_call_sms"))
             from help_desk import render_airgapped_help_desk
             render_airgapped_help_desk()
-            if st.session_state.get("super_auth") or st.session_state.get("is_super") or st.query_params.get("portal") == "super":
+            if is_super:
                 st.markdown("---")
                 with st.expander("✦ Super Admin Master Reset (Clear Bookings)", expanded=False):
                     _rst_scope = st.radio(
