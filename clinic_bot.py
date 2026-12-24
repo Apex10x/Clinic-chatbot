@@ -1200,14 +1200,24 @@ if portal_mode in {"manager", "doctor"}:
             shops_db[manage_shop_id]["emergency_hold_hr"] = _sel_hold
             shops_db[manage_shop_id]["max_lookahead_days"] = int(_win_days)
             shops_db[manage_shop_id]["clinic_tz"] = _sel_tz
-            save_shops(shops_db)
-            st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d.")
-            from tax_report_helper import render_eom_tax_report
-            render_eom_tax_report(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=save_shops, all_shops_dict=shops_db)
-            from morning_briefing import render_morning_briefing_panel
-            render_morning_briefing_panel(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=save_shops, all_shops_dict=shops_db, email_fn=globals().get("send_gmail_message"), sms_fn=globals().get("send_missed_call_sms"))
-            from help_desk import render_airgapped_help_desk
-            render_airgapped_help_desk()
+            def _auto_save_shops(_d):
+            if "save_shops" in globals():
+                globals()["save_shops"](_d)
+            elif "save_json" in globals():
+                globals()["save_json"]("shops.json", _d)
+            else:
+                import json
+                with open("shops.json", "w", encoding="utf-8") as _f:
+                    json.dump(_d, _f, indent=2)
+        _auto_save_shops(shops_db)
+        st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d")
+        from tax_report_helper import render_eom_tax_report
+        render_eom_tax_report(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=_auto_save_shops, all_shops_dict=shops_db)
+        from morning_briefing import render_morning_briefing_panel
+        render_morning_briefing_panel(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=_auto_save_shops, all_shops_dict=shops_db, email_fn=globals().get("send_gmail_message"), sms_fn=globals().get("send_missed_call_sms"))
+        from help_desk import render_airgapped_help_desk
+        render_airgapped_help_desk()
+        
             if is_super:
                 st.markdown("---")
                 with st.expander("✦ Super Admin Master Reset (Clear Bookings)", expanded=False):
