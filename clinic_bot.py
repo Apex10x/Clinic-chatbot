@@ -1204,7 +1204,7 @@ if portal_mode in {"manager", "doctor"}:
             with open("shops.json", "w", encoding="utf-8") as _f_sv: _js_sv.dump(shops_db, _f_sv, indent=2)
         
             st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d")
-        from tax_report_helper import render_eom_tax_report
+    from tax_report_helper import render_eom_tax_report
     render_eom_tax_report(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=None, all_shops_dict=shops_db)
     from morning_briefing import render_morning_briefing_panel
     render_morning_briefing_panel(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=None, all_shops_dict=shops_db, email_fn=globals().get("send_gmail_message"), sms_fn=globals().get("send_missed_call_sms"))
