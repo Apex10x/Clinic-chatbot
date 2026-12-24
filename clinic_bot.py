@@ -1209,7 +1209,7 @@ if portal_mode in {"manager", "doctor"}:
         from morning_briefing import render_morning_briefing_panel
         render_morning_briefing_panel(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=None, all_shops_dict=shops_db, email_fn=globals().get("send_gmail_message"), sms_fn=globals().get("send_missed_call_sms"))
         from help_desk import render_airgapped_help_desk
-        render_airgapped_help_desk()
+                  render_airgapped_help_desk()
         
             if is_super:
                     st.markdown("---")
