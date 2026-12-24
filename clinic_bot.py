@@ -1201,74 +1201,74 @@ if portal_mode in {"manager", "doctor"}:
             shops_db[manage_shop_id]["max_lookahead_days"] = int(_win_days)
             shops_db[manage_shop_id]["clinic_tz"] = _sel_tz
             import json as _js_sv
-        with open("shops.json", "w", encoding="utf-8") as _f_sv: _js_sv.dump(shops_db, _f_sv, indent=2)
+            with open("shops.json", "w", encoding="utf-8") as _f_sv: _js_sv.dump(shops_db, _f_sv, indent=2)
         
-        st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d")
+            st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d")
         from tax_report_helper import render_eom_tax_report
         render_eom_tax_report(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=None, all_shops_dict=shops_db)
         from morning_briefing import render_morning_briefing_panel
         render_morning_briefing_panel(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=None, all_shops_dict=shops_db, email_fn=globals().get("send_gmail_message"), sms_fn=globals().get("send_missed_call_sms"))
         from help_desk import render_airgapped_help_desk
-                  render_airgapped_help_desk()
+        render_airgapped_help_desk()
         
-            if is_super:
-                    st.markdown("---")
-                    with st.expander("✦ Super Admin Master Reset (Clear Bookings)", expanded=False):
-                        _rst_scope = st.radio(
-                            "Choose Reset Scope:",
-                            ["Selected Clinic Only", "Clinic Range (e.g., 1 to 10)", "ALL Clinics (Entire System)"],
-                            horizontal=True,
-                            key="super_rst_scope",
-                        )
-                        _cur_cname = shops_db.get(manage_shop_id, {}).get("name", f"Clinic {manage_shop_id}")
-                        _r_start, _r_end = 1, 10
-                        if _rst_scope == "Clinic Range (e.g., 1 to 10)":
-                            _rc1, _rc2 = st.columns(2)
-                            with _rc1:
-                                _r_start = int(st.number_input("From Clinic #", min_value=1, max_value=5000, value=1, step=1, key="rst_r_start"))
-                            with _rc2:
-                                _r_end = int(st.number_input("To Clinic #", min_value=1, max_value=5000, value=10, step=1, key="rst_r_end"))
+        if is_super:
+                st.markdown("---")
+                with st.expander("✦ Super Admin Master Reset (Clear Bookings)", expanded=False):
+                    _rst_scope = st.radio(
+                        "Choose Reset Scope:",
+                        ["Selected Clinic Only", "Clinic Range (e.g., 1 to 10)", "ALL Clinics (Entire System)"],
+                        horizontal=True,
+                        key="super_rst_scope",
+                    )
+                    _cur_cname = shops_db.get(manage_shop_id, {}).get("name", f"Clinic {manage_shop_id}")
+                    _r_start, _r_end = 1, 10
+                    if _rst_scope == "Clinic Range (e.g., 1 to 10)":
+                        _rc1, _rc2 = st.columns(2)
+                        with _rc1:
+                            _r_start = int(st.number_input("From Clinic #", min_value=1, max_value=5000, value=1, step=1, key="rst_r_start"))
+                        with _rc2:
+                            _r_end = int(st.number_input("To Clinic #", min_value=1, max_value=5000, value=10, step=1, key="rst_r_end"))
+                        _lo, _hi = min(_r_start, _r_end), max(_r_start, _r_end)
+                        st.warning(f"This will permanently delete ALL bookings for **Clinics #{_lo} through #{_hi}**.")
+                    elif _rst_scope == "Selected Clinic Only":
+                        st.warning(f"This will permanently delete all bookings for **{_cur_cname}**.")
+                    else:
+                        st.warning("This will permanently delete ALL bookings from the start across ALL clinics.")
+    
+                    _confirm_rst = st.checkbox("Yes, confirm permanent booking reset", key="super_rst_chk")
+                    if st.button("✦  Reset & Delete Bookings Now", key="super_rst_btn", use_container_width=True, disabled=not _confirm_rst):
+                        if _rst_scope == "Selected Clinic Only":
+                            _kept = [
+                                b for b in bookings_db
+                                if str(b.get("shop_id", b.get("clinic_id", ""))) != str(manage_shop_id)
+                            ]
+                            bookings_db.clear()
+                            bookings_db.extend(_kept)
+                        elif _rst_scope == "Clinic Range (e.g., 1 to 10)":
                             _lo, _hi = min(_r_start, _r_end), max(_r_start, _r_end)
-                            st.warning(f"This will permanently delete ALL bookings for **Clinics #{_lo} through #{_hi}**.")
-                        elif _rst_scope == "Selected Clinic Only":
-                            st.warning(f"This will permanently delete all bookings for **{_cur_cname}**.")
+                            _target_ids = {str(i) for i in range(_lo, _hi + 1)}
+                            _kept = [
+                                b for b in bookings_db
+                                if str(b.get("shop_id", b.get("clinic_id", ""))) not in _target_ids
+                            ]
+                            bookings_db.clear()
+                            bookings_db.extend(_kept)
                         else:
-                            st.warning("This will permanently delete ALL bookings from the start across ALL clinics.")
-        
-                        _confirm_rst = st.checkbox("Yes, confirm permanent booking reset", key="super_rst_chk")
-                        if st.button("✦  Reset & Delete Bookings Now", key="super_rst_btn", use_container_width=True, disabled=not _confirm_rst):
-                            if _rst_scope == "Selected Clinic Only":
-                                _kept = [
-                                    b for b in bookings_db
-                                    if str(b.get("shop_id", b.get("clinic_id", ""))) != str(manage_shop_id)
-                                ]
-                                bookings_db.clear()
-                                bookings_db.extend(_kept)
-                            elif _rst_scope == "Clinic Range (e.g., 1 to 10)":
-                                _lo, _hi = min(_r_start, _r_end), max(_r_start, _r_end)
-                                _target_ids = {str(i) for i in range(_lo, _hi + 1)}
-                                _kept = [
-                                    b for b in bookings_db
-                                    if str(b.get("shop_id", b.get("clinic_id", ""))) not in _target_ids
-                                ]
-                                bookings_db.clear()
-                                bookings_db.extend(_kept)
-                            else:
-                                bookings_db.clear()
-                                if os.path.exists("appointments.csv"):
-                                    try:
-                                        with open("appointments.csv", "w", encoding="utf-8") as _f_csv:
-                                            _f_csv.write("booking_id,clinic_id,patient_name,phone,email,date,time,symptom,status\n")
-                                    except Exception:
-                                        pass
-                            if "save_bookings" in globals():
-                                save_bookings(bookings_db)
-                            elif "save_json_file" in globals():
-                                save_json_file("usa_private_bookings.json", bookings_db)
-                            if "reset_patient_session" in globals():
-                                reset_patient_session(manage_shop_id)
-                            st.success(f"✦ Reset complete ({_rst_scope})! Slots are now 100% open.")
-                            st.rerun()
+                            bookings_db.clear()
+                            if os.path.exists("appointments.csv"):
+                                try:
+                                    with open("appointments.csv", "w", encoding="utf-8") as _f_csv:
+                                        _f_csv.write("booking_id,clinic_id,patient_name,phone,email,date,time,symptom,status\n")
+                                except Exception:
+                                    pass
+                        if "save_bookings" in globals():
+                            save_bookings(bookings_db)
+                        elif "save_json_file" in globals():
+                            save_json_file("usa_private_bookings.json", bookings_db)
+                        if "reset_patient_session" in globals():
+                            reset_patient_session(manage_shop_id)
+                        st.success(f"✦ Reset complete ({_rst_scope})! Slots are now 100% open.")
+                        st.rerun()
                     
                     
         if is_vip_shop or is_super:
