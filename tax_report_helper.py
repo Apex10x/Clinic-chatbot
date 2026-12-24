@@ -177,7 +177,7 @@ def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, bi
                 st.rerun()
 
 st.markdown("---")
-    f1, f2, f3 = st.columns([1.1, 1.1, 1.1])
+f1, f2, f3 = st.columns([1.1, 1.1, 1.1])
     with f1:
         period_mode = st.selectbox("Report Period", ["Single Month", "Full Year", "All-Time Ledger"], key=f"cpa_pmode_{shop_id}")
     now_dt = datetime.now()
