@@ -178,97 +178,97 @@ def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, bi
 
     st.markdown("---")
     f1, f2, f3 = st.columns([1.1, 1.1, 1.1])
-with f1:
-    period_mode = st.selectbox("Report Period", ["Single Month", "Full Year", "All-Time Ledger"], key=f"cpa_pmode_{shop_id}")
-now_dt = datetime.now()
-years_list = list(range(2024, now_dt.year + 2))
-with f2:
-    sel_yr = st.selectbox("Year", options=years_list, index=years_list.index(now_dt.year), key=f"cpa_yr_{shop_id}", disabled=(period_mode == "All-Time Ledger"))
-with f3:
-    sel_mo = st.selectbox("Month", options=list(range(1, 13)), index=now_dt.month - 1, format_func=lambda m: calendar.month_name[m], key=f"cpa_mo_{shop_id}", disabled=(period_mode != "Single Month"))
-
-if period_mode == "Single Month":
-    prefix = f"{sel_yr}-{sel_mo:02d}"
-    period_label = f"{calendar.month_name[sel_mo]} {sel_yr}"
-elif period_mode == "Full Year":
-    prefix = f"{sel_yr}-"
-    period_label = f"Full Year {sel_yr}"
-else:
-    prefix = ""
-    period_label = "All-Time Complete Ledger"
-
-filtered_entries = [e for e in patient_ledger if str(e.get("date", "")).startswith(prefix)]
-
-tot_billed = sum(float(e.get("patient_total", 0.0)) for e in filtered_entries)
-tot_eq_cost = sum(float(e.get("equip_total_cost", 0.0)) for e in filtered_entries)
-tot_eq_profit = sum(float(e.get("equip_profit", 0.0)) for e in filtered_entries)
-tot_srv_charge = sum(float(e.get("service_charge", 0.0)) for e in filtered_entries)
-tot_srv_tax = sum(float(e.get("service_tax", 0.0)) for e in filtered_entries)
-tot_net_profit = sum(float(e.get("net_profit", 0.0)) for e in filtered_entries)
-
-k1, k2, k3 = st.columns(3)
-k1.metric("1. Total Patient Billed", f"${tot_billed:,.2f}")
-k2.metric("2. Total Saman Cost + Tax", f"${tot_eq_cost:,.2f}")
-k3.metric("3. Saman Net Profit", f"${tot_eq_profit:,.2f}")
-
-k4, k5, k6 = st.columns(3)
-k4.metric("4. Doctor Service Charges", f"${tot_srv_charge:,.2f}")
-k5.metric("5. Service Tax Collected", f"${tot_srv_tax:,.2f}")
-k6.metric("6. Total Clinic Net Profit", f"${tot_net_profit:,.2f}")
-
-if filtered_entries:
-    st.dataframe(filtered_entries, use_container_width=True)
-else:
-    st.caption(f"No itemized patient bills recorded yet for {period_label}.")
-
-c_dl1, c_dl2 = st.columns(2)
-with c_dl1:
-    csv_buf = io.StringIO()
-    writer = csv.writer(csv_buf)
-    writer.writerow(["Date", "Patient", "Treatment", "Equipment", "Saman Base Cost ($)", "Saman Purchase Tax ($)", "Total Saman Cost+Tax ($)", "Saman Billed ($)", "Saman Profit ($)", "Doctor Service Charge ($)", "Service Tax ($)", "Total Patient Bill ($)", "Total Clinic Net Profit ($)", "Status"])
-    for e in filtered_entries:
-        writer.writerow([
-            e.get("date", ""), e.get("patient", ""), e.get("treatment", ""), e.get("equipment", ""),
-            e.get("equip_base", 0), e.get("equip_tax", 0), e.get("equip_total_cost", 0),
-            e.get("equip_billed", 0), e.get("equip_profit", 0), e.get("service_charge", 0),
-            e.get("service_tax", 0), e.get("patient_total", 0), e.get("net_profit", 0), e.get("status", "PAID")
-        ])
-    st.download_button(
-        label=f"✦ Download Split Excel / CSV ({period_label})",
-        data=csv_buf.getvalue().encode("utf-8"),
-        file_name=f"{clinic_name.replace(' ', '_')}_CPA_Ledger_{period_label.replace(' ', '_')}.csv",
-        mime="text/csv",
-        key=f"dl_csv_{shop_id}",
-        use_container_width=True,
-    )
-
-with c_dl2:
-    try:
-        from fpdf import FPDF
-        pdf = FPDF()
-        pdf.add_page()
-        pdf.set_font("Helvetica", "B", 15)
-        pdf.cell(0, 10, f"{clinic_name} - CPA Split Profit & Tax Ledger", ln=True)
-        pdf.set_font("Helvetica", "", 10)
-        pdf.cell(0, 7, f"Period: {period_label} | Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}", ln=True)
-        pdf.ln(3)
-        pdf.set_font("Helvetica", "B", 10)
-        pdf.cell(0, 7, f"Total Patient Billed: ${tot_billed:,.2f} | Total Saman Cost+Tax: ${tot_eq_cost:,.2f} | Saman Profit: ${tot_eq_profit:,.2f}", ln=True)
-        pdf.cell(0, 7, f"Doctor Service Fees: ${tot_srv_charge:,.2f} | Service Tax: ${tot_srv_tax:,.2f} | Total Net Profit: ${tot_net_profit:,.2f}", ln=True)
-        pdf.ln(4)
-        pdf.set_font("Helvetica", "", 8)
+    with f1:
+        period_mode = st.selectbox("Report Period", ["Single Month", "Full Year", "All-Time Ledger"], key=f"cpa_pmode_{shop_id}")
+    now_dt = datetime.now()
+    years_list = list(range(2024, now_dt.year + 2))
+    with f2:
+        sel_yr = st.selectbox("Year", options=years_list, index=years_list.index(now_dt.year), key=f"cpa_yr_{shop_id}", disabled=(period_mode == "All-Time Ledger"))
+    with f3:
+        sel_mo = st.selectbox("Month", options=list(range(1, 13)), index=now_dt.month - 1, format_func=lambda m: calendar.month_name[m], key=f"cpa_mo_{shop_id}", disabled=(period_mode != "Single Month"))
+    
+    if period_mode == "Single Month":
+        prefix = f"{sel_yr}-{sel_mo:02d}"
+        period_label = f"{calendar.month_name[sel_mo]} {sel_yr}"
+    elif period_mode == "Full Year":
+        prefix = f"{sel_yr}-"
+        period_label = f"Full Year {sel_yr}"
+    else:
+        prefix = ""
+        period_label = "All-Time Complete Ledger"
+    
+    filtered_entries = [e for e in patient_ledger if str(e.get("date", "")).startswith(prefix)]
+    
+    tot_billed = sum(float(e.get("patient_total", 0.0)) for e in filtered_entries)
+    tot_eq_cost = sum(float(e.get("equip_total_cost", 0.0)) for e in filtered_entries)
+    tot_eq_profit = sum(float(e.get("equip_profit", 0.0)) for e in filtered_entries)
+    tot_srv_charge = sum(float(e.get("service_charge", 0.0)) for e in filtered_entries)
+    tot_srv_tax = sum(float(e.get("service_tax", 0.0)) for e in filtered_entries)
+    tot_net_profit = sum(float(e.get("net_profit", 0.0)) for e in filtered_entries)
+    
+    k1, k2, k3 = st.columns(3)
+    k1.metric("1. Total Patient Billed", f"${tot_billed:,.2f}")
+    k2.metric("2. Total Saman Cost + Tax", f"${tot_eq_cost:,.2f}")
+    k3.metric("3. Saman Net Profit", f"${tot_eq_profit:,.2f}")
+    
+    k4, k5, k6 = st.columns(3)
+    k4.metric("4. Doctor Service Charges", f"${tot_srv_charge:,.2f}")
+    k5.metric("5. Service Tax Collected", f"${tot_srv_tax:,.2f}")
+    k6.metric("6. Total Clinic Net Profit", f"${tot_net_profit:,.2f}")
+    
+    if filtered_entries:
+        st.dataframe(filtered_entries, use_container_width=True)
+    else:
+        st.caption(f"No itemized patient bills recorded yet for {period_label}.")
+    
+    c_dl1, c_dl2 = st.columns(2)
+    with c_dl1:
+        csv_buf = io.StringIO()
+        writer = csv.writer(csv_buf)
+        writer.writerow(["Date", "Patient", "Treatment", "Equipment", "Saman Base Cost ($)", "Saman Purchase Tax ($)", "Total Saman Cost+Tax ($)", "Saman Billed ($)", "Saman Profit ($)", "Doctor Service Charge ($)", "Service Tax ($)", "Total Patient Bill ($)", "Total Clinic Net Profit ($)", "Status"])
         for e in filtered_entries:
-            line = f"{e.get('date','')} | {e.get('patient','')} | {e.get('treatment','')} | SamanCost: ${float(e.get('equip_total_cost',0)):,.2f} | SamanProfit: ${float(e.get('equip_profit',0)):,.2f} | SrvFee: ${float(e.get('service_charge',0)):,.2f} | Tax: ${float(e.get('service_tax',0)):,.2f} | Net: ${float(e.get('net_profit',0)):,.2f}"
-            pdf.cell(0, 6, line[:125], ln=True)
-        pdf_bytes = bytes(pdf.output())
+            writer.writerow([
+                e.get("date", ""), e.get("patient", ""), e.get("treatment", ""), e.get("equipment", ""),
+                e.get("equip_base", 0), e.get("equip_tax", 0), e.get("equip_total_cost", 0),
+                e.get("equip_billed", 0), e.get("equip_profit", 0), e.get("service_charge", 0),
+                e.get("service_tax", 0), e.get("patient_total", 0), e.get("net_profit", 0), e.get("status", "PAID")
+            ])
         st.download_button(
-            label=f"✦ Download Official CPA Tax PDF ({period_label})",
-            data=pdf_bytes,
-            file_name=f"{clinic_name.replace(' ', '_')}_CPA_Tax_Report_{period_label.replace(' ', '_')}.pdf",
-            mime="application/pdf",
-            key=f"dl_pdf_{shop_id}",
+            label=f"✦ Download Split Excel / CSV ({period_label})",
+            data=csv_buf.getvalue().encode("utf-8"),
+            file_name=f"{clinic_name.replace(' ', '_')}_CPA_Ledger_{period_label.replace(' ', '_')}.csv",
+            mime="text/csv",
+            key=f"dl_csv_{shop_id}",
             use_container_width=True,
         )
-    except Exception as _pdf_err:
-        st.caption(f"PDF generator note: {_pdf_err}")
-        
+    
+    with c_dl2:
+        try:
+            from fpdf import FPDF
+            pdf = FPDF()
+            pdf.add_page()
+            pdf.set_font("Helvetica", "B", 15)
+            pdf.cell(0, 10, f"{clinic_name} - CPA Split Profit & Tax Ledger", ln=True)
+            pdf.set_font("Helvetica", "", 10)
+            pdf.cell(0, 7, f"Period: {period_label} | Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}", ln=True)
+            pdf.ln(3)
+            pdf.set_font("Helvetica", "B", 10)
+            pdf.cell(0, 7, f"Total Patient Billed: ${tot_billed:,.2f} | Total Saman Cost+Tax: ${tot_eq_cost:,.2f} | Saman Profit: ${tot_eq_profit:,.2f}", ln=True)
+            pdf.cell(0, 7, f"Doctor Service Fees: ${tot_srv_charge:,.2f} | Service Tax: ${tot_srv_tax:,.2f} | Total Net Profit: ${tot_net_profit:,.2f}", ln=True)
+            pdf.ln(4)
+            pdf.set_font("Helvetica", "", 8)
+            for e in filtered_entries:
+                line = f"{e.get('date','')} | {e.get('patient','')} | {e.get('treatment','')} | SamanCost: ${float(e.get('equip_total_cost',0)):,.2f} | SamanProfit: ${float(e.get('equip_profit',0)):,.2f} | SrvFee: ${float(e.get('service_charge',0)):,.2f} | Tax: ${float(e.get('service_tax',0)):,.2f} | Net: ${float(e.get('net_profit',0)):,.2f}"
+                pdf.cell(0, 6, line[:125], ln=True)
+            pdf_bytes = bytes(pdf.output())
+            st.download_button(
+                label=f"✦ Download Official CPA Tax PDF ({period_label})",
+                data=pdf_bytes,
+                file_name=f"{clinic_name.replace(' ', '_')}_CPA_Tax_Report_{period_label.replace(' ', '_')}.pdf",
+                mime="application/pdf",
+                key=f"dl_pdf_{shop_id}",
+                use_container_width=True,
+            )
+        except Exception as _pdf_err:
+            st.caption(f"PDF generator note: {_pdf_err}")
+            
