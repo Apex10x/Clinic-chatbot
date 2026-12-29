@@ -44,105 +44,93 @@ st.markdown(
 )
 st.markdown("""
 <style>
-@import url('https://googleapis.com');
-
-.stApp {
-    background-color: #FAF8F5 !important;
-    color: #1C1917 !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+html, body, [class*="css"], .stApp {
+    background-color: #FAFAFA !important;
+    color: #18181B !important;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif !important;
     -webkit-font-smoothing: antialiased !important;
 }
 
-h1, h2, .luxury-title {
-    font-family: 'Cormorant Garamond', Georgia, serif !important;
-    color: #181512 !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.3px !important;
+.block-container {
+    max-width: 780px !important;
+    padding-top: 2rem !important;
+    padding-bottom: 4rem !important;
+}
+
+h1, h2 {
+    font-weight: 600 !important;
+    letter-spacing: -0.025em !important;
+    color: #09090B !important;
 }
 
 h3 {
-    font-family: 'Cormorant Garamond', Georgia, serif !important;
-    color: #181512 !important;
-    font-size: 26px !important;
-    font-weight: 700 !important;
-    margin-top: 44px !important;
-    padding-top: 28px !important;
-    margin-bottom: 14px !important;
-    border-top: 1px solid #E5DFD3 !important;
-}
-
-.stTextInput, .stSelectbox, .stNumberInput, .stDateInput, .stButton {
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em !important;
+    color: #09090B !important;
+    margin-top: 32px !important;
+    padding-top: 22px !important;
     margin-bottom: 12px !important;
+    border-top: 1px solid #E4E4E7 !important;
 }
-
 
 div[data-testid="stExpander"], div[data-testid="stForm"], div[data-testid="metric-container"] {
     background: #FFFFFF !important;
-    border: 1px solid #E8E3DA !important;
-    border-radius: 18px !important;
-    box-shadow: 0 8px 30px rgba(28, 25, 23, 0.04) !important;
-    padding: 18px !important;
-    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    border: 1px solid #E4E4E7 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+    padding: 16px !important;
 }
 
-div[data-testid="stExpander"]:hover, div[data-testid="metric-container"]:hover {
-    border-color: #D2C8B8 !important;
-    box-shadow: 0 14px 38px rgba(28, 25, 23, 0.07) !important;
-}
-
-label, .stTextInput label, .stSelectbox label, .stNumberInput label, .stDateInput label {
-    color: #78716C !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    letter-spacing: 1.4px !important;
-    text-transform: uppercase !important;
+label, .stTextInput label, .stSelectbox label, .stNumberInput label, .stDateInput label, .stCheckbox label {
+    color: #52525B !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.01em !important;
+    text-transform: none !important;
 }
 
 input, textarea, input[type="text"], div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
-    background-color: #FCFBF9 !important;
-    color: #181512 !important;
-    -webkit-text-fill-color: #181512 !important;
-    font-weight: 500 !important;
-    border: 1px solid #E2DDD3 !important;
-    border-radius: 12px !important;
-    padding: 12px 15px !important;
+    background-color: #FFFFFF !important;
+    color: #09090B !important;
+    -webkit-text-fill-color: #09090B !important;
+    font-weight: 400 !important;
+    border: 1px solid #D4D4D8 !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
     font-size: 15px !important;
-    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
-
 
 input:focus, textarea:focus {
-    background-color: #FFFFFF !important;
-    border-color: #8C7355 !important;
-    box-shadow: 0 0 0 3px rgba(140, 115, 85, 0.12) !important;
+    border-color: #18181B !important;
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06) !important;
 }
-.stButton > button *, .stDownloadButton > button * {
-    color: #FAF8F5 !important;
-    -webkit-text-fill-color: #FAF8F5 !important;
-}
-
 
 .stButton > button, .stDownloadButton > button {
-    background-color: #1C1917 !important;
-    color: #FAF8F5 !important;
-    font-family: 'Inter', sans-serif !important;
+    background: #18181B !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
     font-weight: 500 !important;
     font-size: 14px !important;
-    letter-spacing: 0.6px !important;
-    border: 1px solid #1C1917 !important;
-    border-radius: 12px !important;
-    padding: 14px 24px !important;
-    box-shadow: 0 4px 14px rgba(28, 25, 23, 0.12) !important;
-    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    border: 1px solid #18181B !important;
+    border-radius: 10px !important;
+    padding: 10px 18px !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease !important;
+}
+
+.stButton > button *, .stDownloadButton > button * {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
 }
 
 .stButton > button:hover, .stDownloadButton > button:hover {
-    background-color: #2E2925 !important;
-    transform: translateY(-1.5px) !important;
-    box-shadow: 0 10px 24px rgba(28, 25, 23, 0.18) !important;
+    background: #27272A !important;
 }
 </style>
 """, unsafe_allow_html=True)
+
 
 import os as _os
 _orig_st_exception = st.exception
