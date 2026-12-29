@@ -98,15 +98,18 @@ label, .stTextInput label, .stSelectbox label, .stNumberInput label, .stDateInpu
     text-transform: uppercase !important;
 }
 
-input, textarea, div[data-baseweb="select"] > div {
+input, textarea, input[type="text"], div[data-baseweb="input"] input, div[data-baseweb="select"] > div {
     background-color: #FCFBF9 !important;
-    color: #1C1917 !important;
+    color: #181512 !important;
+    -webkit-text-fill-color: #181512 !important;
+    font-weight: 500 !important;
     border: 1px solid #E2DDD3 !important;
     border-radius: 12px !important;
     padding: 12px 15px !important;
     font-size: 15px !important;
     transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
+
 
 input:focus, textarea:focus {
     background-color: #FFFFFF !important;
