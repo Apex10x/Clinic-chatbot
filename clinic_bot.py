@@ -53,12 +53,28 @@ st.markdown("""
     -webkit-font-smoothing: antialiased !important;
 }
 
-h1, h2, h3, .luxury-title {
+h1, h2, .luxury-title {
     font-family: 'Cormorant Garamond', Georgia, serif !important;
     color: #181512 !important;
     font-weight: 700 !important;
     letter-spacing: -0.3px !important;
 }
+
+h3 {
+    font-family: 'Cormorant Garamond', Georgia, serif !important;
+    color: #181512 !important;
+    font-size: 26px !important;
+    font-weight: 700 !important;
+    margin-top: 44px !important;
+    padding-top: 28px !important;
+    margin-bottom: 14px !important;
+    border-top: 1px solid #E5DFD3 !important;
+}
+
+.stTextInput, .stSelectbox, .stNumberInput, .stDateInput, .stButton {
+    margin-bottom: 12px !important;
+}
+
 
 div[data-testid="stExpander"], div[data-testid="stForm"], div[data-testid="metric-container"] {
     background: #FFFFFF !important;
