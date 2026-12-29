@@ -1124,7 +1124,7 @@ if portal_mode in {"manager", "doctor"}:
         else:
             st.caption(f"✦  {active_slogan} — Standard Clinic Desk")
     
-        st.markdown("### Live Monthly Earnings & Collection Summary")
+        st.markdown("### Revenue Summary")
         ledger_source = globals().get("billing_db", globals().get("bills_db", []))
         shop_bills = [b for b in ledger_source if str(b.get("shop_id", "")) == str(manage_shop_id)]
         sel_month = st.selectbox("Select Billing Month", ["All Months", "2026-12", "2026-11", "2027-01"], key="doc_rev_month")
