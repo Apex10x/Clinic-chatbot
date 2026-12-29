@@ -1161,7 +1161,7 @@ if portal_mode in {"manager", "doctor"}:
                 _demo_url = f"https://clinic-concierge.com{urllib.parse.quote(shops_db[manage_shop_id].get('name', 'Clinic'))}"
                 _preview_msg = _mc_tpl.replace("{booking_link}", _demo_url)
                 st.info(f"✦ **5-Second Auto-SMS Preview Sent to Caller:**\n\n\"{_preview_msg}\"")
-            st.markdown("### Google Review Booster + Negative Shield (4-5★ -> Google | 1-3★ -> Private)")
+            st.markdown("### Reputation Shield")
         _gr_c1, _gr_c2 = st.columns([2, 1])
         with _gr_c1:
             _gr_url = st.text_input("Official Google Review Page URL", value=str(shops_db[manage_shop_id].get("google_review_url", "")), placeholder="https://g.page", key=f"gr_url_{manage_shop_id}")
@@ -1178,7 +1178,7 @@ if portal_mode in {"manager", "doctor"}:
             with st.expander(f"✦ Private Negative Feedback Shield ({len(_priv_complaints)} Blocked from Google)", expanded=False):
                 for _pc in reversed(_priv_complaints[-10:]):
                     st.warning(f"**{_pc.get('stars', 1)}★** — **{_pc.get('patient', 'Patient')}** ({_pc.get('date', '')}): {_pc.get('feedback', '')}")
-        st.markdown("### AI Treatment Plan Follow-Up Closer (High-Ticket $2,000+ Leads)")
+        st.markdown("### Treatment Closer")
         _tp_c1, _tp_c2, _tp_c3 = st.columns([1.2, 1.2, 1])
         with _tp_c1:
             _tp_name = st.text_input("Patient Name", placeholder="Sarah Jenkins", key=f"tp_nm_{manage_shop_id}")
