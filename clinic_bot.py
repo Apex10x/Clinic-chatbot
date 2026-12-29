@@ -42,8 +42,6 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-from carescale_veloce_font import inject_carescale_veloce
-inject_carescale_veloce()
 
 st.markdown("""
 <style>
@@ -133,6 +131,9 @@ input:focus, textarea:focus {
 }
 </style>
 """, unsafe_allow_html=True)
+from carescale_veloce_font import inject_carescale_veloce
+inject_carescale_veloce()
+
 
 
 import os as _os
