@@ -104,7 +104,7 @@ def inject_carescale_veloce():
         font-weight: 300;
         font-style: normal;
     }}
-    h1, h2, .carescale-brand {{
+    h1, h2, h3, [data-testid="stMetricValue"], .carescale-brand {{
         font-family: 'CareScale Veloce', system-ui, sans-serif !important;
         letter-spacing: 0.09em !important;
         font-weight: 300 !important;
