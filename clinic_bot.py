@@ -116,6 +116,11 @@ input:focus, textarea:focus {
     border-color: #8C7355 !important;
     box-shadow: 0 0 0 3px rgba(140, 115, 85, 0.12) !important;
 }
+.stButton > button *, .stDownloadButton > button * {
+    color: #FAF8F5 !important;
+    -webkit-text-fill-color: #FAF8F5 !important;
+}
+
 
 .stButton > button, .stDownloadButton > button {
     background-color: #1C1917 !important;
