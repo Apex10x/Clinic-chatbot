@@ -119,19 +119,19 @@ def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, bi
 
         q4, q5, q6, q7 = st.columns(4)
         with q4:
-            pb_equip = st.text_input("Equipment / Kit Used", value=def_eq_txt, key=f"pb_eq_{shop_id}_{sel_preset}")
+            pb_equip = st.text_input("Clinical supply", value=def_eq_txt, key=f"pb_eq_{shop_id}_{sel_preset}")
         with q5:
-            pb_eq_base = st.number_input("Equip Purchase Cost ($)", min_value=0.0, value=def_eb, step=10.0, key=f"pb_eb_{shop_id}_{sel_preset}")
+            pb_eq_base = st.number_input("Suppy Cost ($)", min_value=0.0, value=def_eb, step=10.0, key=f"pb_eb_{shop_id}_{sel_preset}")
         with q6:
-            pb_eq_tax = st.number_input("Equip Purchase Tax ($)", min_value=0.0, value=def_et, step=5.0, key=f"pb_et_{shop_id}_{sel_preset}")
+            pb_eq_tax = st.number_input("Supply Tax ($)", min_value=0.0, value=def_et, step=5.0, key=f"pb_et_{shop_id}_{sel_preset}")
         with q7:
-            pb_eq_sell = st.number_input("Equip Charged to Patient ($)", min_value=0.0, value=def_es, step=10.0, key=f"pb_es_{shop_id}_{sel_preset}")
+            pb_eq_sell = st.number_input("Supply Billed ($)", min_value=0.0, value=def_es, step=10.0, key=f"pb_es_{shop_id}_{sel_preset}")
 
         q8, q9, q10 = st.columns([1.2, 1.0, 1.2])
         with q8:
-            pb_srv_fee = st.number_input("Doctor Service Charge ($)", min_value=0.0, value=def_sf, step=25.0, key=f"pb_sf_{shop_id}_{sel_preset}")
+            pb_srv_fee = st.number_input("Provider Fee ($)", min_value=0.0, value=def_sf, step=25.0, key=f"pb_sf_{shop_id}_{sel_preset}")
         with q9:
-            pb_srv_tax_pct = st.number_input("Service Tax (%)", min_value=0.0, max_value=50.0, value=def_stx, step=0.5, key=f"pb_stx_{shop_id}_{sel_preset}")
+            pb_srv_tax_pct = st.number_input("Sales Tax (%)", min_value=0.0, max_value=50.0, value=def_stx, step=0.5, key=f"pb_stx_{shop_id}_{sel_preset}")
         with q10:
             pb_date = st.date_input("Visit Date", value=datetime.now().date(), key=f"pb_dt_{shop_id}")
 
