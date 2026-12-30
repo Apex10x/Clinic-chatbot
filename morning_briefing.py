@@ -84,7 +84,7 @@ def build_morning_briefing_text(shop_id: str, shop_data: dict, bookings_list: li
         f"2. VIP / HIGH-TICKET PATIENTS: {vip_summary}\n\n"
         f"{emergency_block}\n\n"
         f"4. OPEN / BREAK HOURS TODAY: {break_summary}\n\n"
-        f"— Powered by Luxury Clinic OS (8:00 AM Auto-Briefing)"
+        f"— CareScale Ai (8:00 AM Auto-Briefing)"
     )
 
 def render_morning_briefing_panel(
@@ -97,7 +97,7 @@ def render_morning_briefing_panel(
     sms_fn=None,
 ):
     st.markdown("---")
-    st.markdown("### ✦ AI Daily 8:00 AM Doctor Morning Briefing (1-Minute VIP Summary)")
+    st.markdown("### Morning Briefing")
 
     tz_label = shop_data.get("clinic_tz", "US Eastern (New York / Miami)")
     iana_tz = _TZ_LOOKUP.get(tz_label, "America/New_York")
