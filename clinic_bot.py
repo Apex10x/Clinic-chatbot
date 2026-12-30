@@ -1350,10 +1350,9 @@ if portal_mode in {"manager", "doctor"}:
                             _keep.append(b)
                         bookings_db[:] = _keep
                     import json as _js_bk
-                    for _fn in ["bookings.json", "bookings_db.json", "clinic_bookings.json"]:
-                        if os.path.exists(_fn):
-                            with open(_fn, "w", encoding="utf-8") as _fbk:
-                                _js_bk.dump(bookings_db, _fbk, indent=2)
+                    with open(BOOKINGS_FILE, "w", encoding="utf-8") as _fbk:
+                        _js_bk.dump(bookings_db, _fbk, indent=2)
+                    
                     if "save_bookings" in globals() and callable(globals()["save_bookings"]):
                         globals()["save_bookings"](bookings_db)
                     st.success("Matching bookings permanently cleared!")
