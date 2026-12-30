@@ -2198,21 +2198,16 @@ else:
                             pass
                         try:
                             dispatch_master_emails(
-                                subject=f"New Patient [{_tok}] - {_d_copy['shop_name']} - {_d_copy['name']}",
+                                subject=f"Confirmed: {d_copy['name']} ({_tok}) — {d_copy['date']} at {d_copy['time']}",
                                 body_text=(
-                                    f"NEW CLINIC APPOINTMENT & TOKEN ALERT\n"
-                                    f"====================================\n"
-                                    f"Clinic     : {_d_copy['shop_name']} ({_d_copy['shop_id']})\n"
-                                    f"Token No.  : {_tok}\n"
-                                    f"Slip ID    : {_d_copy['booking_id']}\n"
-                                    f"Patient    : {_d_copy['name']} ({_d_copy['age_gender']})\n"
-                                    f"Phone      : +1 {_d_copy['phone']}\n"
-                                    f"Care/Surg  : {_iss}\n"
-                                    f"Department : {_d_copy['department']}\n"
-                                    f"Specialist : {_d_copy['doctor']}\n"
-                                    f"Date & Time: {_d_copy['date']} at {_d_copy['time']}\n"
-                                    f"====================================\n"
-                                    f"Patient PDF Slip attached.\n"
+                                    f"VIP Appointment Confirmed — {d_copy['shop_name']}\n\n"
+                                    f"• Patient: {d_copy['name']} ({d_copy['age_gender']})\n"
+                                    f"• Phone: +1 {d_copy['phone']}\n"
+                                    f"• Token: {_tok}\n"
+                                    f"• Service: {_iss}\n"
+                                    f"• Specialist: {d_copy['doctor']}\n"
+                                    f"• Date & Time: {d_copy['date']} at {d_copy['time']}\n\n"
+                                    f"Official VIP Pass PDF is attached below."
                                 ),
                                 pdf_bytes=_pdf,
                                 pdf_filename=f"Appointment_{_tok}.pdf",
