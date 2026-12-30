@@ -2198,22 +2198,21 @@ else:
                             pass
                         try:
                             return dispatch_master_emails(
-                subject=f"Confirmed: {d_copy.get('name', 'Patient')} ({_tok}) — {d_copy.get('date', '')} at {d_copy.get('time', '')}",
-                body_text=(
-                    f"VIP Appointment Confirmed — {d_copy.get('shop_name', 'Clinic')}\n\n"
-                    f"• Patient: {d_copy.get('name', '')} ({d_copy.get('age_gender', '')})\n"
-                    f"• Phone: +1 {d_copy.get('phone', '')}\n"
-                    f"• Token: {_tok}\n"
-                    f"• Service: {_iss}\n"
-                    f"• Specialist: {d_copy.get('doctor', 'Assigned Specialist')}\n"
-                    f"• Date & Time: {d_copy.get('date', '')} at {d_copy.get('time', '')}\n\n"
-                    f"Official VIP Pass PDF is attached below."
-                ),
-                pdf_bytes=_pdf,
-                pdf_filename=f"Appointment_{_tok}.pdf",
-                shop_id=d_copy.get("shop_id", "Shop 1"),
-            )
-            
+                                subject=f"Confirmed: {d_copy.get('name', 'Patient')} ({_tok}) — {d_copy.get('date', '')} at {d_copy.get('time', '')}",
+                                body_text=(
+                                    f"VIP Appointment Confirmed — {d_copy.get('shop_name', 'Clinic')}\n\n"
+                                    f"• Patient: {d_copy.get('name', '')} ({d_copy.get('age_gender', '')})\n"
+                                    f"• Phone: +1 {d_copy.get('phone', '')}\n"
+                                    f"• Token: {_tok}\n"
+                                    f"• Service: {_iss}\n"
+                                    f"• Specialist: {d_copy.get('doctor', 'Assigned Specialist')}\n"
+                                    f"• Date & Time: {d_copy.get('date', '')} at {d_copy.get('time', '')}\n\n"
+                                    f"Official VIP Pass PDF is attached below."
+                                ),
+                                pdf_bytes=_pdf,
+                                pdf_filename=f"Appointment_{_tok}.pdf",
+                                shop_id=d_copy.get("shop_id", "Shop 1"),
+                            )
                         except Exception as _me:
                             return f"Error: {_me}"
                         return "Sent"
