@@ -1882,7 +1882,15 @@ else:
                 
         
         import re as _re_slots
-        _last_b = next((m["content"] for m in reversed(st.session_state.get("chat_history", [])) if m.get("role") == "assistant"), "")
+        _last_b = ""
+        for _sv in st.session_state.values():
+            if isinstance(_sv, list) and _sv and isinstance(_sv[-1], dict) and ("content" in _sv[-1] or "text" in _sv[-1]):
+                for _m in reversed(_sv):
+                    if _m.get("role") in ("assistant", "bot", "ai"):
+                        _last_b = str(_m.get("content") or _m.get("text") or "")
+                        break
+            if _last_b:
+                break
         if "Which Date" in _last_b:
             _d_cols = st.columns(2)
             for _di, _dlbl in enumerate(["Today", "Tomorrow"]):
@@ -1897,6 +1905,7 @@ else:
                     if _t_cols[_ti].button(_tlbl, key=f"qtime_{_ti}", use_container_width=True):
                         st.session_state["_quick_chip"] = _tlbl
                         st.rerun()
+                        
                         
         st.markdown("<div style='height:75px'></div>", unsafe_allow_html=True)
         
