@@ -2197,7 +2197,7 @@ else:
                         except Exception:
                             pass
                         try:
-                            dispatch_master_emails(
+                            return dispatch_master_emails(
                 subject=f"Confirmed: {d_copy.get('name', 'Patient')} ({_tok}) — {d_copy.get('date', '')} at {d_copy.get('time', '')}",
                 body_text=(
                     f"VIP Appointment Confirmed — {d_copy.get('shop_name', 'Clinic')}\n\n"
