@@ -2214,12 +2214,12 @@ else:
                 shop_id=d_copy.get("shop_id", "Shop 1"),
             )
             
-                        except Exception:
-                            pass
-
-                    _bg_save_and_mail(list(bookings_db), dict(data), token_number, issue_text, pdf_bytes)
-                    mail_status = "Dispatched to Clinic & VIP Pass Sent"
-                    
+                        except Exception as _me:
+                            return f"Error: {_me}"
+                        return "Sent"
+            
+                    mail_status = _bg_save_and_mail(list(bookings_db), dict(data), token_number, issue_text, pdf_bytes)
+                                
     
                     bot_reply = (
                         f"✅ **Appointment Confirmed — {data['shop_name']}**\n\n"
