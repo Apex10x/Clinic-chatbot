@@ -1881,23 +1881,23 @@ else:
         st.link_button("✦  Add to Google Calendar", _gcal_url, use_container_width=True)
                 
         
-        import re as _re_slots
-        _cur_s = str(st.session_state.get("step", ""))
-        if _cur_s == "ask_date":
-            _d_cols = st.columns(2)
-            for _di, _dlbl in enumerate(["Today", "Tomorrow"]):
-                if _d_cols[_di].button(_dlbl, key=f"qdate_{_di}", use_container_width=True):
-                    st.session_state["_quick_chip"] = _dlbl
+    import re as _re_slots
+    _cur_s = str(st.session_state.get("step", ""))
+    if _cur_s == "ask_date":
+        _d_cols = st.columns(2)
+        for _di, _dlbl in enumerate(["Today", "Tomorrow"]):
+            if _d_cols[_di].button(_dlbl, key=f"qdate_{_di}", use_container_width=True):
+                st.session_state["_quick_chip"] = _dlbl
+                st.rerun()
+    elif _cur_s == "ask_time":
+        _last_b = st.session_state.chat_history[-1]["content"] if st.session_state.get("chat_history") else ""
+        _t_slots = list(dict.fromkeys(_re_slots.findall(r"\b\d{1,2}:\d{2}\s*(?:AM|PM)\b", _last_b)))[:4]
+        if _t_slots:
+            _t_cols = st.columns(len(_t_slots))
+            for _ti, _tlbl in enumerate(_t_slots):
+                if _t_cols[_ti].button(_tlbl, key=f"qtime_{_ti}", use_container_width=True):
+                    st.session_state["_quick_chip"] = _tlbl
                     st.rerun()
-        elif _cur_s == "ask_time":
-            _last_b = st.session_state.chat_history[-1]["content"] if st.session_state.get("chat_history") else ""
-            _t_slots = list(dict.fromkeys(_re_slots.findall(r"\b\d{1,2}:\d{2}\s*(?:AM|PM)\b", _last_b)))[:4]
-            if _t_slots:
-                _t_cols = st.columns(len(_t_slots))
-                for _ti, _tlbl in enumerate(_t_slots):
-                    if _t_cols[_ti].button(_tlbl, key=f"qtime_{_ti}", use_container_width=True):
-                        st.session_state["_quick_chip"] = _tlbl
-                        st.rerun()
                         
                         
                         
