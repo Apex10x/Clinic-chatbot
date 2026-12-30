@@ -1304,7 +1304,7 @@ if portal_mode in {"manager", "doctor"}:
         render_airgapped_help_desk()
         if is_super:
             st.markdown("---")
-            with st.expander("✦ Super Admin Master Reset (Clear Bookings)", expanded=False):
+            with st.expander("System Reset", expanded=False):
                 _rst_scope = st.radio(
                     "Choose Reset Scope:",
                     ["Selected Clinic Only", "Clinic Range (e.g., 1 to 10)", "ALL Clinics (Entire Platform)"],
@@ -1352,13 +1352,13 @@ if portal_mode in {"manager", "doctor"}:
                     
                     
         if is_vip_shop or is_super:
-            with st.expander("🚀 VIP Patient Growth, Reminders & Urgent Busy Desk", expanded=True):
-                tab_rem, tab_busy, tab_flash, tab_qr = st.tabs([
-                    "🔔 1-Click Reminder & Review",
-                    "🚨 Urgent Busy + Apology",
-                    "⚡ Empty Slot Flash Offer",
-                    "📱 Reception QR & Bio Kit"
-                ])
+            with st.expander("Patient Growth", expanded=False):
+            tab_rem, tab_busy, tab_flash, tab_qr = st.tabs([
+                "Reminders",
+                "Busy Desk",
+                "Flash Offer",
+                "QR Kit"
+            ])
                 with tab_rem:
                     rem_email = st.text_input("Patient Email for Reminder / Google Review", key="vip_rem_email")
                     rem_name = st.text_input("Patient Name", key="vip_rem_name")
