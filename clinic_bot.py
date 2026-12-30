@@ -1898,6 +1898,8 @@ else:
                     if _t_cols[_ti].button(_tlbl, key=f"qtime_{_ti}", use_container_width=True):
                         st.session_state["_quick_chip"] = _tlbl
                         st.rerun()
+        st.markdown("<div style='height:75px'></div>", unsafe_allow_html=True)
+        
                         
     user_reply = st.chat_input("Describe your symptom, surgery, dental concern, or reply...")
     if not user_reply and st.session_state.get("_quick_chip"):
