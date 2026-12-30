@@ -142,15 +142,15 @@ def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, bi
         clinic_net_profit = round(eq_net_profit + pb_srv_fee, 2)
 
         st.info(
-            f"**Patient Total Bill:** `${patient_grand_total:,.2f}` | "
-            f"**Saman Cost+Tax:** `${eq_total_cost:,.2f}` | "
-            f"**Saman Profit:** `${eq_net_profit:,.2f}` | "
-            f"**Doctor Service Fee:** `${pb_srv_fee:,.2f}` | "
-            f"**Service Tax:** `${srv_tax_amt:,.2f}` | "
-            f"**Total Clinic Net Profit:** `${clinic_net_profit:,.2f}`"
+            f"**Total Billed:** `${patient_grand_total:,.2f}` | "
+            f"**Supply Cost:** `${eq_total_cost:,.2f}` | "
+            f"**Supply Margin:** `${eq_net_profit:,.2f}` | "
+            f"**Provider Fee:** `${pb_srv_fee:,.2f}` | "
+            f"**Sales Tax:** `${srv_tax_amt:,.2f}` | "
+            f"**Net Profit:** `${clinic_net_profit:,.2f}`"
         )
 
-        if st.button("✦ Record Patient Bill & Update CPA Ledger", key=f"pb_add_{shop_id}", use_container_width=True):
+        if st.button("Save to Ledger", key=f"pb_add_{shop_id}", use_container_width=True):
             if pb_patient.strip():
                 patient_ledger.append({
                     "date": str(pb_date),
