@@ -51,7 +51,7 @@ VERIFIED_FEATURE_GUIDES = {
 
 def render_airgapped_help_desk():
     st.markdown("---")
-    st.markdown("### ✦ 24/7 Clinic OS Setup & Feature Assistant (Verified Knowledge Only)")
+    st.markdown("### Clinic Concierge")
     st.caption("Ask how to configure any feature below. Strictly isolated from clinic & patient records.")
     _q = st.text_input(
         "Ask a setup question (e.g., 'How do I set Emergency Hold?' or 'How does Review Shield work?')",
