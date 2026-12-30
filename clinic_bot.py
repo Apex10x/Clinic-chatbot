@@ -1884,20 +1884,11 @@ else:
         import re as _re_slots
         _last_b = ""
         for _sv in st.session_state.values():
-            if isinstance(_sv, list) and _sv and isinstance(_sv[-1], dict) and ("content" in _sv[-1] or "text" in _sv[-1]):
-                for _m in reversed(_sv):
-                    if _m.get("role") in ("assistant", "bot", "ai"):
-                        _last_b = str(_m.get("content") or _m.get("text") or "")
-                        break
-            if _last_b:
-                break
-        if "Which Date" in _last_b:
-            _d_cols = st.columns(2)
-            for _di, _dlbl in enumerate(["Today", "Tomorrow"]):
-                if _d_cols[_di].button(_dlbl, key=f"qdate_{_di}", use_container_width=True):
-                    st.session_state["_quick_chip"] = _dlbl
-                    st.rerun()
-        elif "preferred Time" in _last_b or "earliest available slot" in _last_b:
+            if isinstance(_sv, list) and _sv and isinstance(_sv[-1], dict):
+                _last_b = " ".join(str(v) for v in _sv[-1].values())
+                if "Which Date" in _last_b or "preferred Time" in _last_b or "available slot" in _last_b:
+                    break
+        if "preferred Time" in _last_b or "available slot" in _last_b:
             _t_slots = list(dict.fromkeys(_re_slots.findall(r"\b\d{1,2}:\d{2}\s*(?:AM|PM)\b", _last_b)))[:4]
             if _t_slots:
                 _t_cols = st.columns(len(_t_slots))
@@ -1905,6 +1896,13 @@ else:
                     if _t_cols[_ti].button(_tlbl, key=f"qtime_{_ti}", use_container_width=True):
                         st.session_state["_quick_chip"] = _tlbl
                         st.rerun()
+        elif "Which Date" in _last_b:
+            _d_cols = st.columns(2)
+            for _di, _dlbl in enumerate(["Today", "Tomorrow"]):
+                if _d_cols[_di].button(_dlbl, key=f"qdate_{_di}", use_container_width=True):
+                    st.session_state["_quick_chip"] = _dlbl
+                    st.rerun()
+                    
                         
                         
         st.markdown("<div style='height:75px'></div>", unsafe_allow_html=True)
