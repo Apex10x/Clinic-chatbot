@@ -1879,9 +1879,30 @@ else:
         _gcal_query = f"?action=TEMPLATE&text={_gcal_title}&details={_gcal_details}&location={_gcal_loc}"
         _gcal_url = _gcal_scheme + _gcal_domain + _gcal_route + _gcal_query
         st.link_button("✦  Add to Google Calendar", _gcal_url, use_container_width=True)
+                
         
-            
+        _cur_step = st.session_state.get("step", "")
+        if _cur_step == "ask_date":
+            _d_cols = st.columns(2)
+            for _di, _dlbl in enumerate(["Today", "Tomorrow"]):
+                if _d_cols[_di].button(_dlbl, key=f"qdate_{_di}", use_container_width=True):
+                    st.session_state["_quick_chip"] = _dlbl
+                    st.rerun()
+        elif _cur_step == "ask_time":
+            import re as _re_slots
+            _last_b = next((m["content"] for m in reversed(st.session_state.get("chat_history", [])) if m.get("role") == "assistant"), "")
+            _t_slots = _re_slots.findall(r"\b\d{1,2}:\d{2}\s*(?:AM|PM)\b", _last_b)[:4]
+            if _t_slots:
+                _t_cols = st.columns(len(_t_slots))
+                for _ti, _tlbl in enumerate(_t_slots):
+                    if _t_cols[_ti].button(_tlbl, key=f"qtime_{_ti}", use_container_width=True):
+                        st.session_state["_quick_chip"] = _tlbl
+                        st.rerun()
+                        
     user_reply = st.chat_input("Describe your symptom, surgery, dental concern, or reply...")
+    if not user_reply and st.session_state.get("_quick_chip"):
+            user_reply = st.session_state.pop("_quick_chip")
+            
     if user_reply and user_reply.strip():
         clean_reply = user_reply.strip()
         st.session_state.chat_history.append({"role": "user", "content": clean_reply})
