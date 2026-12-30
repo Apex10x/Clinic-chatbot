@@ -141,14 +141,27 @@ def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, bi
         patient_grand_total = round(pb_eq_sell + pb_srv_fee + srv_tax_amt, 2)
         clinic_net_profit = round(eq_net_profit + pb_srv_fee, 2)
 
-        st.info(
-            f"**Total Billed:** `${patient_grand_total:,.2f}` | "
-            f"**Supply Cost:** `${eq_total_cost:,.2f}` | "
-            f"**Supply Margin:** `${eq_net_profit:,.2f}` | "
-            f"**Provider Fee:** `${pb_srv_fee:,.2f}` | "
-            f"**Sales Tax:** `${srv_tax_amt:,.2f}` | "
-            f"**Net Profit:** `${clinic_net_profit:,.2f}`"
-        )
+        st.markdown(f"""
+    <div style="background:#FAFAFA;border:1px solid #E4E4E7;border-radius:12px;padding:16px 18px;margin:14px 0;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;color:#52525B;">
+            <span>Total Billed</span>
+            <strong style="color:#09090B;">${patient_grand_total:,.2f}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;color:#52525B;">
+            <span>Supply Cost &bull; Margin</span>
+            <span style="color:#18181B;">${eq_total_cost:,.2f} &bull; <strong>${eq_net_profit:,.2f}</strong></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;color:#52525B;">
+            <span>Provider Fee &bull; Sales Tax</span>
+            <span style="color:#18181B;">${pb_srv_fee:,.2f} &bull; ${srv_tax_amt:,.2f}</span>
+        </div>
+        <div style="border-top:1px solid #E4E4E7;padding-top:10px;display:flex;justify-content:space-between;font-size:16px;">
+            <span style="font-weight:600;color:#09090B;">Net Profit</span>
+            <strong style="color:#09090B;">${clinic_net_profit:,.2f}</strong>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+        
 
         if st.button("Save to Ledger", key=f"pb_add_{shop_id}", use_container_width=True):
             if pb_patient.strip():
