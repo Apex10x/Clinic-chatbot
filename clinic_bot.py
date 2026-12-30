@@ -2217,12 +2217,8 @@ else:
                         except Exception:
                             pass
 
-                    threading.Thread(
-                        target=_bg_save_and_mail,
-                        args=(list(bookings_db), dict(data), token_number, issue_text, pdf_bytes),
-                        daemon=True,
-                    ).start()
-                    mail_status = "Queued in background"
+                    _bg_save_and_mail(list(bookings_db), dict(data), token_number, issue_text, pdf_bytes)
+                     mail_status = "Dispatched to Clinic & VIP Pass Sent"
                     
     
                     bot_reply = (
