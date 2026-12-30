@@ -2218,7 +2218,7 @@ else:
                             pass
 
                     _bg_save_and_mail(list(bookings_db), dict(data), token_number, issue_text, pdf_bytes)
-                     mail_status = "Dispatched to Clinic & VIP Pass Sent"
+                    mail_status = "Dispatched to Clinic & VIP Pass Sent"
                     
     
                     bot_reply = (
