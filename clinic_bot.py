@@ -2218,7 +2218,7 @@ else:
                             return f"Error: {_me}"
                         return "Sent"
             
-                    mail_status = _bg_save_and_mail(list(bookings_db), dict(data), token_number, issue_text, pdf_bytes)
+                    mail_status = _bg_save_and_mail(list(bookings_db), dict(data), token_number, issue_text, pdf)
                                 
     
                     bot_reply = (
