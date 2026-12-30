@@ -1332,7 +1332,7 @@ if portal_mode in {"manager", "doctor"}:
                     if _rst_scope == "ALL Clinics (Entire Platform)":
                         bookings_db.clear()
                     elif _rst_scope == "Clinic Range (e.g., 1 to 10)":
-                        _lo, _hi = min(r_start, r_end), max(r_start, r_end)
+                        _lo, _hi = min(_r_start, _r_end), max(_r_start, _r_end)
                         _keep = []
                         for b in bookings_db:
                             _bid = str(b.get("shop_id", b.get("clinic_id", ""))).lower().replace("shop", "").replace("_", "").strip()
