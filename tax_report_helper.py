@@ -221,14 +221,15 @@ def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, bi
     tot_net_profit = sum(float(e.get("net_profit", 0.0)) for e in filtered_entries)
     
     k1, k2, k3 = st.columns(3)
-    k1.metric("1. Total Patient Billed", f"${tot_billed:,.2f}")
-    k2.metric("2. Total Saman Cost + Tax", f"${tot_eq_cost:,.2f}")
-    k3.metric("3. Saman Net Profit", f"${tot_eq_profit:,.2f}")
-    
+    k1, k2, k3 = st.columns(3)
+    k1.metric("Total Billed", f"${tot_billed:,.2f}")
+    k2.metric("Supply Cost", f"${tot_eq_cost:,.2f}")
+    k3.metric("Supply Margin", f"${tot_eq_profit:,.2f}")
+
     k4, k5, k6 = st.columns(3)
-    k4.metric("4. Doctor Service Charges", f"${tot_srv_charge:,.2f}")
-    k5.metric("5. Service Tax Collected", f"${tot_srv_tax:,.2f}")
-    k6.metric("6. Total Clinic Net Profit", f"${tot_net_profit:,.2f}")
+    k4.metric("Provider Fee", f"${tot_srv_charge:,.2f}")
+    k5.metric("Sales Tax", f"${tot_srv_tax:,.2f}")
+    k6.metric("Net Profit", f"${tot_net_profit:,.2f}")
     
     if filtered_entries:
         st.dataframe(filtered_entries, use_container_width=True)
@@ -239,7 +240,7 @@ def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, bi
     with c_dl1:
         csv_buf = io.StringIO()
         writer = csv.writer(csv_buf)
-        writer.writerow(["Date", "Patient", "Treatment", "Equipment", "Saman Base Cost ($)", "Saman Purchase Tax ($)", "Total Saman Cost+Tax ($)", "Saman Billed ($)", "Saman Profit ($)", "Doctor Service Charge ($)", "Service Tax ($)", "Total Patient Bill ($)", "Total Clinic Net Profit ($)", "Status"])
+        writer.writerow(["Date", "Patient", "Treatment", "Equipment", "Supply Base Cost ($)", "Supply Purchase Tax ($)", "Total Supply Cost+Tax ($)", "Supply Billed ($)", "Saman Profit ($)", "Doctor Service Charge ($)", "Service Tax ($)", "Total Patient Bill ($)", "Total Clinic Net Profit ($)", "Status"])
         for e in filtered_entries:
             writer.writerow([
                 e.get("date", ""), e.get("patient", ""), e.get("treatment", ""), e.get("equipment", ""),
