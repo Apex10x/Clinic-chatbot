@@ -72,7 +72,7 @@ def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, bi
             n_stx = st.number_input("Service Tax (%)", min_value=0.0, max_value=50.0, value=0.0, step=0.25, key=f"pr_stx_{shop_id}")
         with r_b4:
             st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-            if st.button("✦ Save Preset", key=f"pr_add_{shop_id}", use_container_width=True):
+            if st.button("Save Rate", key=f"pr_add_{shop_id}", use_container_width=True):
                 if n_tr.strip():
                     presets.append({
                         "treatment": n_tr.strip(),
@@ -99,13 +99,13 @@ def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, bi
                     save_shop_fn(all_shops_dict)
                 st.rerun()
     patient_ledger = shop_data.setdefault("patient_profit_ledger", [])
-    with st.expander("✦ 3-Second Per-Patient Bill (Equipment Cost, Profit, Service Charge & Tax)", expanded=True):
+    with st.expander("Patient Billing", expanded=True):
         preset_names = [p["treatment"] for p in presets] + ["Custom Service / Treatment"]
         q1, q2, q3 = st.columns([1.2, 1.4, 0.8])
         with q1:
             pb_patient = st.text_input("Patient Name", placeholder="Sarah Jenkins", key=f"pb_pt_{shop_id}")
         with q2:
-            sel_preset = st.selectbox("Select Treatment / Service", options=preset_names, key=f"pb_prsel_{shop_id}")
+            sel_preset = st.selectbox("procedure", options=preset_names, key=f"pb_prsel_{shop_id}")
         with q3:
             pb_status = st.selectbox("Status", ["PAID", "PENDING"], key=f"pb_st_{shop_id}")
 
