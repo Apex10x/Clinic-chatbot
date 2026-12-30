@@ -582,7 +582,7 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
 
     # Clinic Address & Badge Sub-bar
     shop_meta = shops_db.get(record["shop_id"], {})
-    addr_line = f"{shop_meta.get('address', '')}  |  {shop_meta.get('phone', '')}  |  {record['shop_id']}"
+    addr_line = f"{shop_meta.get('address', '')}  |  {shop_meta.get('phone', '')}"
     safe_addr = addr_line.encode("latin-1", "replace").decode("latin-1")
     pdf.set_xy(14, header_bottom_y)
     pdf.set_text_color(71, 85, 105)
@@ -598,7 +598,7 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
 
     pdf.set_text_color(71, 85, 105)
     pdf.set_font("Helvetica", "", 9.5)
-    pdf.cell(87, 8, f"Slip ID: {record['booking_id']}  |  {datetime.now().strftime('%m/%d/%Y %I:%M %p')}", align="R", ln=True)
+    pdf.cell(87, 8, f"CONFIRMED PASS  |  {datetime.now().strftime('%b %d, %Y')}", align="R", ln=True)
 
     pdf.set_draw_color(203, 213, 225)
     pdf.set_line_width(0.3)
@@ -627,7 +627,7 @@ def create_official_pdf(record: dict, bill_info: dict = None) -> bytes:
 
         pdf.set_text_color(17, 24, 39)
         pdf.set_font("Helvetica", "", 11)
-        pdf.multi_cell(128, 8.2, f":   {safe_val}", border=0)
+        pdf.multi_cell(128, 8.2, f"{safe_val}", border=0)
 
     # 4. OPTIONAL BILLING & DISCOUNT SECTION
     if bill_info:
