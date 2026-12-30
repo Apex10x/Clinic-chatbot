@@ -1353,11 +1353,11 @@ if portal_mode in {"manager", "doctor"}:
                     
         if is_vip_shop or is_super:
             with st.expander("Patient Growth", expanded=False):
-            tab_rem, tab_busy, tab_flash, tab_qr = st.tabs([
-                "Reminders",
-                "Busy Desk",
-                "Flash Offer",
-                "QR Kit"
+                tab_rem, tab_busy, tab_flash, tab_qr = st.tabs([
+                    "Reminders",
+                    "Busy Desk",
+                    "Flash Offer",
+                    "QR Kit"
             ])
                 with tab_rem:
                     rem_email = st.text_input("Patient Email for Reminder / Google Review", key="vip_rem_email")
