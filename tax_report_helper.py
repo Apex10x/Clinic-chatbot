@@ -14,7 +14,7 @@ def _safe_float(val):
 
 def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, billing_ledger=None, save_shop_fn=None, all_shops_dict=None):
     st.markdown("---")
-    st.markdown("### ✦ Per-Equipment Profit, Service Charge & Tax Report (100% Custom Rates)")
+    st.markdown("### Profit & Tax Ledger")
 
     clinic_name = shop_data.get("name", f"Clinic #{shop_id}")
     now_dt = datetime.now()
@@ -52,7 +52,7 @@ def render_eom_tax_report(shop_id: str, shop_data: dict, bookings_list: list, bi
         },
     ])
 
-    with st.expander("✦ Clinic Equipment & Service Rate Card (Set Cost, Taxes & Selling Rates)", expanded=False):
+    with st.expander("Service & Supply Rates", expanded=False):
         r_a1, r_a2, r_a3, r_a4 = st.columns([1.4, 1.4, 0.8, 0.8])
         with r_a1:
             n_tr = st.text_input("Service / Treatment Name", placeholder="e.g., Zirconia Crown", key=f"pr_tr_{shop_id}")
