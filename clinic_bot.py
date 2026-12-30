@@ -1881,23 +1881,23 @@ else:
         st.link_button("✦  Add to Google Calendar", _gcal_url, use_container_width=True)
                 
         
-        _cur_step = st.session_state.get("step", "")
-        if _cur_step == "ask_date":
+        import re as _re_slots
+        _last_b = next((m["content"] for m in reversed(st.session_state.get("chat_history", [])) if m.get("role") == "assistant"), "")
+        if "Which Date" in _last_b:
             _d_cols = st.columns(2)
             for _di, _dlbl in enumerate(["Today", "Tomorrow"]):
                 if _d_cols[_di].button(_dlbl, key=f"qdate_{_di}", use_container_width=True):
                     st.session_state["_quick_chip"] = _dlbl
                     st.rerun()
-        elif _cur_step == "ask_time":
-            import re as _re_slots
-            _last_b = next((m["content"] for m in reversed(st.session_state.get("chat_history", [])) if m.get("role") == "assistant"), "")
-            _t_slots = _re_slots.findall(r"\b\d{1,2}:\d{2}\s*(?:AM|PM)\b", _last_b)[:4]
+        elif "preferred Time" in _last_b or "earliest available slot" in _last_b:
+            _t_slots = list(dict.fromkeys(_re_slots.findall(r"\b\d{1,2}:\d{2}\s*(?:AM|PM)\b", _last_b)))[:4]
             if _t_slots:
                 _t_cols = st.columns(len(_t_slots))
                 for _ti, _tlbl in enumerate(_t_slots):
                     if _t_cols[_ti].button(_tlbl, key=f"qtime_{_ti}", use_container_width=True):
                         st.session_state["_quick_chip"] = _tlbl
                         st.rerun()
+                        
         st.markdown("<div style='height:75px'></div>", unsafe_allow_html=True)
         
                         
