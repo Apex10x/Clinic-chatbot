@@ -131,8 +131,6 @@ input:focus, textarea:focus {
 }
 </style>
 """, unsafe_allow_html=True)
-from carescale_veloce_font import inject_carescale_veloce
-inject_carescale_veloce()
 
 
 
