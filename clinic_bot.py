@@ -1447,108 +1447,108 @@ if portal_mode in {"manager", "doctor"}:
             _a = str(chosen_booking.get("age") or chosen_booking.get("patient_age") or "").strip()
             _pt_age_gender = _combo_ag or ("  •  ".join([x for x in [_g, f"{_a} Yrs" if _a else ""] if x])) or "Gender & Age: Not Recorded"
             
-        st.markdown(
-            f"""
-            <style>
-            [data-testid="stTextInput"] input {{
-                color: #0F172A !important;
-                font-weight: 500 !important;
-            }}
-            </style>
-            <div style="background:#FFFFFF;border:1px solid rgba(197,160,89,0.5);border-radius:14px;padding:16px 18px;margin:10px 0 14px 0;box-shadow:0 4px 16px rgba(15,23,42,0.04);">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #F1F5F9;">
-                    <div>
-                        <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">PATIENT NAME</div>
-                        <div style="color:#0F172A;font-size:16px;font-weight:700;">{chosen_booking['name']}</div>
-                        <div style="color:#475569;font-size:12px;font-weight:500;margin-top:2px;">{_pt_age_gender}</div>
+            st.markdown(
+                f"""
+                <style>
+                [data-testid="stTextInput"] input {{
+                    color: #0F172A !important;
+                    font-weight: 500 !important;
+                }}
+                </style>
+                <div style="background:#FFFFFF;border:1px solid rgba(197,160,89,0.5);border-radius:14px;padding:16px 18px;margin:10px 0 14px 0;box-shadow:0 4px 16px rgba(15,23,42,0.04);">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #F1F5F9;">
+                        <div>
+                            <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">PATIENT NAME</div>
+                            <div style="color:#0F172A;font-size:16px;font-weight:700;">{chosen_booking['name']}</div>
+                            <div style="color:#475569;font-size:12px;font-weight:500;margin-top:2px;">{_pt_age_gender}</div>
+                        </div>
+                        <span style="background:#0F172A;color:#F3E5AB;border:1px solid rgba(197,160,89,0.6);border-radius:6px;padding:4px 10px;font-size:10.5px;font-weight:700;letter-spacing:1.2px;">{chosen_booking.get('token_no','TKN')}</span>
                     </div>
-                    <span style="background:#0F172A;color:#F3E5AB;border:1px solid rgba(197,160,89,0.6);border-radius:6px;padding:4px 10px;font-size:10.5px;font-weight:700;letter-spacing:1.2px;">{chosen_booking.get('token_no','TKN')}</span>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div>
+                            <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">TREATMENT</div>
+                            <div style="color:#0F172A;font-size:13px;font-weight:600;line-height:1.35;">{chosen_booking.get('issue') or 'General Consultation'}</div>
+                        </div>
+                        <div>
+                            <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">APPOINTMENT TIME</div>
+                            <div style="color:#0F172A;font-size:13px;font-weight:600;line-height:1.35;">{chosen_booking['date']} at {chosen_booking['time']}</div>
+                        </div>
+                    </div>
                 </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                    <div>
-                        <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">TREATMENT</div>
-                        <div style="color:#0F172A;font-size:13px;font-weight:600;line-height:1.35;">{chosen_booking.get('issue') or 'General Consultation'}</div>
-                    </div>
-                    <div>
-                        <div style="color:#64748B;font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px;">APPOINTMENT TIME</div>
-                        <div style="color:#0F172A;font-size:13px;font-weight:600;line-height:1.35;">{chosen_booking['date']} at {chosen_booking['time']}</div>
-                    </div>
+                """,
+                unsafe_allow_html=True,
+            )
+    
+            service_desc = st.text_input("Treatment", value=chosen_booking.get("issue") or "General Consultation")
+            
+            col_b1, col_b2, col_b3 = st.columns(3)
+            with col_b1:
+                gross_amt = st.number_input("Consultation Fee (USD)", min_value=0.0, value=150.0, step=10.0)
+            with col_b2:
+                discount_pct = st.number_input("Discount (%)", min_value=0.0, max_value=100.0, value=10.0, step=5.0)
+            with col_b3:
+                pay_status = st.selectbox("Payment Status", options=["PAID IN FULL", "PARTIAL PAID", "INSURANCE CLAIM", "PENDING"])
+    
+            patient_email_opt = st.text_input("Patient Email", placeholder="patient@gmail.com")
+            discount_val = round((gross_amt * discount_pct) / 100.0, 2)
+            net_payable = round(gross_amt - discount_val, 2)
+            st.markdown(
+                f"""
+                <div style="background:#FAF9F6;border:1px solid rgba(197,160,89,0.45);border-radius:12px;padding:12px 16px;margin:8px 0 12px 0;display:flex;justify-content:space-between;align-items:center;">
+                    <span style="color:#475569;font-size:12px;font-weight:600;">Fee: ${gross_amt:,.2f} &nbsp;•&nbsp; Discount ({discount_pct}%): -${discount_val:,.2f}</span>
+                    <span style="color:#0F172A;font-size:15px;font-weight:700;">Total: ${net_payable:,.2f}</span>
                 </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        service_desc = st.text_input("Treatment", value=chosen_booking.get("issue") or "General Consultation")
-        
-        col_b1, col_b2, col_b3 = st.columns(3)
-        with col_b1:
-            gross_amt = st.number_input("Consultation Fee (USD)", min_value=0.0, value=150.0, step=10.0)
-        with col_b2:
-            discount_pct = st.number_input("Discount (%)", min_value=0.0, max_value=100.0, value=10.0, step=5.0)
-        with col_b3:
-            pay_status = st.selectbox("Payment Status", options=["PAID IN FULL", "PARTIAL PAID", "INSURANCE CLAIM", "PENDING"])
-
-        patient_email_opt = st.text_input("Patient Email", placeholder="patient@gmail.com")
-        discount_val = round((gross_amt * discount_pct) / 100.0, 2)
-        net_payable = round(gross_amt - discount_val, 2)
-        st.markdown(
-            f"""
-            <div style="background:#FAF9F6;border:1px solid rgba(197,160,89,0.45);border-radius:12px;padding:12px 16px;margin:8px 0 12px 0;display:flex;justify-content:space-between;align-items:center;">
-                <span style="color:#475569;font-size:12px;font-weight:600;">Fee: ${gross_amt:,.2f} &nbsp;•&nbsp; Discount ({discount_pct}%): -${discount_val:,.2f}</span>
-                <span style="color:#0F172A;font-size:15px;font-weight:700;">Total: ${net_payable:,.2f}</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        if st.button("✦  Generate & Dispatch Patient Invoice", use_container_width=True):
-        
-                bill_record = {
-                    "bill_id": f"INV-{uuid.uuid4().hex[:6].upper()}",
-                    "booking_id": chosen_booking["booking_id"],
-                    "shop_id": manage_shop_id,
-                    "patient_name": chosen_booking["name"],
-                    "service": service_desc,
-                    "subtotal": gross_amt,
-                    "discount_pct": discount_pct,
-                    "discount": discount_val,
-                    "final_total": net_payable,
-                    "status": pay_status,
-                    "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                }
-                bills_db.append(bill_record)
-                save_json_file(BILLS_FILE, bills_db)
-
-                bill_pdf = create_official_pdf(chosen_booking, bill_info=bill_record)
-                st.session_state.manager_bill_pdf = bill_pdf
-                st.session_state.manager_bill_name = f"PatientBill_{chosen_booking.get('token_no', 'TKN')}_{bill_record['bill_id']}.pdf"
-
-                mail_res = dispatch_master_emails(
-                    subject=f"Patient Clinic Bill [{chosen_booking.get('token_no', 'TKN')}] - {chosen_booking['name']} (${net_payable:,.2f})",
-                    body_text=(
-                        f"OFFICIAL CLINIC PATIENT RECEIPT\n"
-                        f"Clinic: {chosen_booking['shop_name']} ({manage_shop_id})\n"
-                        f"Token: {chosen_booking.get('token_no', 'TKN')} | Patient: {chosen_booking['name']}\n"
-                        f"Service: {service_desc}\n"
-                        f"Fee: ${gross_amt:,.2f} | Discount ({discount_pct}%): -${discount_val:,.2f}\n"
-                        f"Final Payable: ${net_payable:,.2f} [{pay_status}]\n"
-                    ),
-                    pdf_bytes=bill_pdf,
-                    pdf_filename=st.session_state.manager_bill_name,
-                    shop_id=manage_shop_id,
-                    extra_to=patient_email_opt,
-                )
-                st.success(f"✅ Patient Bill Saved & Sent! {mail_res}")
-
-                if st.session_state.get("manager_bill_pdf"):
-                    st.download_button(
-                        label="⬇️ Download Patient Final Bill PDF",
-                        data=st.session_state.manager_bill_pdf,
-                        file_name=st.session_state.manager_bill_name,
-                        mime="application/pdf",
-                        use_container_width=True,
+                """,
+                unsafe_allow_html=True,
+            )
+    
+            if st.button("✦  Generate & Dispatch Patient Invoice", use_container_width=True):
+            
+                    bill_record = {
+                        "bill_id": f"INV-{uuid.uuid4().hex[:6].upper()}",
+                        "booking_id": chosen_booking["booking_id"],
+                        "shop_id": manage_shop_id,
+                        "patient_name": chosen_booking["name"],
+                        "service": service_desc,
+                        "subtotal": gross_amt,
+                        "discount_pct": discount_pct,
+                        "discount": discount_val,
+                        "final_total": net_payable,
+                        "status": pay_status,
+                        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    }
+                    bills_db.append(bill_record)
+                    save_json_file(BILLS_FILE, bills_db)
+    
+                    bill_pdf = create_official_pdf(chosen_booking, bill_info=bill_record)
+                    st.session_state.manager_bill_pdf = bill_pdf
+                    st.session_state.manager_bill_name = f"PatientBill_{chosen_booking.get('token_no', 'TKN')}_{bill_record['bill_id']}.pdf"
+    
+                    mail_res = dispatch_master_emails(
+                        subject=f"Patient Clinic Bill [{chosen_booking.get('token_no', 'TKN')}] - {chosen_booking['name']} (${net_payable:,.2f})",
+                        body_text=(
+                            f"OFFICIAL CLINIC PATIENT RECEIPT\n"
+                            f"Clinic: {chosen_booking['shop_name']} ({manage_shop_id})\n"
+                            f"Token: {chosen_booking.get('token_no', 'TKN')} | Patient: {chosen_booking['name']}\n"
+                            f"Service: {service_desc}\n"
+                            f"Fee: ${gross_amt:,.2f} | Discount ({discount_pct}%): -${discount_val:,.2f}\n"
+                            f"Final Payable: ${net_payable:,.2f} [{pay_status}]\n"
+                        ),
+                        pdf_bytes=bill_pdf,
+                        pdf_filename=st.session_state.manager_bill_name,
+                        shop_id=manage_shop_id,
+                        extra_to=patient_email_opt,
                     )
+                    st.success(f"✅ Patient Bill Saved & Sent! {mail_res}")
+    
+                    if st.session_state.get("manager_bill_pdf"):
+                        st.download_button(
+                            label="⬇️ Download Patient Final Bill PDF",
+                            data=st.session_state.manager_bill_pdf,
+                            file_name=st.session_state.manager_bill_name,
+                            mime="application/pdf",
+                            use_container_width=True,
+                        )
         else:
             st.info("No patient tokens booked in this clinic yet.")
             # SECTION B: SUPER MANAGER ONLY (Individual Setup & Single / All-Shop Monthly Billing)
