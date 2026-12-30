@@ -1327,27 +1327,38 @@ if portal_mode in {"manager", "doctor"}:
                     st.info(f"Target: **{_cur_cname} (ID: {manage_shop_id})** only.")
     
                 if st.button("✦ Permanently Delete Matching Bookings", key="super_rst_btn", use_container_width=True):
-                    if _rst_scope == "ALL Clinics (Entire Platform)":
-                        bookings_db.clear()
-                    elif _rst_scope == "Clinic Range (e.g., 1 to 10)":
-                        _lo, _hi = min(_r_start, _r_end), max(_r_start, _r_end)
-                        _keep = [
-                            b for b in bookings_db
-                            if not (str(b.get("shop_id", b.get("clinic_id", ""))).isdigit()
-                                    and _lo <= int(str(b.get("shop_id", b.get("clinic_id", "")))) <= _hi)
-                        ]
-                        bookings_db[:] = _keep
-                    else:
-                        _keep = [
-                            b for b in bookings_db
-                            if str(b.get("shop_id", b.get("clinic_id", ""))) != str(manage_shop_id)
-                        ]
-                        bookings_db[:] = _keep
-                    import json as _js_bk
-                    with open("bookings.json", "w", encoding="utf-8") as _fbk:
-                        _js_bk.dump(bookings_db, _fbk, indent=2)
-                    st.success("✦ Matching bookings permanently cleared!")
-                    st.rerun()
+                    _tgt_norm = str(manage_shop_id).strip().lower().replace("shop", "").replace("_", "").strip()
+                _tgt_name = str(_cur_cname).strip().lower()
+                if _rst_scope == "ALL Clinics (Entire Platform)":
+                    bookings_db.clear()
+                elif _rst_scope == "Clinic Range (e.g., 1 to 10)":
+                    _lo, _hi = min(r_start, r_end), max(r_start, r_end)
+                    _keep = []
+                    for b in bookings_db:
+                        _bid = str(b.get("shop_id", b.get("clinic_id", ""))).lower().replace("shop", "").replace("_", "").strip()
+                        if not (_bid.isdigit() and _lo <= int(_bid) <= _hi):
+                            _keep.append(b)
+                    bookings_db[:] = _keep
+                else:
+                    _keep = []
+                    for b in bookings_db:
+                        _raw_id = str(b.get("shop_id", b.get("clinic_id", ""))).strip().lower()
+                        _clean_id = _raw_id.replace("shop", "").replace("_", "").strip()
+                        _b_name = str(b.get("shop_name", b.get("clinic_name", ""))).strip().lower()
+                        if _raw_id == str(manage_shop_id).strip().lower() or (_tgt_norm and _clean_id == _tgt_norm) or (_tgt_name and _b_name == _tgt_name):
+                            continue
+                        _keep.append(b)
+                    bookings_db[:] = _keep
+                import json as _js_bk
+                for _fn in ["bookings.json", "bookings_db.json", "clinic_bookings.json"]:
+                    if os.path.exists(_fn):
+                        with open(_fn, "w", encoding="utf-8") as _fbk:
+                            _js_bk.dump(bookings_db, _fbk, indent=2)
+                if "save_bookings" in globals() and callable(globals()["save_bookings"]):
+                    globals()["save_bookings"](bookings_db)
+                st.success("Matching bookings permanently cleared!")
+                st.rerun()
+                
                 
                     
                     
