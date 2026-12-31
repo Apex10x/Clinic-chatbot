@@ -1233,9 +1233,19 @@ if portal_mode in {"manager", "doctor"}:
                         if st.button("✦  Send Follow-Up + Pay Link", key=f"tp_send_{manage_shop_id}_{_idx_tp}", use_container_width=True):
                             _c_name_tp = shops_db[manage_shop_id].get("name", "Our Clinic")
                             _plink = _tp_item.get("pay_url") or f"https://clinic-concierge.com{urllib.parse.quote(_c_name_tp)}"
+                            _p_name = str(_tp_item.get("patient", "Valued Patient")).strip().title()
+                            _t_name = str(_tp_item.get("treatment", "Treatment Plan")).strip().title()
+                            try:
+                                _q_val = f"${float(str(_tp_item.get('value', '0')).replace('$', '').replace(',', '')):,.0f}"
+                            except Exception:
+                                _q_val = f"${_tp_item.get('value', '')}"
                             _fu_msg = (
-                                f"Hi {_tp_item.get('patient')}, following up from {_c_name_tp} regarding your {_tp_item.get('treatment')} plan ({_tp_item.get('amount')}). "
-                                f"We reserved priority scheduling for you this week — lock in your treatment slot here: {_plink}"
+                                f"Dear {_p_name},\n\n"
+                                f"Greetings from {_c_name_tp}. We are following up regarding your recommended {_t_name} ({_q_val}).\n\n"
+                                f"We have reserved priority scheduling for you this week. Kindly confirm your treatment slot and deposit here:\n"
+                                f"{_plink}\n\n"
+                                f"Warm regards,\n"
+                                f"Patient Concierge Team — {_c_name_tp}"
                             )
                             _ct_val = _tp_item.get("contact", "")
                             if "@" in _ct_val:
