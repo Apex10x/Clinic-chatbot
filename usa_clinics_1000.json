@@ -47,7 +47,14 @@
         "created_at": "2026-12-31",
         "status": "Follow-Up Sent (Dec 31)"
       }
-    ]
+    ],
+    "schedule_mode": "12-Hour (09:00 AM - 09:00 PM)",
+    "emergency_hold_hr": [
+      "02:00 AM",
+      "03:00 AM"
+    ],
+    "max_lookahead_days": 3,
+    "clinic_tz": "US Eastern (New York / Miami)"
   },
   "Shop 2": {
     "shop_no": 2,
