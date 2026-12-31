@@ -2255,7 +2255,7 @@ def send_missed_call_sms(caller_phone: str, shop_id: str, base_app_url: str = ""
         return False, "Twilio credentials pending"
     clinic_slug = urllib.parse.quote(shop_cfg.get("name", "Clinic"))
     link = f"{base_app_url.rstrip('/')}/?clinic={clinic_slug}" if base_app_url else f"?clinic={clinic_slug}"
-    tpl = "Your Twilio verification code is: 123456"
+    tpl = shop_cfg.get("missed_call_tpl") or f"Hi! Sorry we missed your call at {shop_cfg.get('name', 'our clinic')}. Book instantly here: {link}"
     body_txt = tpl.replace("{booking_link}", link)
     try:
         import base64
