@@ -27,7 +27,7 @@
         "amount": "3899",
         "pay_url": "https://wise.com",
         "created_at": "2026-12-31",
-        "status": "Pending (3-Day Auto-Follow-Up)"
+        "status": "Follow-Up Sent (Dec 31)"
       }
     ]
   },
