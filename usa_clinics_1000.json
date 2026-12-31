@@ -49,10 +49,7 @@
       }
     ],
     "schedule_mode": "8-Hour (09:00 AM - 05:00 PM)",
-    "emergency_hold_hr": [
-      "02:00 AM",
-      "03:00 AM"
-    ],
+    "emergency_hold_hr": [],
     "max_lookahead_days": 3,
     "clinic_tz": "US Eastern (New York / Miami)"
   },
