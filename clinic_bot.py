@@ -1859,64 +1859,84 @@ else:
         st.markdown(
             f"""
             <style>
-            [data-testid="stDownloadButton"] button,
             [data-testid="stLinkButton"] a {{
-                background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
-                color: #F8FAFC !important;
-                border: 1px solid rgba(197, 160, 89, 0.55) !important;
-                border-radius: 12px !important;
+                background: #FFFFFF !important;
+                color: #0F172A !important;
+                border: 1.5px solid #FFFFFF !important;
+                border-radius: 14px !important;
+                padding: 12px 18px !important;
+                font-weight: 600 !important;
+                box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07) !important;
+                position: relative !important;
+            }}
+            [data-testid="stLinkButton"] a::before {{
+                content: "31";
+                position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+                background: #0F172A; color: #F8DF8B; font-size: 11px; font-weight: 700;
+                padding: 5px 7px; border-radius: 7px; border-top: 3px solid #D4AF37;
+                line-height: 1; letter-spacing: 0.3px;
+            }}
+            [data-testid="stDownloadButton"] button {{
+                background: #FFFFFF !important;
+                color: #0F172A !important;
+                border: 1.5px solid #FFFFFF !important;
+                border-radius: 14px !important;
                 padding: 13px 18px !important;
-                font-weight: 500 !important;
-                letter-spacing: 0.4px !important;
-                box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14) !important;
+                box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07) !important;
             }}
             [data-testid="stDownloadButton"] button p,
             [data-testid="stLinkButton"] a p {{
-                color: #F3E5AB !important;
-                font-size: 13.5px !important;
-                letter-spacing: 0.5px !important;
+                color: #0F172A !important;
+                font-size: 14px !important;
+                font-weight: 600 !important;
+                letter-spacing: 0.2px !important;
+            }}
+            [data-testid="stChatInput"] textarea {{
+                min-height: 54px !important;
+                padding-top: 10px !important;
+                padding-bottom: 10px !important;
+                line-height: 1.4 !important;
             }}
             </style>
-            <div style="background-image:linear-gradient(180deg, rgba(15,23,42,0.42) 0%, rgba(15,23,42,0.78) 100%), url('{hospital_img_url}');background-size:cover;background-position:center;border-radius:16px;padding:22px 22px;margin:8px 0 12px 0;box-shadow:0 12px 28px rgba(15,23,42,0.14);">
-                <div style="color:#E2C07D;font-size:10px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:8px;">OFFICIAL MEDICAL PASS READY &nbsp;•&nbsp; {tkn_label}</div>
-                <div style="font-family:'Playfair Display',Georgia,serif;color:#FFFFFF;font-size:23px;font-weight:600;line-height:1.25;">{current_shop['name']} —<br>Appointment Slip</div>
+            <div style="background-image:linear-gradient(180deg, rgba(15,23,42,0.48), rgba(15,23,42,0.84)), url('https://unsplash.com'); background-size:cover; background-position:center; padding:18px 20px; border-radius:16px; border:1.5px solid #FFFFFF; box-shadow:0 8px 24px rgba(15,23,42,0.12); margin-bottom:10px;">
+                <div style="color:#E2C07D;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">OFFICIAL MEDICAL PASS READY • {tkn_label}</div>
+                <div style="font-family:'Playfair Display',Georgia,serif;color:#FFFFFF;font-size:21px;font-weight:600;margin-top:4px;text-shadow:0 2px 10px rgba(0,0,0,0.4);">{current_shop['name']} — Appointment Slip</div>
             </div>
             """,
-            unsafe_allow_html=True,
+            unsafe_allow_html=True
         )
         st.download_button(
-            label="✦  Download Appointment PDF",
+            label="Download Appointment PDF",
             data=st.session_state.latest_pdf,
             file_name=f"Appointment_{tkn_label}.pdf",
             mime="application/pdf",
             use_container_width=True,
         )
-        st.markdown(
-            f"""
-            <div style="background:linear-gradient(135deg,#FCFBF8 0%,#F7F4EC 100%);border:1px solid rgba(197,160,89,0.5);border-radius:12px;padding:12px 16px;margin:8px 0;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                    <div style="display:flex;align-items:center;gap:6px;color:#0F172A;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#15803D"/><path d="M8 12.3L10.7 15L16.5 9.2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        <span>CLINICAL PASS VERIFIED</span>
+                st.markdown(
+                    f"""
+                    <div style="background:linear-gradient(135deg,#FCFBF8 0%,#F7F4EC 100%);border:1.5px solid #FFFFFF;border-radius:14px;padding:12px 16px;margin-top:8px;margin-bottom:8px;box-shadow:0 6px 20px rgba(15,23,42,0.06);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                            <div style="display:flex;align-items:center;gap:6px;color:#0F172A;font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#15803D"/><path d="M8 12.5L10.5 15L16 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                <span>CLINICAL PASS VERIFIED</span>
+                            </div>
+                            <span style="background:#0F172A;color:#FFFFFF;border:1px solid #FFFFFF;font-size:10.5px;font-weight:700;letter-spacing:1px;padding:4px 11px;border-radius:999px;">MRN • {tkn_label}</span>
+                        </div>
+                        <div style="color:#64748B;font-size:11.5px;font-weight:500;letter-spacing:0.2px;border-top:1px solid rgba(15,23,42,0.06);padding-top:6px;margin-top:4px;">256-Bit TLS Encrypted • Private Concierge</div>
                     </div>
-                    <span style="background:#0F172A;color:#F3E5AB;border:1px solid rgba(197,160,89,0.5);border-radius:6px;padding:3px 10px;font-size:10px;font-weight:700;letter-spacing:1px;">MRN • {tkn_label.replace('TKN-','MD-')}</span>
-                </div>
-                <div style="color:#64748B;font-size:11.5px;font-weight:500;letter-spacing:0.3px;">256-Bit TLS Encrypted &nbsp;•&nbsp; Private Concierge</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        
-        import urllib.parse
-        _gcal_title = urllib.parse.quote(f"Appointment at {current_shop['name']} ({tkn_label})")
-        _gcal_details = urllib.parse.quote(f"Specialist: {st.session_state.patient_data.get('doctor', 'Specialist')} | Token: {tkn_label} | Patient: {st.session_state.patient_data.get('name', '')}")
-        _gcal_loc = urllib.parse.quote(current_shop.get("address", ""))
-        _gcal_scheme = "https" + "://"
-        _gcal_domain = "calendar." + "google.com"
-        _gcal_route = "/calendar" + "/render"
-        _gcal_query = f"?action=TEMPLATE&text={_gcal_title}&details={_gcal_details}&location={_gcal_loc}"
-        _gcal_url = _gcal_scheme + _gcal_domain + _gcal_route + _gcal_query
-        st.link_button("✦  Add to Google Calendar", _gcal_url, use_container_width=True)
+                    """,
+                    unsafe_allow_html=True
+                )
+                import urllib.parse
+                _gcal_title = urllib.parse.quote(f"Appointment at {current_shop['name']} ({tkn_label})")
+                _gcal_details = urllib.parse.quote(f"Specialist: {st.session_state.patient_data.get('service','Consultation')} | Token: {tkn_label}")
+                _gcal_loc = urllib.parse.quote(current_shop.get("address", ""))
+                _gcal_scheme = "https" + "://"
+                _gcal_domain = "calendar." + "google.com"
+                _gcal_route = "/calendar" + "/render"
+                _gcal_query = f"?action=TEMPLATE&text={_gcal_title}&details={_gcal_details}&location={_gcal_loc}"
+                _gcal_url = _gcal_scheme + _gcal_domain + _gcal_route + _gcal_query
+                st.link_button("Add to Google Calendar", _gcal_url, use_container_width=True)
                 
         
     import re as _re_slots
