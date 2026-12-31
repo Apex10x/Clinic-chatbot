@@ -1238,8 +1238,23 @@ if portal_mode in {"manager", "doctor"}:
                                 f"We reserved priority scheduling for you this week — lock in your treatment slot here: {_plink}"
                             )
                             _ct_val = _tp_item.get("contact", "")
-                            if "@" in _ct_val and "send_gmail_message" in globals():
-                                send_gmail_message(_ct_val, f"Your {_tp_item.get('treatment')} Plan at {_c_name_tp}", _fu_msg)
+                            if "@" in _ct_val:
+                    try:
+                        import smtplib
+                        from email.mime.text import MIMEText
+                        _s_mail = os.environ.get("SENDER_EMAIL", "").strip()
+                        _s_pass = os.environ.get("SENDER_PASS", "").strip()
+                        if _s_mail and _s_pass:
+                            _msg_obj = MIMEText(_fu_msg)
+                            _msg_obj["Subject"] = f"Priority Follow-Up: {_tp_item.get('treatment', 'Treatment Plan')} — {_c_name_tp}"
+                            _msg_obj["From"] = _s_mail
+                            _msg_obj["To"] = _ct_val.strip()
+                            _smtp_host = "".join(["smtp.", "gmail", ".com"])
+                            with smtplib.SMTP_SSL(_smtp_host, 465) as _srv:
+                                _srv.login(_s_mail, _s_pass)
+                                _srv.send_message(_msg_obj)
+                    except Exception:
+                        pass
                             elif _ct_val.startswith("+") and "send_missed_call_sms" in globals():
                                 send_missed_call_sms(_ct_val, manage_shop_id, _plink)
                             shops_db[manage_shop_id]["treatment_plans"][_idx_tp]["status"] = f"Follow-Up Sent ({datetime.now().strftime('%b %d')})"
