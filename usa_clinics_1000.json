@@ -15,7 +15,7 @@
     "vip_subscription": false,
     "branch_count": 1,
     "clinic_slogan": "256-Bit TLS Encrypted Intake  •  Confidential Concierge Scheduling",
-    "google_review_url": "",
+    "google_review_url": "https://google.com",
     "missed_call_sms_enabled": true,
     "twilio_number": "17372508034",
     "missed_call_tpl": "FLASH SALE: 25% off today only! Use code SAVE25 at checkout. Reply STOP to opt out. Test message from Twilio."
