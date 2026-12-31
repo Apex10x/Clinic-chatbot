@@ -18,7 +18,7 @@
     "google_review_url": "",
     "missed_call_sms_enabled": true,
     "twilio_number": "17372508034",
-    "missed_call_tpl": "Hi! Sorry we missed your call at Aurelia Medical. Book your priority appointment in 30 seconds here: {https://clinic-chatbot-xheq.onrender.com/}"
+    "missed_call_tpl": "FLASH SALE: 25% off today only! Use code SAVE25 at checkout. Reply STOP to opt out. Test message from Twilio."
   },
   "Shop 2": {
     "shop_no": 2,
