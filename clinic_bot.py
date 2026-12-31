@@ -1215,7 +1215,7 @@ if portal_mode in {"manager", "doctor"}:
                         "created_at": datetime.now().strftime("%Y-%m-%d"),
                         "status": "Pending (3-Day Auto-Follow-Up)"
                     })
-                    save_shops(shops_db)
+                    save_json_file(SHOPS_FILE, shops_db)
                     st.success(f"✦ Added {_tp_name.strip()} ({_tp_proc.strip()}) — 3-Day Follow-Up Closer armed.")
         _saved_tps = shops_db[manage_shop_id].get("treatment_plans", [])
         if _saved_tps:
@@ -1243,7 +1243,7 @@ if portal_mode in {"manager", "doctor"}:
                             elif _ct_val.startswith("+") and "send_missed_call_sms" in globals():
                                 send_missed_call_sms(_ct_val, manage_shop_id, _plink)
                             shops_db[manage_shop_id]["treatment_plans"][_idx_tp]["status"] = f"Follow-Up Sent ({datetime.now().strftime('%b %d')})"
-                            save_shops(shops_db)
+                            save_json_file(SHOPS_FILE, shops_db)
                             st.success(f"✦ Follow-Up + Payment Link dispatched to {_tp_item.get('patient')}!")
                             
                     
