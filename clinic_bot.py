@@ -2186,9 +2186,10 @@ else:
 
                 def _is_clinic_open_mins(total_m):
                         _sm = str(shops_db[selected_shop_id].get("schedule_mode", "12-Hour (09:00 AM - 09:00 PM)"))
-                        _em = str(shops_db[selected_shop_id].get("emergency_hold_hr", "None"))
-                        if _em != "None":
-                            _em_m = _parse_slot_mins(_em)
+                        _em_raw = shops_db[selected_shop_id].get("emergency_hold_hr", [])
+                        _em_list = _em_raw if isinstance(_em_raw, list) else ([_em_raw] if (_em_raw and _em_raw != "None") else [])
+                        for _em_item in _em_list:
+                            _em_m = _parse_slot_mins(str(_em_item))
                             if _em_m != -1 and _em_m <= total_m < _em_m + 60:
                                 return False
                         if "8-Hour" in _sm:
