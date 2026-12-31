@@ -28,15 +28,6 @@
         "pay_url": "https://wise.com",
         "created_at": "2026-12-31",
         "status": "Follow-Up Sent (Dec 31)"
-      },
-      {
-        "patient": "john",
-        "contact": "bhaiamitbhai452@gmail.com",
-        "treatment": "cavity",
-        "amount": "3899",
-        "pay_url": "https://wise.com",
-        "created_at": "2026-12-31",
-        "status": "Pending (3-Day Auto-Follow-Up)"
       }
     ]
   },
