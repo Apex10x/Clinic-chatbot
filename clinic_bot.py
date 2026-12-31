@@ -2250,7 +2250,7 @@ def send_missed_call_sms(caller_phone: str, shop_id: str, base_app_url: str = ""
         return False, "Disabled for this clinic"
     sid = os.environ.get("TWILIO_SID", "")
     tok = os.environ.get("TWILIO_TOKEN", "")
-    from_num = shop_cfg.get("twilio_number", "") or os.environ.get("TWILIO_PHONE", "")
+    from_num = (os.environ.get("TWILIO_PHONE", "") or shop_cfg.get("twilio_number", "")).strip()
     if not sid or not tok or not from_num:
         return False, "Twilio credentials pending"
     clinic_slug = urllib.parse.quote(shop_cfg.get("name", "Clinic"))
@@ -2269,6 +2269,8 @@ def send_missed_call_sms(caller_phone: str, shop_id: str, base_app_url: str = ""
         )
         urllib.request.urlopen(req, timeout=8)
         return True, body_txt
+    except urllib.error.HTTPError as he:
+        return False, he.read().decode("utf-8", errors="ignore")
     except Exception as e:
         return False, str(e)
 
