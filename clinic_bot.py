@@ -519,6 +519,8 @@ bookings_db = load_json_file(BOOKINGS_FILE, [])
 bills_db = load_json_file(BILLS_FILE, [])
 extra_emails_db = load_json_file(EMAIL_LIST_FILE, [])
 sender_pool_db = load_json_file(SENDER_POOL_FILE, [])
+EMERGENCY_FILE = "emergency_hours.json"
+emergency_db = load_json_file(EMERGENCY_FILE, {})
 
 # ---------------------------------------------------------
 # 3. Luxury PDF Appointment, Token & Invoice Generator
@@ -1321,6 +1323,8 @@ if portal_mode in {"manager", "doctor"}:
             shops_db[manage_shop_id]["max_lookahead_days"] = int(_win_days)
             shops_db[manage_shop_id]["clinic_tz"] = _sel_tz
             save_json_file(SHOPS_FILE, shops_db)
+            emergency_db[str(manage_shop_id)] = _sel_hold
+            save_json_file(EMERGENCY_FILE, emergency_db)
         
             st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d")
         from tax_report_helper import render_eom_tax_report
