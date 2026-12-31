@@ -1993,8 +1993,8 @@ else:
                 _embedded_time = ""
                 if _m_rel:
                     _w = _m_rel.group(1).replace(" ", "")
+                    _off = 0 if _w in ("today", "day1") else (1 if _w in ("tomorrow", "tommorrow", "day2") else 2)
                     _day_label = (datetime.now() + timedelta(days=_off)).strftime("%b %d, %Y")
-                    _day_label = (datetime.datetime.now() + datetime.timedelta(days=_off)).strftime("%b %d, %Y")
                     _rest = _m_rel.group(2).strip()
             
                     if _rest:
