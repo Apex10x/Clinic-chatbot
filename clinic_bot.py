@@ -1320,8 +1320,7 @@ if portal_mode in {"manager", "doctor"}:
             shops_db[manage_shop_id]["emergency_hold_hr"] = _sel_hold
             shops_db[manage_shop_id]["max_lookahead_days"] = int(_win_days)
             shops_db[manage_shop_id]["clinic_tz"] = _sel_tz
-            import json as _js_sv
-            with open("shops.json", "w", encoding="utf-8") as _f_sv: _js_sv.dump(shops_db, _f_sv, indent=2)
+            save_json_file(SHOPS_FILE, shops_db)
         
             st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d")
         from tax_report_helper import render_eom_tax_report
