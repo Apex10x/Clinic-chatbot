@@ -1168,7 +1168,7 @@ if portal_mode in {"manager", "doctor"}:
                 shops_db[manage_shop_id]["missed_call_sms_enabled"] = bool(_mc_on)
                 shops_db[manage_shop_id]["twilio_number"] = _mc_num.strip()
                 shops_db[manage_shop_id]["missed_call_tpl"] = _mc_tpl.strip()
-                save_shops(shops_db)
+                save_json_file(SHOPS_FILE, shops_db)
                 st.success("✦ AI Missed-Call Text-Back settings saved.")
         with _mc_b2:
             if st.button("✦  Simulate 5s Missed-Call SMS", key=f"sim_mc_{manage_shop_id}", use_container_width=True):
@@ -1183,7 +1183,7 @@ if portal_mode in {"manager", "doctor"}:
             st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
             if st.button("✦  Save Review Link", key=f"save_gr_{manage_shop_id}", use_container_width=True):
                 shops_db[manage_shop_id]["google_review_url"] = _gr_url.strip()
-                save_shops(shops_db)
+                save_json_file(SHOPS_FILE, shops_db)
                 st.success("✦ Smart Google Review Shield URL saved.")
         _shield_link = f"?review=1&clinic={urllib.parse.quote(shops_db[manage_shop_id].get('name', 'Clinic'))}"
         st.caption(f"✦ Patient Smart Rating Link (Add to SMS/Email): `{_shield_link}`")
