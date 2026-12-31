@@ -2293,30 +2293,59 @@ if st.query_params.get("review") == "1":
     _rev_shop = shops_db.get(_rev_sid, {})
     _rev_cname = _rev_shop.get("name", "Our Clinic")
     _g_link = _rev_shop.get("google_review_url", "").strip()
-    st.markdown("---")
-    st.markdown(f"### ✦ Rate Your Experience at {_rev_cname}")
-    _stars = st.radio("How was your visit today?", ["★★★★★ (5 - Excellent)", "★★★★☆ (4 - Good)", "★★★☆☆ (3 - Average)", "★★☆☆☆ (2 - Poor)", "★☆☆☆☆ (1 - Very Poor)"], index=0, key="pub_rev_stars")
+    st.markdown(f"""
+    <style>
+      .stChatMessage, [data-testid="stChatInput"], [data-testid="stBottom"] {{ display: none !important; }}
+      .vip-rev-card {{
+        max-width: 540px; margin: 18px auto 14px auto; padding: 28px 26px;
+        background: linear-gradient(180deg, #FFFFFF 0%, #FBF8F3 100%);
+        border: 1.5px solid #D4AF37; border-radius: 20px;
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08); text-align: center;
+      }}
+      .vip-rev-badge {{
+        display: inline-block; padding: 5px 14px; border-radius: 999px;
+        background: #F4EFE6; color: #8A6D2F; font-size: 11px;
+        font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+      }}
+      .vip-rev-title {{
+        margin: 12px 0 6px 0; font-size: 24px; font-weight: 700; color: #0F172A;
+      }}
+      .vip-rev-sub {{
+        margin: 0; font-size: 14px; color: #64748B; line-height: 1.5;
+      }}
+    </style>
+    <div class="vip-rev-card">
+      <div class="vip-rev-badge">✦ Official Patient Experience</div>
+      <div class="vip-rev-title">{_rev_cname}</div>
+      <p class="vip-rev-sub">Your feedback helps us deliver world-class private care. How was your visit today?</p>
+    </div>
+    """, unsafe_allow_html=True)
+    _stars = st.radio(
+        "Select Your Rating",
+        ["★★★★★ (5 - Excellent)", "★★★★☆ (4 - Good)", "★★★☆☆ (3 - Average)", "★★☆☆☆ (2 - Poor)", "★☆☆☆☆ (1 - Very Poor)"],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
     _star_num = _stars.count("★")
     if _star_num >= 4:
-        st.success("✦ Thank you! We are thrilled you had a great experience.")
+        st.success("✦ Thank you! We are delighted you had a 5-star experience with our care team.")
         if _g_link:
-            st.link_button("✦  Post Your 5-Star Review on Google", _g_link, use_container_width=True)
+            st.link_button("✦ Post Your 5-Star Review on Google →", _g_link, use_container_width=True, type="primary")
         else:
             st.info("✦ Google Review link will appear here once configured by the clinic.")
     else:
-        st.warning("✦ We are sorry we didn't meet your expectations. Please share your feedback privately with our Medical Director below so we can make it right:")
-        _p_name = st.text_input("Your Name (Optional)", key="priv_rev_name")
-        _p_msg = st.text_area("How can we improve?", key="priv_rev_msg")
-        if st.button("✦  Send Private Feedback to Management", key="priv_rev_btn", use_container_width=True):
+        st.warning("✦ We value your privacy and care. Please share how we can make things right directly with our Executive Director:")
+        _p_name = st.text_input("Your Full Name (Optional)", key="priv_rev_name")
+        _p_msg = st.text_area("Private Feedback for Clinic Management", key="priv_rev_msg")
+        if st.button("✦ Send Confidential Feedback to Management", key="priv_rev_btn", use_container_width=True, type="primary"):
             if _p_msg.strip():
                 _clist = shops_db[_rev_sid].setdefault("private_complaints", [])
                 _clist.append({
                     "stars": _star_num,
-                    "patient": _p_name.strip() or "Anonymous Patient",
-                    "feedback": _p_msg.strip(),
-                    "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                    "name": _p_name.strip() or "Anonymous Patient",
+                    "message": _p_msg.strip(),
+                    "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
                 })
-                save_shops(shops_db)
-                st.success("✦ Your private feedback has been sent directly to our clinic director.")
+                save_json_file(SHOPS_FILE, shops_db)
+                st.success("✦ Thank you. Your confidential feedback has been sent directly to the Clinic Director.")
                 
-    
