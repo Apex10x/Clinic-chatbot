@@ -2291,61 +2291,112 @@ if st.query_params.get("review") == "1":
             _rev_sid = _k_id
             break
     _rev_shop = shops_db.get(_rev_sid, {})
-    _rev_cname = _rev_shop.get("name", "Our Clinic")
+    _rev_cname = _rev_shop.get("name", "Aurelia Medical")
     _g_link = _rev_shop.get("google_review_url", "").strip()
+    if "vip_star_rating" not in st.session_state:
+        st.session_state["vip_star_rating"] = 5
+
     st.markdown(f"""
     <style>
       .stChatMessage, [data-testid="stChatInput"], [data-testid="stBottom"] {{ display: none !important; }}
-      .vip-rev-card {{
-        max-width: 540px; margin: 18px auto 14px auto; padding: 28px 26px;
-        background: linear-gradient(180deg, #FFFFFF 0%, #FBF8F3 100%);
-        border: 1.5px solid #D4AF37; border-radius: 20px;
-        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08); text-align: center;
+      .million-card {{
+        max-width: 600px; margin: 14px auto 18px auto; padding: 34px 30px;
+        background: linear-gradient(145deg, #FFFFFF 0%, #FAF7F0 100%);
+        border: 1.5px solid #D4AF37; border-radius: 24px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255,255,255,0.9);
+        text-align: center;
       }}
-      .vip-rev-badge {{
-        display: inline-block; padding: 5px 14px; border-radius: 999px;
-        background: #F4EFE6; color: #8A6D2F; font-size: 11px;
-        font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+      .million-crown {{
+        display: inline-block; padding: 6px 16px; border-radius: 999px;
+        background: #0F172A; color: #F3D06B; font-size: 11px;
+        font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
       }}
-      .vip-rev-title {{
-        margin: 12px 0 6px 0; font-size: 24px; font-weight: 700; color: #0F172A;
+      .million-title {{
+        margin: 14px 0 8px 0; font-family: Georgia, serif; font-size: 28px;
+        font-weight: 700; color: #0F172A; letter-spacing: 0.3px;
       }}
-      .vip-rev-sub {{
-        margin: 0; font-size: 14px; color: #64748B; line-height: 1.5;
+      .million-divider {{
+        width: 64px; height: 2px; background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+        margin: 12px auto 14px auto;
+      }}
+      .million-sub {{
+        margin: 0 auto; max-width: 460px; font-size: 15px; color: #475569; line-height: 1.6;
+      }}
+      .gold-stars-display {{
+        font-size: 38px; letter-spacing: 8px; margin: 18px 0 6px 0;
+        color: #EAB308; text-shadow: 0 4px 14px rgba(234, 179, 8, 0.35);
+      }}
+      .gold-rating-label {{
+        font-size: 12px; font-weight: 700; letter-spacing: 1.6px;
+        color: #8A6D2F; text-transform: uppercase;
+      }}
+      div[data-testid="stLinkButton"] a {{
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
+        color: #F8DF8B !important; border: 1.5px solid #D4AF37 !important;
+        border-radius: 14px !important; padding: 14px 24px !important;
+        font-size: 16px !important; font-weight: 700 !important;
+        letter-spacing: 0.6px !important; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22) !important;
+      }}
+      div[data-testid="stLinkButton"] a:hover {{
+        background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%) !important;
+        color: #FFFFFF !important; border-color: #F59E0B !important;
       }}
     </style>
-    <div class="vip-rev-card">
-      <div class="vip-rev-badge">✦ Official Patient Experience</div>
-      <div class="vip-rev-title">{_rev_cname}</div>
-      <p class="vip-rev-sub">Your feedback helps us deliver world-class private care. How was your visit today?</p>
+    """, unsafe_allow_html=True)
+
+    _cur_s = st.session_state["vip_star_rating"]
+    _star_visual = ("★" * _cur_s) + ("☆" * (5 - _cur_s))
+    _label_map = {
+        5: "5.0 / 5.0 — EXCEPTIONAL CONCIERGE CARE",
+        4: "4.0 / 5.0 — DISTINGUISHED EXPERIENCE",
+        3: "3.0 / 5.0 — STANDARD VISIT",
+        2: "2.0 / 5.0 — BELOW EXPECTATIONS",
+        1: "1.0 / 5.0 — IMMEDIATE EXECUTIVE ATTENTION",
+    }
+
+    st.markdown(f"""
+    <div class="million-card">
+      <div class="million-crown">✦ Private Patient Concierge</div>
+      <div class="million-title">{_rev_cname}</div>
+      <div class="million-divider"></div>
+      <p class="million-sub">Your health and experience define our legacy. Select your star rating below to share your private feedback.</p>
+      <div class="gold-stars-display">{_star_visual}</div>
+      <div class="gold-rating-label">{_label_map.get(_cur_s, "")}</div>
     </div>
     """, unsafe_allow_html=True)
-    _stars = st.radio(
-        "Select Your Rating",
-        ["★★★★★ (5 - Excellent)", "★★★★☆ (4 - Good)", "★★★☆☆ (3 - Average)", "★★☆☆☆ (2 - Poor)", "★☆☆☆☆ (1 - Very Poor)"],
-        horizontal=True,
-        label_visibility="collapsed",
-    )
-    _star_num = _stars.count("★")
-    if _star_num >= 4:
-        st.success("✦ Thank you! We are delighted you had a 5-star experience with our care team.")
+
+    _scols = st.columns(5)
+    for _idx in range(1, 6):
+        with _scols[_idx - 1]:
+            _btn_txt = f"★ {_idx} Star" if _idx == 1 else f"★ {_idx} Stars"
+            if st.button(_btn_txt, key=f"vip_s_{_idx}", use_container_width=True):
+                st.session_state["vip_star_rating"] = _idx
+                st.rerun()
+
+    if _cur_s >= 4:
+        st.markdown(
+            "<p style='text-align:center; color:#0F172A; font-size:15px; font-weight:600; margin:14px 0 10px 0;'>"
+            "✦ We are honored by your 5-star distinction. Kindly publish your review on Google to help others discover our practice:"
+            "</p>",
+            unsafe_allow_html=True,
+        )
         if _g_link:
-            st.link_button("✦ Post Your 5-Star Review on Google →", _g_link, use_container_width=True, type="primary")
+            st.link_button("✦ Publish Official 5-Star Review on Google →", _g_link, use_container_width=True)
         else:
-            st.info("✦ Google Review link will appear here once configured by the clinic.")
+            st.info("✦ Official Google Review link will appear here once configured by the clinic.")
     else:
-        st.warning("✦ We value your privacy and care. Please share how we can make things right directly with our Executive Director:")
-        _p_name = st.text_input("Your Full Name (Optional)", key="priv_rev_name")
-        _p_msg = st.text_area("Private Feedback for Clinic Management", key="priv_rev_msg")
-        if st.button("✦ Send Confidential Feedback to Management", key="priv_rev_btn", use_container_width=True, type="primary"):
+        st.warning("✦ Your satisfaction is our highest priority. Share your thoughts confidentially with our Executive Medical Director:")
+        _p_name = st.text_input("Patient Full Name (Optional)", key="priv_rev_name")
+        _p_msg = st.text_area("Confidential Note for Executive Management", key="priv_rev_msg")
+        if st.button("✦ Transmit Confidential Feedback to Director", key="priv_rev_btn", use_container_width=True, type="primary"):
             if _p_msg.strip():
                 _clist = shops_db[_rev_sid].setdefault("private_complaints", [])
                 _clist.append({
-                    "stars": _star_num,
+                    "stars": _cur_s,
                     "name": _p_name.strip() or "Anonymous Patient",
                     "message": _p_msg.strip(),
                     "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
                 })
                 save_json_file(SHOPS_FILE, shops_db)
-                st.success("✦ Thank you. Your confidential feedback has been sent directly to the Clinic Director.")
+                st.success("✦ Received with gratitude. Our Executive Medical Director has been notified privately.")
                 
