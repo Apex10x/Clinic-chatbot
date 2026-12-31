@@ -1987,12 +1987,15 @@ else:
                 import re
                 _d_raw = clean_reply.strip()
                 _d_low = _d_raw.lower()
-                _m_rel = re.match(r"^(today|tomorrow|tommorow)\b(.*)$", _d_low)
+                _m_rel = re.match(r"^(today|tomorrow|tommorrow|day\s*3|day\s*2|day\s*1)\b(.*)$", _d_low)
                 _day_label = None
                 _embedded_time = ""
                 if _m_rel:
-                    _day_label = "Today" if _m_rel.group(1) == "today" else "Tomorrow"
+                    _w = _m_rel.group(1).replace(" ", "")
+                    _off = 0 if _w in ("today", "day1") else (1 if _w in ("tomorrow", "tommorrow", "day2") else 2)
+                    _day_label = (datetime.now() + timedelta(days=_off)).strftime("%b %d, %Y")
                     _rest = _m_rel.group(2).strip()
+            
                     if _rest:
                         _m_num = re.search(r"\b(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\b", _rest)
                         if _m_num and not re.search(r"[a-z]{3,}", re.sub(r"\b(?:am|pm|at|on)\b", "", _rest)):
@@ -2031,8 +2034,7 @@ else:
                     _avail_hrs = _day_open_hours(_day_label)
                     if not _avail_hrs:
                         _max_d = int(shops_db[selected_shop_id].get("max_lookahead_days", 3))
-                        _start_offset = 2 if _day_label == "Tomorrow" else 1
-                        _next_days = [("Tomorrow" if i == 1 else (datetime.now() + timedelta(days=i)).strftime("%b %d")) for i in range(_start_offset, _max_d + 1)]
+                        _next_days = [(datetime.now() + timedelta(days=i)).strftime("%b %d, %Y") for i in range(1, _max_d)]
                         
                         _found_day, _found_hrs = None, []
                         for _nd in _next_days:
