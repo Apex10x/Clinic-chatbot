@@ -1240,19 +1240,16 @@ if portal_mode in {"manager", "doctor"}:
                             _ct_val = _tp_item.get("contact", "")
                             if "@" in _ct_val:
                                 try:
-                                    import smtplib
-                                    from email.mime.text import MIMEText
-                                    _s_mail = os.environ.get("SMTP_EMAIL", "").strip()
-                                    _s_pass = os.environ.get("SMTP_PASSWORD", "").strip()
-                                    if _s_mail and _s_pass:
-                                        _msg_obj = MIMEText(_fu_msg)
-                                        _msg_obj["Subject"] = f"Priority Follow-Up: {_tp_item.get('treatment', 'Treatment Plan')} — {_c_name_tp}"
-                                        _msg_obj["From"] = _s_mail
-                                        _msg_obj["To"] = _ct_val.strip()
-                                        _smtp_host = "".join(["smtp.", "gmail", ".com"])
-                                        with smtplib.SMTP_SSL(_smtp_host, 465) as _srv:
-                                            _srv.login(_s_mail, _s_pass)
-                                            _srv.send_message(_msg_obj)
+                                    _wh_url = os.environ.get("GMAIL_WEBHOOK_URL", "").strip()
+                                    if _wh_url:
+                                        _payload = json.dumps({
+                                            "to": _ct_val.strip(),
+                                            "subject": f"Priority Follow-Up: {_tp_item.get('treatment', 'Treatment Plan')} — {_c_name_tp}",
+                                            "body": _fu_msg,
+                                            "clinic_name": _c_name_tp
+                                        }).encode("utf-8")
+                                        _req = urllib.request.Request(_wh_url, data=_payload, headers={"Content-Type": "application/json"})
+                                        urllib.request.urlopen(_req, timeout=10)
                                 except Exception:
                                     pass
                             elif _ct_val.startswith("+") and "send_missed_call_sms" in globals():
