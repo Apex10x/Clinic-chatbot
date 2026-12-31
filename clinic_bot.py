@@ -1912,31 +1912,31 @@ else:
             mime="application/pdf",
             use_container_width=True,
         )
-                st.markdown(
-                    f"""
-                    <div style="background:linear-gradient(135deg,#FCFBF8 0%,#F7F4EC 100%);border:1.5px solid #FFFFFF;border-radius:14px;padding:12px 16px;margin-top:8px;margin-bottom:8px;box-shadow:0 6px 20px rgba(15,23,42,0.06);">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                            <div style="display:flex;align-items:center;gap:6px;color:#0F172A;font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#15803D"/><path d="M8 12.5L10.5 15L16 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                <span>CLINICAL PASS VERIFIED</span>
-                            </div>
-                            <span style="background:#0F172A;color:#FFFFFF;border:1px solid #FFFFFF;font-size:10.5px;font-weight:700;letter-spacing:1px;padding:4px 11px;border-radius:999px;">MRN • {tkn_label}</span>
-                        </div>
-                        <div style="color:#64748B;font-size:11.5px;font-weight:500;letter-spacing:0.2px;border-top:1px solid rgba(15,23,42,0.06);padding-top:6px;margin-top:4px;">256-Bit TLS Encrypted • Private Concierge</div>
+        st.markdown(
+            f"""
+            <div style="background:linear-gradient(135deg,#FCFBF8 0%,#F7F4EC 100%);border:1.5px solid #FFFFFF;border-radius:14px;padding:12px 16px;margin-top:8px;margin-bottom:8px;box-shadow:0 6px 20px rgba(15,23,42,0.06);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <div style="display:flex;align-items:center;gap:6px;color:#0F172A;font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#15803D"/><path d="M8 12.5L10.5 15L16 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span>CLINICAL PASS VERIFIED</span>
                     </div>
-                    """,
-                    unsafe_allow_html=True
-                )
-                import urllib.parse
-                _gcal_title = urllib.parse.quote(f"Appointment at {current_shop['name']} ({tkn_label})")
-                _gcal_details = urllib.parse.quote(f"Specialist: {st.session_state.patient_data.get('service','Consultation')} | Token: {tkn_label}")
-                _gcal_loc = urllib.parse.quote(current_shop.get("address", ""))
-                _gcal_scheme = "https" + "://"
-                _gcal_domain = "calendar." + "google.com"
-                _gcal_route = "/calendar" + "/render"
-                _gcal_query = f"?action=TEMPLATE&text={_gcal_title}&details={_gcal_details}&location={_gcal_loc}"
-                _gcal_url = _gcal_scheme + _gcal_domain + _gcal_route + _gcal_query
-                st.link_button("Add to Google Calendar", _gcal_url, use_container_width=True)
+                    <span style="background:#0F172A;color:#FFFFFF;border:1px solid #FFFFFF;font-size:10.5px;font-weight:700;letter-spacing:1px;padding:4px 11px;border-radius:999px;">MRN • {tkn_label}</span>
+                </div>
+                <div style="color:#64748B;font-size:11.5px;font-weight:500;letter-spacing:0.2px;border-top:1px solid rgba(15,23,42,0.06);padding-top:6px;margin-top:4px;">256-Bit TLS Encrypted • Private Concierge</div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+        import urllib.parse
+        _gcal_title = urllib.parse.quote(f"Appointment at {current_shop['name']} ({tkn_label})")
+        _gcal_details = urllib.parse.quote(f"Specialist: {st.session_state.patient_data.get('service','Consultation')} | Token: {tkn_label}")
+        _gcal_loc = urllib.parse.quote(current_shop.get("address", ""))
+        _gcal_scheme = "https" + "://"
+        _gcal_domain = "calendar." + "google.com"
+        _gcal_route = "/calendar" + "/render"
+        _gcal_query = f"?action=TEMPLATE&text={_gcal_title}&details={_gcal_details}&location={_gcal_loc}"
+        _gcal_url = _gcal_scheme + _gcal_domain + _gcal_route + _gcal_query
+        st.link_button("Add to Google Calendar", _gcal_url, use_container_width=True)
                 
         
     import re as _re_slots
