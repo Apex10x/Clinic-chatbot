@@ -1236,7 +1236,8 @@ if portal_mode in {"manager", "doctor"}:
                             _p_name = str(_tp_item.get("patient", "Valued Patient")).strip().title()
                             _t_name = str(_tp_item.get("treatment", "Treatment Plan")).strip().title()
                             try:
-                                _q_val = f"${float(str(_tp_item.get('value', '0')).replace('$', '').replace(',', '')):,.0f}"
+                                _raw_v = _tp_item.get("value") or _tp_item.get("quote_val") or _tp_item.get("amount") or "0"
+                                _q_val = f"${float(str(_raw_v).replace('$', '').replace(',', '').strip() or '0'):,.0f}"
                             except Exception:
                                 _q_val = f"${_tp_item.get('value', '')}"
                             _fu_msg = (
