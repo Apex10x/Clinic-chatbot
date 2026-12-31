@@ -1292,11 +1292,16 @@ if portal_mode in {"manager", "doctor"}:
                 _cur_sched = _sched_opts[1]
             _sel_sched = st.selectbox("Operating Hours", options=_sched_opts, index=_sched_opts.index(_cur_sched), key=f"sched_mode_{manage_shop_id}")
         with _c_win2:
-            _hold_opts = ["None"] + [f"{(h%12 or 12):02d}:00 {'AM' if h<12 else 'PM'}" for h in range(0, 24)]
-            _cur_hold = shops_db[manage_shop_id].get("emergency_hold_hr", "None")
-            if _cur_hold not in _hold_opts:
-                _cur_hold = "None"
-            _sel_hold = st.selectbox("Emergency / VIP Hold", options=_hold_opts, index=_hold_opts.index(_cur_hold), key=f"em_hold_{manage_shop_id}")
+            _hold_opts = [f"{(h%12 or 12):02d}:00 {'AM' if h<12 else 'PM'}" for h in range(0, 24)]
+            _raw_hold = shops_db[manage_shop_id].get("emergency_hold_hr", [])
+            if isinstance(_raw_hold, str):
+                _cur_hold = [_raw_hold] if (_raw_hold and _raw_hold != "None") else []
+            elif isinstance(_raw_hold, list):
+                _cur_hold = [x for x in _raw_hold if x in _hold_opts]
+            else:
+                _cur_hold = []
+            _sel_hold = st.multiselect("Busy Hours / VIP Hold", options=_hold_opts, default=_cur_hold, key=f"hold_{manage_shop_id}")
+            
         with _c_win3:
             _win_days = st.number_input("Search Days (1-30)", min_value=1, max_value=30, value=int(shops_db[manage_shop_id].get("max_lookahead_days", 3)), step=1, key=f"win_days_{manage_shop_id}")
         with _c_win4:
