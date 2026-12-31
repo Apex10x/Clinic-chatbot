@@ -1985,6 +1985,7 @@ else:
     
         elif step == "ask_date":
                 import re
+                from datetime import timedelta
                 _d_raw = clean_reply.strip()
                 _d_low = _d_raw.lower()
                 _m_rel = re.match(r"^(today|tomorrow|tommorrow|day\s*3|day\s*2|day\s*1)\b(.*)$", _d_low)
@@ -1992,7 +1993,7 @@ else:
                 _embedded_time = ""
                 if _m_rel:
                     _w = _m_rel.group(1).replace(" ", "")
-                    _off = 0 if _w in ("today", "day1") else (1 if _w in ("tomorrow", "tommorrow", "day2") else 2)
+                    _day_label = (datetime.now() + timedelta(days=_off)).strftime("%b %d, %Y")
                     _day_label = (datetime.datetime.now() + datetime.timedelta(days=_off)).strftime("%b %d, %Y")
                     _rest = _m_rel.group(2).strip()
             
@@ -2034,7 +2035,7 @@ else:
                     _avail_hrs = _day_open_hours(_day_label)
                     if not _avail_hrs:
                         _max_d = int(shops_db[selected_shop_id].get("max_lookahead_days", 3))
-                        _next_days = [(datetime.datetime.now() + datetime.timedelta(days=i)).strftime("%b %d, %Y") for i in range(1, _max_d)]
+                        _next_days = [(datetime.now() + timedelta(days=i)).strftime("%b %d, %Y") for i in range(1, _max_d)]
                         
                         _found_day, _found_hrs = None, []
                         for _nd in _next_days:
