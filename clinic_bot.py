@@ -1885,27 +1885,31 @@ else:
                 box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07) !important;
             }}
             [data-testid="stDownloadButton"] button,
-                    [data-testid="stDownloadButton"] button:hover,
-                    [data-testid="stDownloadButton"] button:focus,
-                    [data-testid="stDownloadButton"] button:active {{
-                        background: #FFFFFF !important;
-                        background-color: #FFFFFF !important;
-                        color: #0F172A !important;
-                        border: 1.5px solid #E2E8F0 !important;
-                        border-radius: 14px !important;
-                        padding: 13px 18px !important;
-                        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
-                        opacity: 1 !important;
-                        visibility: visible !important;
-                    }}
-                    [data-testid="stDownloadButton"] button *,
-                    [data-testid="stLinkButton"] a * {{
-                        color: #0F172A !important;
-                        font-size: 14px !important;
-                        font-weight: 600 !important;
-                        letter-spacing: 0.2px !important;
-                        opacity: 1 !important;
-                    }}
+            [data-testid="stDownloadButton"] button:hover,
+            [data-testid="stDownloadButton"] button:focus,
+            [data-testid="stDownloadButton"] button:active {{
+                background: #0F172A !important;
+                background-color: #0F172A !important;
+                color: #FFFFFF !important;
+                border: 1.5px solid #FFFFFF !important;
+                border-radius: 14px !important;
+                padding: 13px 18px !important;
+                box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14) !important;
+                opacity: 1 !important;
+            }}
+            [data-testid="stDownloadButton"] button * {{
+                color: #FFFFFF !important;
+                font-size: 14px !important;
+                font-weight: 600 !important;
+                letter-spacing: 0.3px !important;
+                opacity: 1 !important;
+            }}
+            [data-testid="stLinkButton"] a * {{
+                color: #0F172A !important;
+                font-size: 14px !important;
+                font-weight: 600 !important;
+                letter-spacing: 0.2px !important;
+            }}
                     
             [data-testid="stChatInput"] textarea {{
                 min-height: 54px !important;
