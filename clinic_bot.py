@@ -2262,7 +2262,7 @@ def send_missed_call_sms(caller_phone: str, shop_id: str, base_app_url: str = ""
         auth = base64.b64encode(f"{sid}:{tok}".encode()).decode()
         data_enc = urllib.parse.urlencode({"To": caller_phone, "From": from_num, "Body": body_txt}).encode("utf-8")
         req = urllib.request.Request(
-            f"https://twilio.com{sid}/Messages.json",
+            "https://twilio.com" + sid + "/Messages.json",
             data=data_enc,
             headers={"Authorization": f"Basic {auth}", "Content-Type": "application/x-www-form-urlencoded"},
             method="POST",
