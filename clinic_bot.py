@@ -1242,8 +1242,8 @@ if portal_mode in {"manager", "doctor"}:
                                 try:
                                     import smtplib
                                     from email.mime.text import MIMEText
-                                    _s_mail = os.environ.get("SENDER_EMAIL", "").strip()
-                                    _s_pass = os.environ.get("SENDER_PASS", "").strip()
+                                    _s_mail = os.environ.get("SMTP_EMAIL", "").strip()
+                                    _s_pass = os.environ.get("SMTP_PASSWORD", "").strip()
                                     if _s_mail and _s_pass:
                                         _msg_obj = MIMEText(_fu_msg)
                                         _msg_obj["Subject"] = f"Priority Follow-Up: {_tp_item.get('treatment', 'Treatment Plan')} — {_c_name_tp}"
