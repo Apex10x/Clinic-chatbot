@@ -5,34 +5,23 @@ from security_shield import hash_secret, is_clinic_locked, reset_clinic_lock_by_
 from voice_engine import build_time_aware_greeting, get_us_local_clock_and_calendar
 
 def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, greet_hi: str, secret_hash: str, stats_en: str, stats_hi: str):
-    """Pure Logo-Free Obsidian Black Liquid Orb that ripples like water when listening/speaking."""
+    """Pure Logo-Free Obsidian Black Liquid Orb + Smart Wikipedia Search World Knowledge + Live Weather."""
     html_code = f"""
     <style>
       @keyframes waterIdle {{
-        0%, 100% {{ border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%; transform: scale(1); }}
-        33% {{ border-radius: 54% 46% 52% 48% / 48% 53% 47% 52%; transform: scale(1.02); }}
-        66% {{ border-radius: 47% 53% 48% 52% / 53% 47% 52% 48%; transform: scale(0.99); }}
+        0%, 100% {{ border-radius: 50%; transform: scale(1); }}
+        50% {{ border-radius: 54% 46% 52% 48% / 48% 53% 47% 52%; transform: scale(1.02); }}
       }}
       @keyframes waterVoiceRipple {{
         0%, 100% {{
           border-radius: 58% 42% 55% 45% / 46% 56% 44% 54%;
           transform: scale(1.06);
-          box-shadow: 0 0 0 6px rgba(15, 23, 42, 0.16), 0 0 24px rgba(0, 0, 0, 0.55);
-        }}
-        25% {{
-          border-radius: 44% 56% 43% 57% / 55% 44% 56% 45%;
-          transform: scale(1.11);
-          box-shadow: 0 0 0 11px rgba(15, 23, 42, 0.10), 0 0 30px rgba(0, 0, 0, 0.65);
+          box-shadow: 0 0 0 7px rgba(15, 23, 42, 0.16), 0 0 24px rgba(0, 0, 0, 0.55);
         }}
         50% {{
-          border-radius: 55% 45% 58% 42% / 43% 57% 45% 55%;
-          transform: scale(1.04);
-          box-shadow: 0 0 0 7px rgba(15, 23, 42, 0.14), 0 0 22px rgba(0, 0, 0, 0.5);
-        }}
-        75% {{
-          border-radius: 46% 54% 45% 55% / 56% 45% 54% 46%;
-          transform: scale(1.10);
-          box-shadow: 0 0 0 12px rgba(15, 23, 42, 0.08), 0 0 28px rgba(0, 0, 0, 0.6);
+          border-radius: 44% 56% 43% 57% / 55% 44% 56% 45%;
+          transform: scale(1.11);
+          box-shadow: 0 0 0 12px rgba(15, 23, 42, 0.08), 0 0 30px rgba(0, 0, 0, 0.65);
         }}
       }}
       .liquid-wrap {{
@@ -53,10 +42,9 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
         box-shadow: inset -4px -6px 12px rgba(255,255,255,0.08), 0 10px 24px rgba(0,0,0,0.42);
         border-radius: 50%;
         animation: waterIdle 4.5s ease-in-out infinite;
-        transition: all 0.25s ease;
       }}
       .black-water-orb.active-wave {{
-        animation: waterVoiceRipple 1.6s ease-in-out infinite;
+        animation: waterVoiceRipple 1.5s ease-in-out infinite;
       }}
       .orb-caption {{
         font-size: 13px;
@@ -132,7 +120,7 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
             const data = await res.json();
             const c = Math.round(data.current_weather.temperature);
             const f = Math.round((c * 9) / 5 + 32);
-            return isHi ? `बॉस, अभी बाहर का लाइव तापमान ${{c}} डिग्री सेल्सियस (लगभग ${{f}} डिग्री फ़ारेनहाइट) है।` : `Boss, the current live temperature is ${{f}} degrees Fahrenheit (${{c}} degrees Celsius).`;
+            return isHi ? `बॉस, अभी बाहर का लाइव तापमान ${{c}} डिग्री सेल्सियस (${{f}} डिग्री फ़ारेनहाइट) है।` : `Boss, the current live temperature is ${{f}} degrees Fahrenheit (${{c}} degrees Celsius).`;
           }} catch (e) {{
             return isHi ? "बॉस, अभी मौसम सर्वर से संपर्क नहीं हो पा रहा है।" : "Boss, unable to reach the live weather feed right now.";
           }}
@@ -155,22 +143,26 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
         try {{
           const cleanTopic = said.replace(/what is|who is|tell me about|kya hota hai|kaun the|kaun hai|ke bare mein batao|batao/gi, '').trim();
           if (cleanTopic.length > 2) {{
-            const wRes = await fetch('https://wikipedia.org' + encodeURIComponent(cleanTopic));
-            if (wRes.ok) {{
-              const wData = await wRes.json();
-              if (wData.extract) {{
-                const shortSummary = wData.extract.split('. ').slice(0, 2).join('. ') + '.';
-                return isHi ? `बॉस, मेरे विश्व ज्ञानकोष के अनुसार: ${{shortSummary}}` : `Boss, according to my knowledge base: ${{shortSummary}}`;
+            const sRes = await fetch('https://wikipedia.org' + encodeURIComponent(cleanTopic) + '&limit=1&format=json&origin=*');
+            if (sRes.ok) {{
+              const sData = await sRes.json();
+              const bestTitle = (sData[1] && sData[1][0]) ? sData[1][0] : cleanTopic;
+              const wRes = await fetch('https://wikipedia.org' + encodeURIComponent(bestTitle));
+              if (wRes.ok) {{
+                const wData = await wRes.json();
+                if (wData.extract) {{
+                  const shortSummary = wData.extract.split('. ').slice(0, 2).join('. ') + '.';
+                  return isHi ? `बॉस, विश्व ज्ञानकोष के अनुसार: ${{shortSummary}}` : `Boss, according to my world knowledge base: ${{shortSummary}}`;
+                }}
               }}
             }}
           }}
         }} catch (e) {{}}
         return isHi
-          ? `जी बॉस, आपने "${{said}}" के बारे में पूछा है। आप मुझसे मौसम, समय, गणित, दुनिया के किसी भी विषय या क्लिनिक रिपोर्ट के बारे में पूछ सकते हैं!`
+          ? `जी बॉस, आपने "${{said}}" के बारे में पूछा है। आप मुझसे दुनिया के किसी भी विषय, मौसम, समय, गणित, या क्लिनिक रिपोर्ट के बारे में पूछ सकते हैं!`
           : `I hear you, Boss, regarding "${{said}}". Ask me about any world topic, live weather, calculations, or clinic reports!`;
       }}
-
-      function autoListen() {{
+function autoListen() {{
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR || !activeLoop) return;
         setOrbWave(true);
@@ -202,8 +194,36 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
           }}
           if (ROLE !== 'boss') {{
             const senapatiReply = isHi ? ("जी डॉक्टर साहब, " + STATS_HI) : ("At your service Doctor. " + STATS_EN);
+            speakAndThenListen(senapatiReply, isHi ? 'hi-IN' : 'en-US');
+            return;
+          }}
+          const bossReply = await bossFullBrainReply(heard, isHi);
+          speakAndThenListen(bossReply, isHi ? 'hi-IN' : 'en-US');
+        }};
+        rec.onerror = function() {{ if (activeLoop) setTimeout(autoListen, 900); }};
+        rec.start();
+      }}
+
+      function toggleDrAtlas() {{
+        if (activeLoop) {{
+          stopDrAtlas();
+        }} else {{
+          activeLoop = true;
+          speakAndThenListen(GREET_HI, 'hi-IN');
+        }}
+      }}
+
+      function stopDrAtlas() {{
+        activeLoop = false;
+        setOrbWave(false);
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        document.getElementById('atlasSubtitle').innerText = "शांत अवस्था — दोबारा बात करने के लिए काले गोले को दबाएं।";
+      }}
+    </script>
+    """
+    components.html(html_code, height=96)
+
 def render_boss_manager_security_panel(shops_db, save_fn, shops_file):
-    """Super-Admin Manager Portal ('Hello Boss!'): Full Dr. Atlas Access + Clinic Code Generator + 24h Unlock."""
     boss_greet_en = build_time_aware_greeting("boss", "Asia/Kolkata", "en")
     boss_greet_hi = build_time_aware_greeting("boss", "Asia/Kolkata", "hi")
     total_clinics = len(shops_db) if isinstance(shops_db, dict) else 0
@@ -245,7 +265,7 @@ def render_boss_manager_security_panel(shops_db, save_fn, shops_file):
     new_code = st.text_input(
         "Set / Update Separate Manager Assistant Code for this Clinic (Different from Portal PIN)",
         type="password",
-        placeholder="Enter new secret assistant code (e.g., ATLAS123)",
+        placeholder="Enter new secret assistant code (e.g., 1234)",
         key=f"boss_set_code_{sel_cid}",
     )
     if st.button("Save Encrypted Clinic Assistant Code", key=f"boss_save_code_{sel_cid}", use_container_width=True):
@@ -307,7 +327,7 @@ def render_doctor_voice_and_roi(shops_db, manage_shop_id, bookings_db, emergency
     c3.metric("Emergency Clashes Rescued", f"{rescued_clashes}", "Zero Lost Patients")
 
     if not act_toggle:
-        st.info("Dr. Atlas is in standby. Turn ON the switch above after login to launch the floating hands-free voice orb.")
+        st.info("Dr. Atlas is in standby. Turn ON the switch above after login to launch the black liquid voice orb.")
         return
 
     greet_en = build_time_aware_greeting("doctor", tz_name, "en", clinic_name)
@@ -332,4 +352,4 @@ def render_doctor_voice_and_roi(shops_db, manage_shop_id, bookings_db, emergency
         cfg.get("assistant_code_hash", ""),
         stats_en,
         stats_hi,
-    )    
+    )      
