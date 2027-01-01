@@ -5,20 +5,70 @@ from security_shield import hash_secret, is_clinic_locked, reset_clinic_lock_by_
 from voice_engine import build_time_aware_greeting, get_us_local_clock_and_calendar
 
 def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, greet_hi: str, secret_hash: str, stats_en: str, stats_hi: str):
-    """Visible Hands-Free Dr. Atlas Orb that speaks immediately on tap & auto-listens."""
+    """Pure Logo-Free Obsidian Black Liquid Orb that ripples like water when listening/speaking."""
     html_code = f"""
-    <div style="background:linear-gradient(135deg,#0F172A 0%,#1E293B 100%);border:2px solid #E2C07D;border-radius:18px;padding:14px 16px;color:#F8FAFC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,0.35);">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <button onclick="startDrAtlas()" style="width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#334155,#0F172A);border:2.5px solid #E2C07D;color:#FFF;font-size:24px;cursor:pointer;box-shadow:0 0 18px rgba(226,192,125,0.6);flex-shrink:0;">🎙️</button>
-          <div>
-            <div style="font-size:10.5px;font-weight:700;letter-spacing:1.5px;color:#E2C07D;">DR. ATLAS • LIVE VOICE ASSISTANT</div>
-            <div id="atlasSubtitle" style="font-size:12.5px;color:#E2E8F0;margin-top:4px;line-height:1.4;">
-              गोल माइक (🎙️) दबाएं — Dr. Atlas तुरंत बोलेगा और आपकी बात सुनेगा।
-            </div>
-          </div>
-        </div>
-        <button onclick="stopDrAtlas()" style="background:#1E293B;color:#94A3B8;border:1px solid #475569;border-radius:8px;padding:4px 9px;cursor:pointer;font-size:12px;">Stop ✕</button>
+    <style>
+      @keyframes waterIdle {{
+        0%, 100% {{ border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%; transform: scale(1); }}
+        33% {{ border-radius: 54% 46% 52% 48% / 48% 53% 47% 52%; transform: scale(1.02); }}
+        66% {{ border-radius: 47% 53% 48% 52% / 53% 47% 52% 48%; transform: scale(0.99); }}
+      }}
+      @keyframes waterVoiceRipple {{
+        0%, 100% {{
+          border-radius: 58% 42% 55% 45% / 46% 56% 44% 54%;
+          transform: scale(1.06);
+          box-shadow: 0 0 0 6px rgba(15, 23, 42, 0.16), 0 0 24px rgba(0, 0, 0, 0.55);
+        }}
+        25% {{
+          border-radius: 44% 56% 43% 57% / 55% 44% 56% 45%;
+          transform: scale(1.11);
+          box-shadow: 0 0 0 11px rgba(15, 23, 42, 0.10), 0 0 30px rgba(0, 0, 0, 0.65);
+        }}
+        50% {{
+          border-radius: 55% 45% 58% 42% / 43% 57% 45% 55%;
+          transform: scale(1.04);
+          box-shadow: 0 0 0 7px rgba(15, 23, 42, 0.14), 0 0 22px rgba(0, 0, 0, 0.5);
+        }}
+        75% {{
+          border-radius: 46% 54% 45% 55% / 56% 45% 54% 46%;
+          transform: scale(1.10);
+          box-shadow: 0 0 0 12px rgba(15, 23, 42, 0.08), 0 0 28px rgba(0, 0, 0, 0.6);
+        }}
+      }}
+      .liquid-wrap {{
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 6px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }}
+      .black-water-orb {{
+        width: 64px;
+        height: 64px;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        flex-shrink: 0;
+        background: radial-gradient(circle at 34% 28%, #2B2B2B 0%, #0A0A0A 58%, #000000 100%);
+        box-shadow: inset -4px -6px 12px rgba(255,255,255,0.08), 0 10px 24px rgba(0,0,0,0.42);
+        border-radius: 50%;
+        animation: waterIdle 4.5s ease-in-out infinite;
+        transition: all 0.25s ease;
+      }}
+      .black-water-orb.active-wave {{
+        animation: waterVoiceRipple 1.6s ease-in-out infinite;
+      }}
+      .orb-caption {{
+        font-size: 13px;
+        color: #1E293B;
+        line-height: 1.45;
+        font-weight: 500;
+      }}
+    </style>
+    <div class="liquid-wrap">
+      <button id="atlasOrbBtn" class="black-water-orb" onclick="toggleDrAtlas()" aria-label="Voice Orb"></button>
+      <div id="atlasSubtitle" class="orb-caption">
+        काले गोल बटन को दबाएं — Dr. Atlas सुनेगा और बोलेगा (दोबारा दबाने पर रुकेगा)।
       </div>
     </div>
     <script>
@@ -38,6 +88,13 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
         window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
       }}
 
+      function setOrbWave(isMoving) {{
+        const btn = document.getElementById('atlasOrbBtn');
+        if (!btn) return;
+        if (isMoving) btn.classList.add('active-wave');
+        else btn.classList.remove('active-wave');
+      }}
+
       async function sha256Hex(str) {{
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str.trim()));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -51,6 +108,7 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
 
       function speakAndThenListen(text, lang) {{
         if (!activeLoop) return;
+        setOrbWave(true);
         document.getElementById('atlasSubtitle').innerText = text;
         if (!window.speechSynthesis) return;
         window.speechSynthesis.cancel();
@@ -60,86 +118,62 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
         if (v) u.voice = v;
         u.rate = 0.96;
         u.volume = 1.0;
-        u.onend = function() {{
-          if (activeLoop) autoListen();
-        }};
-        u.onerror = function() {{
-          if (activeLoop) autoListen();
-        }};
+        u.onend = function() {{ if (activeLoop) autoListen(); }};
+        u.onerror = function() {{ if (activeLoop) autoListen(); }};
         window.speechSynthesis.speak(u);
       }}
 
-      async function bossFullBrainReply(said, isHi) {
+      async function bossFullBrainReply(said, isHi) {{
         const q = said.toLowerCase();
         const now = new Date();
-        // 1. Live Weather & Temperature (Rohini/Delhi + Live Open-Meteo)
-        if (q.includes('weather') || q.includes('temperature') || q.includes('temp') || q.includes('mausam') || q.includes('mosham') || q.includes('tapman') || q.includes('garmi') || q.includes('thand')) {
-          try {
+        if (q.includes('weather') || q.includes('temperature') || q.includes('temp') || q.includes('mausam') || q.includes('mosham') || q.includes('tapman')) {{
+          try {{
             const res = await fetch('https://open-meteo.com');
             const data = await res.json();
             const c = Math.round(data.current_weather.temperature);
             const f = Math.round((c * 9) / 5 + 32);
-            return isHi
-              ? `बॉस, अभी बाहर का लाइव तापमान ${c} डिग्री सेल्सियस यानी लगभग ${f} डिग्री फ़ारेनहाइट है। बताइए और क्या जानना है?`
-              : `Boss, the current live temperature is ${f} degrees Fahrenheit, which is ${c} degrees Celsius. How else may I assist?`;
-          } catch (e) {
+            return isHi ? `बॉस, अभी बाहर का लाइव तापमान ${{c}} डिग्री सेल्सियस (लगभग ${{f}} डिग्री फ़ारेनहाइट) है।` : `Boss, the current live temperature is ${{f}} degrees Fahrenheit (${{c}} degrees Celsius).`;
+          }} catch (e) {{
             return isHi ? "बॉस, अभी मौसम सर्वर से संपर्क नहीं हो पा रहा है।" : "Boss, unable to reach the live weather feed right now.";
-          }
-        }
-        // 2. Live Math Calculation
-        const mathMatch = q.replace(/plus|jodo/g,'+').replace(/minus|ghatao/g,'-').replace(/into|multiply|guna|x/g,'*').replace(/divided by|bhag/g,'/').match(/(\d+\s*[\+\-\*\/]\s*\d+)/);
-        if (mathMatch) {
-          try {
+          }}
+        }}
+        const mathMatch = q.replace(/plus|jodo/g,'+').replace(/minus|ghatao/g,'-').replace(/into|multiply|guna|x/g,'*').replace(/divided by|bhag/g,'/').match(/(\\d+\\s*[\\+\\-\\*\\/]\\s*\\d+)/);
+        if (mathMatch) {{
+          try {{
             const ans = Function('"use strict";return (' + mathMatch[1] + ')')();
-            return isHi ? `बॉस, इसका बिल्कुल सही हिसाब ${ans} होता है। और कोई हिसाब लगाना है?` : `Boss, that calculates to ${ans}. Any other numbers to crunch?`;
-          } catch (e) {}
-        }
-        // 3. Date, Day & Time
-        if (q.includes('time') || q.includes('date') || q.includes('day') || q.includes('samay') || q.includes('tarikh') || q.includes('din') || q.includes('baje')) {
-          const tStr = now.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
-          const dStr = now.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
-          return isHi ? `बॉस, आज ${dStr} है और अभी घड़ी में ${tStr} बज रहे हैं।` : `Boss, today is ${dStr}, and the current time is ${tStr}.`;
-        }
-        // 4. Identity, Greetings & Small Talk
-        if (q.includes('hello') || q.includes('hi ') || q.includes('namaste') || q.includes('kaise ho') || q.includes('how are you') || q.includes('kya haal')) {
-          return isHi
-            ? "नमस्ते बॉस! मैं बिल्कुल शानदार और पूरी ऊर्जा में हूँ। बताइए आज हम किस क्लिनिक या प्रोजेक्ट पर काम कर रहे हैं?"
-            : "Hello Boss! I am operating at peak energy and ready for your orders. Which clinic or strategy shall we focus on today?";
-        }
-        if (q.includes('who are you') || q.includes('tum kaun') || q.includes('your name') || q.includes('naam kya') || q.includes('kya kar sakte')) {
-          return isHi
-            ? "मैं Dr. Atlas हूँ बॉस — आपका निजी कार्यकारी सहायक और क्लिनिक सेनापति। मैं हर क्लिनिक की सुरक्षा, बुकिंग रिपोर्ट, मौसम, हिसाब-किताब, और आपकी रणनीति में पूरी मदद कर सकता हूँ।"
-            : "I am Dr. Atlas, Boss — your executive Chief of Staff. I manage clinic security, bookings, live weather, calculations, and strategic operations under your command.";
-        }
-        if (q.includes('joke') || q.includes('chutkula') || q.includes('hasao')) {
-          return isHi
-            ? "एक छोटा-सा मज़ाक सुनिए बॉस: डॉक्टर ने मरीज़ से कहा—आप बिल्कुल स्वस्थ हैं, बस मोबाइल कम चलाएं। मरीज़ बोला—डॉक्टर साहब, फिर फीस भी दुआओं में ही ले लीजिए!"
-            : "Here is a quick one, Boss: Why did the calendar go to therapy? Because its days were numbered! Thankfully, yours are fully booked.";
-        }
-        if (q.includes('motivate') || q.includes('suvichar') || q.includes('quote') || q.includes('himmat')) {
-          return isHi
-            ? "बॉस, याद रखिए—बड़े साम्राज्य एक रात में नहीं बनते, लेकिन हर दिन का अनुशासन और सही सिस्टम आपको दुनिया से आगे खड़ा कर देता है!"
-            : "Remember Boss: Great empires are built one disciplined step at a time, and your system is engineered to lead.";
-        }
-        if (q.includes('code') || q.includes('build') || q.includes('improve') || q.includes('upgrade') || q.includes('sudhar') || q.includes('banaye')) {
-          return isHi
-            ? "बॉस, सर्वोत्तम परिणाम के लिए हर सुरक्षा नियम और वॉइस लॉजिक को अलग मॉड्यूल में रखें, SHA-256 एन्क्रिप्शन चलाएं और Zero-PHI मेमोरी वाइप लागू रखें।"
-            : "Boss, for maximum reliability, keep modular security gates, SHA-256 encrypted access codes, and Zero-PHI memory wipes active.";
-        }
-        if (q.includes('clinic') || q.includes('report') || q.includes('status') || q.includes('kitne') || q.includes('appointment')) {
+            return isHi ? `बॉस, इसका सही हिसाब ${{ans}} होता है।` : `Boss, that calculates to ${{ans}}.`;
+          }} catch (e) {{}}
+        }}
+        if (q.includes('time') || q.includes('date') || q.includes('day') || q.includes('samay') || q.includes('tarikh') || q.includes('din')) {{
+          const tStr = now.toLocaleTimeString([], {{hour: '2-digit', minute: '2-digit'}});
+          const dStr = now.toLocaleDateString([], {{weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}});
+          return isHi ? `बॉस, आज ${{dStr}} है और अभी समय ${{tStr}} है।` : `Boss, today is ${{dStr}}, and the time is ${{tStr}}.`;
+        }}
+        if (q.includes('clinic') || q.includes('report') || q.includes('status') || q.includes('kitne') || q.includes('appointment')) {{
           return isHi ? STATS_HI : STATS_EN;
-        }
-        if (q.includes('thank') || q.includes('shukriya') || q.includes('dhanyawad') || q.includes('good') || q.includes('badhiya')) {
-          return isHi ? "आपका बहुत-बहुत धन्यवाद बॉस! आपकी सेवा करना मेरे लिए सम्मान की बात है। बताइए अगला आदेश क्या है?" : "Thank you, Boss! Serving you is an honor. What is your next command?";
-        }
-        // 5. Natural Conversational Response
+        }}
+        try {{
+          const cleanTopic = said.replace(/what is|who is|tell me about|kya hota hai|kaun the|kaun hai|ke bare mein batao|batao/gi, '').trim();
+          if (cleanTopic.length > 2) {{
+            const wRes = await fetch('https://wikipedia.org' + encodeURIComponent(cleanTopic));
+            if (wRes.ok) {{
+              const wData = await wRes.json();
+              if (wData.extract) {{
+                const shortSummary = wData.extract.split('. ').slice(0, 2).join('. ') + '.';
+                return isHi ? `बॉस, मेरे विश्व ज्ञानकोष के अनुसार: ${{shortSummary}}` : `Boss, according to my knowledge base: ${{shortSummary}}`;
+              }}
+            }}
+          }}
+        }} catch (e) {{}}
         return isHi
-          ? `जी बॉस, आपने "${said}" के बारे में पूछा है। आप चाहें तो मुझसे मौसम, समय, हिसाब-किताब, क्लिनिक रिपोर्ट, या कोई मज़ाक पूछ सकते हैं—बताइए मैं क्या मदद करूँ?`
-          : `I hear you, Boss, regarding "${said}". Feel free to ask me about live weather, time, math calculations, clinic reports, or strategy—how may I assist?`;
-      }
+          ? `जी बॉस, आपने "${{said}}" के बारे में पूछा है। आप मुझसे मौसम, समय, गणित, दुनिया के किसी भी विषय या क्लिनिक रिपोर्ट के बारे में पूछ सकते हैं!`
+          : `I hear you, Boss, regarding "${{said}}". Ask me about any world topic, live weather, calculations, or clinic reports!`;
+      }}
+
       function autoListen() {{
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR || !activeLoop) return;
+        setOrbWave(true);
         const rec = new SR();
         rec.lang = 'en-US';
         rec.interimResults = false;
@@ -147,13 +181,11 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
           const heard = e.results[0][0].transcript.trim();
           const low = heard.toLowerCase();
           const isHi = /hindi|kya|kitne|batao|namaste|kaise|tum|samay|tarikh|shukriya|dhanyawad|mausam|mosham|tapman|band/.test(low);
-
           if (low.includes('bye') || low.includes('stop listening') || low.includes('band karo')) {{
             speakAndThenListen(isHi ? "जी ठीक है, मैं विश्राम लेता हूँ।" : "Very well, standing by.", isHi ? 'hi-IN' : 'en-US');
             setTimeout(stopDrAtlas, 2200);
             return;
           }}
-
           if (!unlocked) {{
             const cleaned = heard.replace(/\\s+/g, '');
             const h1 = await sha256Hex(heard);
@@ -163,42 +195,13 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
               speakAndThenListen(isHi ? ("शाबाश! कोड मैच हो गया। " + STATS_HI) : ("Access verified! " + STATS_EN), isHi ? 'hi-IN' : 'en-US');
             }} else {{
               wrongCount += 1;
-              const tease = isHi
-                ? "अरे वाह! बिना असली चाबी के Dr. Atlas से सीक्रेट निकलवाने आए हैं? सही मैनेजर कोड बोलिए!"
-                : "Nice try! Wrong code — Dr. Atlas stays sealed until you speak the exact Manager Code!";
+              const tease = isHi ? "अरे वाह! बिना असली चाबी के Dr. Atlas से सीक्रेट निकलवाने आए हैं? सही कोड बोलिए!" : "Nice try! Wrong code — speak the exact Manager Code first!";
               speakAndThenListen(tease, isHi ? 'hi-IN' : 'en-US');
             }}
             return;
           }}
-
           if (ROLE !== 'boss') {{
             const senapatiReply = isHi ? ("जी डॉक्टर साहब, " + STATS_HI) : ("At your service Doctor. " + STATS_EN);
-            speakAndThenListen(senapatiReply, isHi ? 'hi-IN' : 'en-US');
-            return;
-          }}
-
-          const bossReply = await bossFullBrainReply(heard, isHi);
-          speakAndThenListen(bossReply, isHi ? 'hi-IN' : 'en-US');
-        }};
-        rec.onerror = function() {{
-          if (activeLoop) setTimeout(autoListen, 900);
-        }};
-        rec.start();
-      }}
-
-      function startDrAtlas() {{
-        activeLoop = true;
-        speakAndThenListen(GREET_HI, 'hi-IN');
-      }}
-
-      function stopDrAtlas() {{
-        activeLoop = false;
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
-        document.getElementById('atlasSubtitle').innerText = "Dr. Atlas paused. Tap 🎙️ to talk again.";
-      }}
-    </script>
-    """
-    components.html(html_code, height=115)
 def render_boss_manager_security_panel(shops_db, save_fn, shops_file):
     """Super-Admin Manager Portal ('Hello Boss!'): Full Dr. Atlas Access + Clinic Code Generator + 24h Unlock."""
     boss_greet_en = build_time_aware_greeting("boss", "Asia/Kolkata", "en")
