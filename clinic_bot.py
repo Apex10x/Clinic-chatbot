@@ -521,6 +521,11 @@ extra_emails_db = load_json_file(EMAIL_LIST_FILE, [])
 sender_pool_db = load_json_file(SENDER_POOL_FILE, [])
 EMERGENCY_FILE = "emergency_hours.json"
 emergency_db = load_json_file(EMERGENCY_FILE, {})
+from security_shield import inspect_and_guard_page_load
+_ok_load, _lock_msg = inspect_and_guard_page_load(dict(st.query_params), st.context.headers.get("User-Agent", "") if hasattr(st, "context") else "", "web_client")
+if not _ok_load:
+    st.error(_lock_msg)
+    st.stop()
 if st.query_params.get("page") == "sales":
     from sales_concierge import render_privacy_first_sales_portal
     render_privacy_first_sales_portal("https://wise.com")
