@@ -352,6 +352,7 @@ from voice_engine import (
     build_time_aware_greeting,
     process_doctor_assistant_query,
     wipe_patient_phi_from_memory,
+    boss_phd_code_and_strategy_advisor,
 )
 
 ASSISTANT_BRAND_NAME = "Dr. Atlas"
@@ -381,8 +382,8 @@ def dr_atlas_converse(req: DrAtlasVoiceBridgeReq, x_clinic_api_key: Optional[str
     tz_name = cfg.get("timezone", "America/New_York")
 
     if req.role == "boss":
-        greet = build_time_aware_greeting("boss", tz_name, req.lang, clinic_name)
-        return {"assistant": ASSISTANT_BRAND_NAME, "role": "boss", "reply": greet}
+        advice = boss_phd_code_and_strategy_advisor(req.transcript, req.lang)
+        return {"assistant": ASSISTANT_BRAND_NAME, "role": "boss", "reply": advice}
 
     if req.role == "doctor":
         bookings = _load_json(BOOKINGS_FILE, [])
@@ -400,18 +401,17 @@ def dr_atlas_converse(req: DrAtlasVoiceBridgeReq, x_clinic_api_key: Optional[str
         )
         return {"assistant": ASSISTANT_BRAND_NAME, "unlocked": unlocked, "reply": reply, "occupied_slots": anon_slots}
 
-    # Patient role: uses ONLY the clinic's own name with polite manners (never reveals internal AI brand name)
+    # Patient role: uses ONLY the clinic's own name with polite manners (never reveals Dr. Atlas)
     greet = build_time_aware_greeting("patient", tz_name, req.lang, clinic_name)
-    return {
-        "assistant": clinic_name,
-        "role": "patient",
-        "reply": greet,
-    }
+    return {"assistant": clinic_name, "role": "patient", "reply": greet}
 
 @app.post("/api/v1/sms/incoming-webhook")
 def incoming_sms_webhook(from_phone: str, body: str):
     if body.strip().upper() in ("STOP", "UNSUBSCRIBE", "CANCEL", "END", "QUIT"):
-        register_tcpa_stop(from_phone)
+        clean_phone = "".join(ch for ch in str(from_phone) if ch.isdigit())
+        optouts = _load_json(TCPA_OPTOUT_FILE, [])
+        if clean_phone and clean_phone not in optouts:
+            optouts.append(clean_phone)
+            _save_json(TCPA_OPTOUT_FILE, optouts)
         return {"status": "opted_out", "tcpa_compliant": True}
     return {"status": "received"}
-    
