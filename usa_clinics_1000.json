@@ -55,7 +55,38 @@
     ],
     "max_lookahead_days": 3,
     "clinic_tz": "US Eastern (New York / Miami)",
-    "persistent_assistant_active": true
+    "persistent_assistant_active": true,
+    "treatment_presets": [
+      {
+        "treatment": "Single Tooth Implant",
+        "equipment": "Titanium Implant Kit + Sterile Pack",
+        "equip_base": 320.0,
+        "equip_tax": 25.0,
+        "equip_sell": 600.0,
+        "service_fee": 1900.0,
+        "service_tax_pct": 0.0
+      },
+      {
+        "treatment": "Porcelain Veneer (Per Tooth)",
+        "equipment": "Porcelain Lab + Bonding Kit",
+        "equip_base": 400.0,
+        "equip_tax": 30.0,
+        "equip_sell": 650.0,
+        "service_fee": 850.0,
+        "service_tax_pct": 0.0
+      },
+      {
+        "treatment": "Botox / Filler Session",
+        "equipment": "Botox Vial + Cannula Pack",
+        "equip_base": 200.0,
+        "equip_tax": 15.0,
+        "equip_sell": 450.0,
+        "service_fee": 400.0,
+        "service_tax_pct": 0.0
+      }
+    ],
+    "patient_profit_ledger": [],
+    "assistant_code_hash": "7e4d64c60c085e06c8f12fc2e12e312a7f6e0f5b914fcbcccc8d3ce29922f58f"
   },
   "Shop 2": {
     "shop_no": 2,
