@@ -197,8 +197,3 @@ def boss_phd_code_and_strategy_advisor(boss_query: str, lang: str = "en") -> str
         if lang == "hi"
         else f"Boss, PhD-level synthesis on '{boss_query}' is complete and archived in the 1 MB symbolic brain."
     )    
-return (
-        f"बॉस, '{boss_query}' का विश्लेषणात्मक मूल्यांकन पूरा हो गया है और इसे 1 MB सिम्बॉलिक ब्रेन में सहेज लिया गया है।"
-        if lang == "hi"
-        else f"Boss, PhD-level synthesis on '{boss_query}' is complete and archived in the 1 MB symbolic brain."
-    )
