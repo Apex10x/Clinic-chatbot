@@ -1346,6 +1346,8 @@ if portal_mode in {"manager", "doctor"}:
         render_airgapped_help_desk()
         if is_super:
             st.markdown("---")
+            from doctor_voice_widget import render_boss_manager_security_panel
+            render_boss_manager_security_panel(shops_db, save_json_file, SHOPS_FILE)            
             with st.expander("System Reset", expanded=False):
                 _rst_scope = st.radio(
                     "Choose Reset Scope:",
