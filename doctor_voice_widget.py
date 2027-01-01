@@ -5,53 +5,22 @@ from security_shield import hash_secret, is_clinic_locked, reset_clinic_lock_by_
 from voice_engine import build_time_aware_greeting, get_us_local_clock_and_calendar
 
 def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, greet_hi: str, secret_hash: str, stats_en: str, stats_hi: str):
-    """Hands-Free Dr. Atlas Orb: Boss Full Access + Senapati Discipline Lock + Live Weather + Auto Speak/Listen."""
+    """Visible Hands-Free Dr. Atlas Orb that speaks immediately on tap & auto-listens."""
     html_code = f"""
-    <style>
-      .atlas-orb {{
-        position: fixed;
-        right: 22px;
-        bottom: 86px;
-        width: 62px;
-        height: 62px;
-        border-radius: 50%;
-        background: radial-gradient(circle at 30% 30%, #1E293B, #0F172A);
-        border: 2.5px solid #E2C07D;
-        box-shadow: 0 0 22px rgba(226,192,125,0.55), 0 10px 25px rgba(0,0,0,0.45);
-        color: #FFFFFF;
-        font-size: 26px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        z-index: 999999;
-      }}
-      .atlas-card {{
-        display: none;
-        position: fixed;
-        right: 20px;
-        bottom: 160px;
-        width: 320px;
-        background: #0F172A;
-        color: #F8FAFC;
-        border: 1.5px solid #E2C07D;
-        border-radius: 18px;
-        padding: 15px;
-        box-shadow: 0 18px 42px rgba(0,0,0,0.5);
-        z-index: 999999;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      }}
-    </style>
-    <div id="atlasCard" class="atlas-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:10.5px;font-weight:700;letter-spacing:1.5px;color:#E2C07D;">DR. ATLAS • AUTO VOICE LIVE</span>
-        <span onclick="stopDrAtlas()" style="cursor:pointer;color:#94A3B8;font-size:15px;">✕</span>
-      </div>
-      <div id="atlasSubtitle" style="font-size:12.5px;color:#E2E8F0;margin-top:8px;line-height:1.45;">
-        Tap the round mic once — Dr. Atlas will speak & listen automatically.
+    <div style="background:linear-gradient(135deg,#0F172A 0%,#1E293B 100%);border:2px solid #E2C07D;border-radius:18px;padding:14px 16px;color:#F8FAFC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button onclick="startDrAtlas()" style="width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#334155,#0F172A);border:2.5px solid #E2C07D;color:#FFF;font-size:24px;cursor:pointer;box-shadow:0 0 18px rgba(226,192,125,0.6);flex-shrink:0;">🎙️</button>
+          <div>
+            <div style="font-size:10.5px;font-weight:700;letter-spacing:1.5px;color:#E2C07D;">DR. ATLAS • LIVE VOICE ASSISTANT</div>
+            <div id="atlasSubtitle" style="font-size:12.5px;color:#E2E8F0;margin-top:4px;line-height:1.4;">
+              गोल माइक (🎙️) दबाएं — Dr. Atlas तुरंत बोलेगा और आपकी बात सुनेगा।
+            </div>
+          </div>
+        </div>
+        <button onclick="stopDrAtlas()" style="background:#1E293B;color:#94A3B8;border:1px solid #475569;border-radius:8px;padding:4px 9px;cursor:pointer;font-size:12px;">Stop ✕</button>
       </div>
     </div>
-    <button class="atlas-orb" onclick="startDrAtlas()" title="Talk to Dr. Atlas">🎙️</button>
     <script>
       const ROLE = {json.dumps(role)};
       const GREET_EN = {json.dumps(greet_en)};
@@ -64,13 +33,18 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
       let unlocked = (ROLE === 'boss');
       let wrongCount = 0;
 
+      if (window.speechSynthesis) {{
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }}
+
       async function sha256Hex(str) {{
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str.trim()));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
       }}
 
       function pickVoice(langCode) {{
-        const vs = window.speechSynthesis.getVoices();
+        const vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
         return vs.find(v => v.lang.startsWith(langCode) && v.name.includes('Google'))
             || vs.find(v => v.lang.startsWith(langCode)) || null;
       }}
@@ -78,13 +52,18 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
       function speakAndThenListen(text, lang) {{
         if (!activeLoop) return;
         document.getElementById('atlasSubtitle').innerText = text;
+        if (!window.speechSynthesis) return;
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = lang;
         const v = pickVoice(lang.slice(0, 2));
         if (v) u.voice = v;
-        u.rate = 0.95;
+        u.rate = 0.96;
+        u.volume = 1.0;
         u.onend = function() {{
+          if (activeLoop) autoListen();
+        }};
+        u.onerror = function() {{
           if (activeLoop) autoListen();
         }};
         window.speechSynthesis.speak(u);
@@ -118,11 +97,6 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
           const dStr = now.toLocaleDateString([], {{weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}});
           return isHi ? `बॉस, आज ${{dStr}} है और अभी समय ${{tStr}} है।` : `Boss, today is ${{dStr}}, and the time is ${{tStr}}.`;
         }}
-        if (q.includes('code') || q.includes('build') || q.includes('improve') || q.includes('upgrade') || q.includes('sudhar')) {{
-          return isHi
-            ? "बॉस, सर्वोत्तम परिणाम के लिए हर सुरक्षा नियम और वॉइस लॉजिक को अलग मॉड्यूल में रखें और Zero-PHI मेमोरी वाइप लागू रखें।"
-            : "Boss, for peak performance and security, keep strict modular isolation, SHA-256 tokens, and Zero-PHI memory wipes.";
-        }}
         if (q.includes('clinic') || q.includes('report') || q.includes('status') || q.includes('kitne')) {{
           return isHi ? STATS_HI : STATS_EN;
         }}
@@ -143,13 +117,8 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
           const isHi = /hindi|kya|kitne|batao|namaste|kaise|tum|samay|tarikh|shukriya|dhanyawad|mausam|mosham|tapman|band/.test(low);
 
           if (low.includes('bye') || low.includes('stop listening') || low.includes('band karo')) {{
-            speakAndThenListen(isHi ? "जी ठीक है, मैं विश्राम लेता हूँ। ज़रूरत होने पर बस गोल बटन दबाएं!" : "Very well, standing by. Tap the button anytime you need me!", isHi ? 'hi-IN' : 'en-US');
-            setTimeout(stopDrAtlas, 2600);
-            return;
-          }}
-
-          if (low.includes('password') || low.includes('pin')) {{
-            speakAndThenListen(isHi ? "माफ़ कीजिए, सुरक्षा नियम के तहत मुझे कोई पासवर्ड या पिन पता नहीं होता।" : "Security policy strictly forbids me from knowing any password or PIN.", isHi ? 'hi-IN' : 'en-US');
+            speakAndThenListen(isHi ? "जी ठीक है, मैं विश्राम लेता हूँ।" : "Very well, standing by.", isHi ? 'hi-IN' : 'en-US');
+            setTimeout(stopDrAtlas, 2200);
             return;
           }}
 
@@ -162,23 +131,16 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
               speakAndThenListen(isHi ? ("शाबाश! कोड मैच हो गया। " + STATS_HI) : ("Access verified! " + STATS_EN), isHi ? 'hi-IN' : 'en-US');
             }} else {{
               wrongCount += 1;
-              if (wrongCount >= 3) {{
-                speakAndThenListen("Three wrong attempts! Vault locked for 24 hours. Contact Super-Admin Boss.", 'en-US');
-                activeLoop = false;
-              }} else {{
-                const tease = isHi
-                  ? "अरे वाह! बिना असली चाबी के Dr. Atlas से सीक्रेट निकलवाने आए हैं? सही मैनेजर कोड बोलिए वरना मैं नहीं बताऊँगा!"
-                  : "Nice try! Wrong code — Dr. Atlas stays sealed until you speak the exact Manager Code!";
-                speakAndThenListen(tease, isHi ? 'hi-IN' : 'en-US');
-              }}
+              const tease = isHi
+                ? "अरे वाह! बिना असली चाबी के Dr. Atlas से सीक्रेट निकलवाने आए हैं? सही मैनेजर कोड बोलिए!"
+                : "Nice try! Wrong code — Dr. Atlas stays sealed until you speak the exact Manager Code!";
+              speakAndThenListen(tease, isHi ? 'hi-IN' : 'en-US');
             }}
             return;
           }}
 
           if (ROLE !== 'boss') {{
-            const senapatiReply = isHi
-              ? ("जी डॉक्टर साहब, मैं Dr. Atlas (आपका क्लिनिक सेनापति) केवल क्लिनिक संचालन और बुकिंग रिपोर्ट के लिए अधिकृत हूँ। " + STATS_HI)
-              : ("At your service Doctor. As your clinic Chief of Staff, my full intelligence is reserved for Headquarters—here is your clinic report: " + STATS_EN);
+            const senapatiReply = isHi ? ("जी डॉक्टर साहब, " + STATS_HI) : ("At your service Doctor. " + STATS_EN);
             speakAndThenListen(senapatiReply, isHi ? 'hi-IN' : 'en-US');
             return;
           }}
@@ -187,25 +149,24 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
           speakAndThenListen(bossReply, isHi ? 'hi-IN' : 'en-US');
         }};
         rec.onerror = function() {{
-          if (activeLoop) setTimeout(autoListen, 800);
+          if (activeLoop) setTimeout(autoListen, 900);
         }};
         rec.start();
       }}
 
       function startDrAtlas() {{
-        document.getElementById('atlasCard').style.display = 'block';
         activeLoop = true;
-        speakAndThenListen(GREET_EN, 'en-US');
+        speakAndThenListen(GREET_HI, 'hi-IN');
       }}
 
       function stopDrAtlas() {{
         activeLoop = false;
-        window.speechSynthesis.cancel();
-        document.getElementById('atlasCard').style.display = 'none';
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        document.getElementById('atlasSubtitle').innerText = "Dr. Atlas paused. Tap 🎙️ to talk again.";
       }}
     </script>
     """
-    components.html(html_code, height=0)
+    components.html(html_code, height=115)
 def render_boss_manager_security_panel(shops_db, save_fn, shops_file):
     """Super-Admin Manager Portal ('Hello Boss!'): Full Dr. Atlas Access + Clinic Code Generator + 24h Unlock."""
     boss_greet_en = build_time_aware_greeting("boss", "Asia/Kolkata", "en")
