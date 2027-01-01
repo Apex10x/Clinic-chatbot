@@ -54,7 +54,8 @@
       "03:00 AM"
     ],
     "max_lookahead_days": 3,
-    "clinic_tz": "US Eastern (New York / Miami)"
+    "clinic_tz": "US Eastern (New York / Miami)",
+    "persistent_assistant_active": true
   },
   "Shop 2": {
     "shop_no": 2,
