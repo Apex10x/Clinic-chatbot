@@ -144,3 +144,33 @@ def inspect_and_guard_page_load(query_params: Dict[str, Any], user_agent: str = 
             return False, "403 SECURITY LOCKDOWN: URL tampering or injection detected. Access permanently blocked."
 
     return True, "OK"  
+import shutil
+import secrets
+
+EVAC_VAULT_DIR = "_vault_evacuated_backup"
+CRITICAL_DATA_FILES = ["shops.json", "bookings.json", "bills.json", "emergency_hours.json"]
+
+def trigger_evacuation_and_reset(clinic_id: str, threat_reason: str, shops_file: str = "shops.json") -> dict:
+    time.sleep(1.0)
+    os.makedirs(EVAC_VAULT_DIR, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    snap_dir = os.path.join(EVAC_VAULT_DIR, f"evac_{clinic_id}_{stamp}")
+    os.makedirs(snap_dir, exist_ok=True)
+
+    evacuated = []
+    for fname in CRITICAL_DATA_FILES:
+        if os.path.exists(fname):
+            shutil.copy2(fname, os.path.join(snap_dir, fname))
+            evacuated.append(fname)
+
+    shops = _read_sec_json(shops_file, {})
+    if isinstance(shops, dict) and str(clinic_id) in shops:
+        shops[str(clinic_id)]["assistant_code_hash"] = hash_secret(secrets.token_hex(16))
+        shops[str(clinic_id)]["shop_pin"] = str(secrets.randbelow(900000) + 100000)
+        shops[str(clinic_id)]["evacuated_lockdown"] = True
+        _write_sec_json(shops_file, shops)
+
+    for _ in range(3):
+        record_failed_attempt(clinic_id, f"INTRUSION_EVACUATION: {threat_reason}")
+    log_security_event(clinic_id, "VAULT_EVACUATED_AND_RESET", f"Moved {len(evacuated)} files to {snap_dir} & rotated credentials.")
+    return {"status": "evacuated_and_locked", "vault": snap_dir, "credentials_rotated": True}
