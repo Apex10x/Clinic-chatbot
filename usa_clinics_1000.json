@@ -55,7 +55,7 @@
     ],
     "max_lookahead_days": 3,
     "clinic_tz": "US Eastern (New York / Miami)",
-    "persistent_assistant_active": true,
+    "persistent_assistant_active": false,
     "treatment_presets": [
       {
         "treatment": "Single Tooth Implant",
