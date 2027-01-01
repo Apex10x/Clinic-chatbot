@@ -339,3 +339,79 @@ async def voice_stream_ws(websocket: WebSocket):
                 break
     except WebSocketDisconnect:
         pass  
+from fastapi import Header
+from security_shield import (
+    detect_hack_attempt,
+    is_clinic_locked,
+    verify_secret,
+    record_failed_attempt,
+    reset_clinic_lock_by_boss,
+    inspect_and_guard_page_load,
+)
+from voice_engine import (
+    build_time_aware_greeting,
+    process_doctor_assistant_query,
+    wipe_patient_phi_from_memory,
+)
+
+ASSISTANT_BRAND_NAME = "Dr. Atlas"
+MASTER_PLATFORM_API_KEY = os.environ.get("DR_ATLAS_MASTER_API_KEY", "DR-ATLAS-MASTER-2027-SECURE")
+
+def verify_master_api_key(x_clinic_api_key: Optional[str] = Header(None)):
+    if x_clinic_api_key != MASTER_PLATFORM_API_KEY:
+        raise HTTPException(status_code=403, detail="Security Shield: Invalid X-Clinic-API-Key.")
+
+class DrAtlasVoiceBridgeReq(BaseModel):
+    clinic_id: str
+    role: str  # boss | doctor | patient
+    transcript: str
+    manager_code: Optional[str] = ""
+    lang: str = "en"
+
+@app.post("/api/v1/dr-atlas/converse")
+def dr_atlas_converse(req: DrAtlasVoiceBridgeReq, x_clinic_api_key: Optional[str] = Header(None)):
+    verify_master_api_key(x_clinic_api_key)
+    blocked, hack_msg = detect_hack_attempt(f"{req.transcript} {req.manager_code}", req.clinic_id)
+    if blocked:
+        return {"assistant": ASSISTANT_BRAND_NAME, "blocked": True, "reply": hack_msg}
+
+    shops = _load_json(SHOPS_FILE, {})
+    cfg = shops.get(req.clinic_id, {})
+    clinic_name = cfg.get("name", "Private Clinic")
+    tz_name = cfg.get("timezone", "America/New_York")
+
+    if req.role == "boss":
+        greet = build_time_aware_greeting("boss", tz_name, req.lang, clinic_name)
+        return {"assistant": ASSISTANT_BRAND_NAME, "role": "boss", "reply": greet}
+
+    if req.role == "doctor":
+        bookings = _load_json(BOOKINGS_FILE, [])
+        em_db = _load_json(EMERGENCY_FILE, {})
+        em_hours = em_db.get(str(req.clinic_id), []) if isinstance(em_db, dict) else []
+        reply, unlocked, anon_slots = process_doctor_assistant_query(
+            req.clinic_id,
+            req.transcript,
+            req.manager_code or "",
+            cfg.get("assistant_code_hash", ""),
+            cfg,
+            bookings,
+            em_hours,
+            req.lang,
+        )
+        return {"assistant": ASSISTANT_BRAND_NAME, "unlocked": unlocked, "reply": reply, "occupied_slots": anon_slots}
+
+    # Patient role: uses ONLY the clinic's own name with polite manners (never reveals internal AI brand name)
+    greet = build_time_aware_greeting("patient", tz_name, req.lang, clinic_name)
+    return {
+        "assistant": clinic_name,
+        "role": "patient",
+        "reply": greet,
+    }
+
+@app.post("/api/v1/sms/incoming-webhook")
+def incoming_sms_webhook(from_phone: str, body: str):
+    if body.strip().upper() in ("STOP", "UNSUBSCRIBE", "CANCEL", "END", "QUIT"):
+        register_tcpa_stop(from_phone)
+        return {"status": "opted_out", "tcpa_compliant": True}
+    return {"status": "received"}
+    
