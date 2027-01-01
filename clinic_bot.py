@@ -1331,6 +1331,8 @@ if portal_mode in {"manager", "doctor"}:
             save_json_file(EMERGENCY_FILE, emergency_db)
         
             st.success(f"✦ Saved: {_sel_sched} | {_sel_tz} | Hold: {_sel_hold} | Window: {int(_win_days)}d")
+        from doctor_voice_widget import render_doctor_voice_and_roi
+        render_doctor_voice_and_roi(shops_db, manage_shop_id, bookings_db, emergency_db, save_json_file, EMERGENCY_FILE, SHOPS_FILE)            
         from tax_report_helper import render_eom_tax_report
         render_eom_tax_report(manage_shop_id, shops_db[manage_shop_id], bookings_db, save_shop_fn=None, all_shops_dict=shops_db)
         from morning_briefing import render_morning_briefing_panel
