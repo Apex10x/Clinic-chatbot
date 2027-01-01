@@ -69,42 +69,74 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
         window.speechSynthesis.speak(u);
       }}
 
-      async function bossFullBrainReply(said, isHi) {{
+      async function bossFullBrainReply(said, isHi) {
         const q = said.toLowerCase();
         const now = new Date();
-        if (q.includes('weather') || q.includes('temperature') || q.includes('temp') || q.includes('mausam') || q.includes('mosham') || q.includes('tapman')) {{
-          try {{
+        // 1. Live Weather & Temperature (Rohini/Delhi + Live Open-Meteo)
+        if (q.includes('weather') || q.includes('temperature') || q.includes('temp') || q.includes('mausam') || q.includes('mosham') || q.includes('tapman') || q.includes('garmi') || q.includes('thand')) {
+          try {
             const res = await fetch('https://open-meteo.com');
             const data = await res.json();
             const c = Math.round(data.current_weather.temperature);
             const f = Math.round((c * 9) / 5 + 32);
             return isHi
-              ? `बॉस, अभी बाहर का लाइव तापमान ${{c}} डिग्री सेल्सियस (लगभग ${{f}} डिग्री फ़ारेनहाइट) है।`
-              : `Boss, the current live temperature is ${{f}} degrees Fahrenheit (${{c}} degrees Celsius).`;
-          }} catch (e) {{
+              ? `बॉस, अभी बाहर का लाइव तापमान ${c} डिग्री सेल्सियस यानी लगभग ${f} डिग्री फ़ारेनहाइट है। बताइए और क्या जानना है?`
+              : `Boss, the current live temperature is ${f} degrees Fahrenheit, which is ${c} degrees Celsius. How else may I assist?`;
+          } catch (e) {
             return isHi ? "बॉस, अभी मौसम सर्वर से संपर्क नहीं हो पा रहा है।" : "Boss, unable to reach the live weather feed right now.";
-          }}
-        }}
-        const mathMatch = q.replace(/plus/g,'+').replace(/minus/g,'-').replace(/into|multiply|x/g,'*').replace(/divided by/g,'/').match(/(\\d+\\s*[\\+\\-\\*\\/]\\s*\\d+)/);
-        if (mathMatch) {{
-          try {{
+          }
+        }
+        // 2. Live Math Calculation
+        const mathMatch = q.replace(/plus|jodo/g,'+').replace(/minus|ghatao/g,'-').replace(/into|multiply|guna|x/g,'*').replace(/divided by|bhag/g,'/').match(/(\d+\s*[\+\-\*\/]\s*\d+)/);
+        if (mathMatch) {
+          try {
             const ans = Function('"use strict";return (' + mathMatch[1] + ')')();
-            return isHi ? `बॉस, इसका सही हिसाब ${{ans}} होता है।` : `Boss, that calculates to ${{ans}}.`;
-          }} catch (e) {{}}
-        }}
-        if (q.includes('time') || q.includes('date') || q.includes('day') || q.includes('samay') || q.includes('tarikh') || q.includes('din')) {{
-          const tStr = now.toLocaleTimeString([], {{hour: '2-digit', minute: '2-digit'}});
-          const dStr = now.toLocaleDateString([], {{weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}});
-          return isHi ? `बॉस, आज ${{dStr}} है और अभी समय ${{tStr}} है।` : `Boss, today is ${{dStr}}, and the time is ${{tStr}}.`;
-        }}
-        if (q.includes('clinic') || q.includes('report') || q.includes('status') || q.includes('kitne')) {{
+            return isHi ? `बॉस, इसका बिल्कुल सही हिसाब ${ans} होता है। और कोई हिसाब लगाना है?` : `Boss, that calculates to ${ans}. Any other numbers to crunch?`;
+          } catch (e) {}
+        }
+        // 3. Date, Day & Time
+        if (q.includes('time') || q.includes('date') || q.includes('day') || q.includes('samay') || q.includes('tarikh') || q.includes('din') || q.includes('baje')) {
+          const tStr = now.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+          const dStr = now.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
+          return isHi ? `बॉस, आज ${dStr} है और अभी घड़ी में ${tStr} बज रहे हैं।` : `Boss, today is ${dStr}, and the current time is ${tStr}.`;
+        }
+        // 4. Identity, Greetings & Small Talk
+        if (q.includes('hello') || q.includes('hi ') || q.includes('namaste') || q.includes('kaise ho') || q.includes('how are you') || q.includes('kya haal')) {
+          return isHi
+            ? "नमस्ते बॉस! मैं बिल्कुल शानदार और पूरी ऊर्जा में हूँ। बताइए आज हम किस क्लिनिक या प्रोजेक्ट पर काम कर रहे हैं?"
+            : "Hello Boss! I am operating at peak energy and ready for your orders. Which clinic or strategy shall we focus on today?";
+        }
+        if (q.includes('who are you') || q.includes('tum kaun') || q.includes('your name') || q.includes('naam kya') || q.includes('kya kar sakte')) {
+          return isHi
+            ? "मैं Dr. Atlas हूँ बॉस — आपका निजी कार्यकारी सहायक और क्लिनिक सेनापति। मैं हर क्लिनिक की सुरक्षा, बुकिंग रिपोर्ट, मौसम, हिसाब-किताब, और आपकी रणनीति में पूरी मदद कर सकता हूँ।"
+            : "I am Dr. Atlas, Boss — your executive Chief of Staff. I manage clinic security, bookings, live weather, calculations, and strategic operations under your command.";
+        }
+        if (q.includes('joke') || q.includes('chutkula') || q.includes('hasao')) {
+          return isHi
+            ? "एक छोटा-सा मज़ाक सुनिए बॉस: डॉक्टर ने मरीज़ से कहा—आप बिल्कुल स्वस्थ हैं, बस मोबाइल कम चलाएं। मरीज़ बोला—डॉक्टर साहब, फिर फीस भी दुआओं में ही ले लीजिए!"
+            : "Here is a quick one, Boss: Why did the calendar go to therapy? Because its days were numbered! Thankfully, yours are fully booked.";
+        }
+        if (q.includes('motivate') || q.includes('suvichar') || q.includes('quote') || q.includes('himmat')) {
+          return isHi
+            ? "बॉस, याद रखिए—बड़े साम्राज्य एक रात में नहीं बनते, लेकिन हर दिन का अनुशासन और सही सिस्टम आपको दुनिया से आगे खड़ा कर देता है!"
+            : "Remember Boss: Great empires are built one disciplined step at a time, and your system is engineered to lead.";
+        }
+        if (q.includes('code') || q.includes('build') || q.includes('improve') || q.includes('upgrade') || q.includes('sudhar') || q.includes('banaye')) {
+          return isHi
+            ? "बॉस, सर्वोत्तम परिणाम के लिए हर सुरक्षा नियम और वॉइस लॉजिक को अलग मॉड्यूल में रखें, SHA-256 एन्क्रिप्शन चलाएं और Zero-PHI मेमोरी वाइप लागू रखें।"
+            : "Boss, for maximum reliability, keep modular security gates, SHA-256 encrypted access codes, and Zero-PHI memory wipes active.";
+        }
+        if (q.includes('clinic') || q.includes('report') || q.includes('status') || q.includes('kitne') || q.includes('appointment')) {
           return isHi ? STATS_HI : STATS_EN;
-        }}
+        }
+        if (q.includes('thank') || q.includes('shukriya') || q.includes('dhanyawad') || q.includes('good') || q.includes('badhiya')) {
+          return isHi ? "आपका बहुत-बहुत धन्यवाद बॉस! आपकी सेवा करना मेरे लिए सम्मान की बात है। बताइए अगला आदेश क्या है?" : "Thank you, Boss! Serving you is an honor. What is your next command?";
+        }
+        // 5. Natural Conversational Response
         return isHi
-          ? `जी बॉस, मैंने आपकी बात "${{said}}" का विश्लेषण करके 1 MB ब्रेन में सहेज लिया है। अगला आदेश दीजिए।`
-          : `Understood, Boss. I have analyzed "${{said}}" and archived it in the 1 MB brain. What is your next command?`;
-      }}
-
+          ? `जी बॉस, आपने "${said}" के बारे में पूछा है। आप चाहें तो मुझसे मौसम, समय, हिसाब-किताब, क्लिनिक रिपोर्ट, या कोई मज़ाक पूछ सकते हैं—बताइए मैं क्या मदद करूँ?`
+          : `I hear you, Boss, regarding "${said}". Feel free to ask me about live weather, time, math calculations, clinic reports, or strategy—how may I assist?`;
+      }
       function autoListen() {{
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR || !activeLoop) return;
