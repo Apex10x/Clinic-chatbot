@@ -4,8 +4,8 @@ import streamlit.components.v1 as components
 from security_shield import hash_secret, is_clinic_locked, reset_clinic_lock_by_boss
 from voice_engine import build_time_aware_greeting, get_us_local_clock_and_calendar
 
-def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, greet_hi: str, secret_hash: str, stats_en: str, stats_hi: str):
-    """Pure Logo-Free Obsidian Black Liquid Orb + Smart Wikipedia Search World Knowledge + Live Weather."""
+def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, greet_hi: str, secret_hash: str, stats_en: str, stats_hi: str, bookings_preview: list = None):
+    """Pure Black Liquid Orb + Instant Barge-In Interruption + Ultra-Luxury Live Appointment Card + PhD Brain."""
     html_code = f"""
     <style>
       @keyframes waterIdle {{
@@ -24,12 +24,14 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
           box-shadow: 0 0 0 12px rgba(15, 23, 42, 0.08), 0 0 30px rgba(0, 0, 0, 0.65);
         }}
       }}
+      .atlas-shell {{
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }}
       .liquid-wrap {{
         display: flex;
         align-items: center;
         gap: 16px;
         padding: 10px 6px;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       }}
       .black-water-orb {{
         width: 64px;
@@ -52,11 +54,41 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
         line-height: 1.45;
         font-weight: 500;
       }}
+      .lux-appt-board {{
+        display: none;
+        margin-top: 12px;
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+        border: 1.5px solid #E2C07D;
+        border-radius: 16px;
+        padding: 16px 18px;
+        color: #F8FAFC;
+        box-shadow: 0 14px 32px rgba(15,23,42,0.28);
+      }}
+      .lux-row {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 9px 12px;
+        margin-top: 8px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(226,192,125,0.28);
+        border-radius: 10px;
+        font-size: 12.5px;
+      }}
     </style>
-    <div class="liquid-wrap">
-      <button id="atlasOrbBtn" class="black-water-orb" onclick="toggleDrAtlas()" aria-label="Voice Orb"></button>
-      <div id="atlasSubtitle" class="orb-caption">
-        काले गोल बटन को दबाएं — Dr. Atlas सुनेगा और बोलेगा (दोबारा दबाने पर रुकेगा)।
+<div class="atlas-shell">
+      <div class="liquid-wrap">
+        <button id="atlasOrbBtn" class="black-water-orb" onclick="toggleDrAtlas()" aria-label="Voice Orb"></button>
+        <div id="atlasSubtitle" class="orb-caption">
+          काले गोल बटन को दबाएं — Dr. Atlas लगातार सुनेगा, बीच में टोकने पर तुरंत रुकेगा और हर सवाल का जवाब देगा।
+        </div>
+      </div>
+      <div id="luxApptBoard" class="lux-appt-board">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:10.5px;font-weight:700;letter-spacing:1.6px;color:#E2C07D;">✦ ULTRA-LUXURY LIVE APPOINTMENT LEDGER</span>
+          <span onclick="document.getElementById('luxApptBoard').style.display='none'" style="cursor:pointer;color:#94A3B8;font-size:13px;">✕</span>
+        </div>
+        <div id="luxApptRows"></div>
       </div>
     </div>
     <script>
@@ -66,10 +98,13 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
       const TARGET_HASH = {json.dumps(secret_hash)};
       const STATS_EN = {json.dumps(stats_en)};
       const STATS_HI = {json.dumps(stats_hi)};
+      const APPTS_DATA = {json.dumps(bookings_preview or [])};
 
       let activeLoop = false;
       let unlocked = (ROLE === 'boss');
       let wrongCount = 0;
+      let recognizer = null;
+      let variantFlip = 0;
 
       if (window.speechSynthesis) {{
         window.speechSynthesis.getVoices();
@@ -83,6 +118,20 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
         else btn.classList.remove('active-wave');
       }}
 
+      function renderLuxuryAppointments() {{
+        const board = document.getElementById('luxApptBoard');
+        const rows = document.getElementById('luxApptRows');
+        if (!board || !rows) return;
+        if (!APPTS_DATA.length) {{
+          rows.innerHTML = '<div class="lux-row"><span>No active appointments scheduled yet.</span><span style="color:#E2C07D;">OPEN</span></div>';
+        }} else {{
+          rows.innerHTML = APPTS_DATA.map((a, i) =>
+            `<div class="lux-row"><div><b style="color:#E2C07D;">#${{i+1}} ${{a.patient || 'VIP Guest'}}</b><br><span style="color:#CBD5E1;">${{a.service || 'Consultation'}}</span></div><div style="text-align:right;"><b>${{a.date || ''}}</b><br><span style="color:#E2C07D;">${{a.time || ''}}</span></div></div>`
+          ).join('');
+        }}
+        board.style.display = 'block';
+      }}
+
       async function sha256Hex(str) {{
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str.trim()));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -94,7 +143,7 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
             || vs.find(v => v.lang.startsWith(langCode)) || null;
       }}
 
-      function speakAndThenListen(text, lang) {{
+      function speakWithBargeIn(text, lang) {{
         if (!activeLoop) return;
         setOrbWave(true);
         document.getElementById('atlasSubtitle').innerText = text;
@@ -106,40 +155,96 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
         if (v) u.voice = v;
         u.rate = 0.96;
         u.volume = 1.0;
-        u.onend = function() {{ if (activeLoop) autoListen(); }};
-        u.onerror = function() {{ if (activeLoop) autoListen(); }};
         window.speechSynthesis.speak(u);
       }}
-
-      async function bossFullBrainReply(said, isHi) {{
+async function bossFullBrainReply(said, isHi) {{
         const q = said.toLowerCase();
         const now = new Date();
+        variantFlip = 1 - variantFlip;
+
         if (q.includes('weather') || q.includes('temperature') || q.includes('temp') || q.includes('mausam') || q.includes('mosham') || q.includes('tapman')) {{
           try {{
             const res = await fetch('https://open-meteo.com');
             const data = await res.json();
             const c = Math.round(data.current_weather.temperature);
             const f = Math.round((c * 9) / 5 + 32);
-            return isHi ? `बॉस, अभी बाहर का लाइव तापमान ${{c}} डिग्री सेल्सियस (${{f}} डिग्री फ़ारेनहाइट) है।` : `Boss, the current live temperature is ${{f}} degrees Fahrenheit (${{c}} degrees Celsius).`;
+            return isHi
+              ? `वर्तमान मौसमीय आंकड़ों के अनुसार बाहर का तापमान ${{c}} डिग्री सेल्सियस, अर्थात् लगभग ${{f}} डिग्री फ़ारेनहाइट है।`
+              : `According to live meteorological readings, the ambient temperature is ${{f}} degrees Fahrenheit, or ${{c}} degrees Celsius.`;
           }} catch (e) {{
-            return isHi ? "बॉस, अभी मौसम सर्वर से संपर्क नहीं हो पा रहा है।" : "Boss, unable to reach the live weather feed right now.";
+            return isHi ? "इस क्षण मौसम केंद्र से संपर्क स्थापित नहीं हो पा रहा है।" : "The live meteorological feed is momentarily unreachable.";
           }}
         }}
+
         const mathMatch = q.replace(/plus|jodo/g,'+').replace(/minus|ghatao/g,'-').replace(/into|multiply|guna|x/g,'*').replace(/divided by|bhag/g,'/').match(/(\\d+\\s*[\\+\\-\\*\\/]\\s*\\d+)/);
         if (mathMatch) {{
           try {{
             const ans = Function('"use strict";return (' + mathMatch[1] + ')')();
-            return isHi ? `बॉस, इसका सही हिसाब ${{ans}} होता है।` : `Boss, that calculates to ${{ans}}.`;
+            return isHi
+              ? `गणितीय विश्लेषण के अनुसार इसका सटीक परिणाम ${{ans}} प्राप्त होता है।`
+              : `From a precise mathematical standpoint, the exact figure evaluates to ${{ans}}.`;
           }} catch (e) {{}}
         }}
+
         if (q.includes('time') || q.includes('date') || q.includes('day') || q.includes('samay') || q.includes('tarikh') || q.includes('din')) {{
           const tStr = now.toLocaleTimeString([], {{hour: '2-digit', minute: '2-digit'}});
           const dStr = now.toLocaleDateString([], {{weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}});
-          return isHi ? `बॉस, आज ${{dStr}} है और अभी समय ${{tStr}} है।` : `Boss, today is ${{dStr}}, and the time is ${{tStr}}.`;
+          return isHi
+            ? `आज ${{dStr}} है और घड़ी में इस समय ${{tStr}} बज रहे हैं।`
+            : `Today is ${{dStr}}, and the current time stands at ${{tStr}}.`;
         }}
-        if (q.includes('clinic') || q.includes('report') || q.includes('status') || q.includes('kitne') || q.includes('appointment')) {{
+
+        if (q.includes('appointment') || q.includes('booking') || q.includes('detail') || q.includes('list') || q.includes('dikhao') || q.includes('mariz')) {{
+          renderLuxuryAppointments();
+          return isHi ? ("स्क्रीन पर सभी अपॉइंटमेंट्स का विवरण प्रस्तुत कर दिया गया है। " + STATS_HI) : ("I have displayed the live appointment ledger on your screen. " + STATS_EN);
+        }}
+
+        if (q.includes('clinic') || q.includes('report') || q.includes('status') || q.includes('kitne')) {{
           return isHi ? STATS_HI : STATS_EN;
         }}
+
+        const concepts = [
+          {{
+            tags: ['business', 'strategy', 'grow', 'client', 'revenue', 'sales', 'vyapar', 'kamai'],
+            hi: [
+              "चिकित्सा व्यवसाय में स्थायी विस्तार तीन स्तंभों पर टिकता है: एक भी मरीज़ की कॉल न छूटने देना, पहले ही सप्ताह में ठोस आर्थिक लाभ दिखाना, और अटूट गोपनीयता बनाए रखना।",
+              "अधिक संख्या के पीछे भागने के बजाय उन प्रीमियम क्लिनिक्स पर ध्यान केंद्रित करें जहाँ केवल दो अतिरिक्त अपॉइंटमेंट्स से ही आपकी पूरी मासिक फीस निकल आती है।"
+            ],
+            en: [
+              "Sustainable growth in healthcare software rests on three pillars: eliminating missed patient calls, proving undeniable ROI in week one, and maintaining uncompromising trust.",
+              "Rather than chasing volume, focus on high-value clinics where just two recovered appointments cover your entire monthly retainer."
+            ]
+          }},
+          {{
+            tags: ['security', 'hack', 'safe', 'protect', 'data', 'suraksha', 'chori', 'privacy'],
+            hi: [
+              "वास्तविक साइबर सुरक्षा शून्य-विश्वास सिद्धांत पर आधारित होती है: कभी कच्ची ऑडियो रिकॉर्डिंग न रखें, संदेश भेजते ही मरीज़ की पहचान मिटा दें, और हर क्लिनिक को अलग तिजोरी में लॉक रखें।",
+              "एक सक्षम रक्षा प्रणाली नुकसान की प्रतीक्षा नहीं करती; संदिग्ध गतिविधि दिखते ही पुराने क्रेडेंशियल अमान्य हो जाते हैं और पोर्टल स्वतः लॉक हो जाता है।"
+            ],
+            en: [
+              "True cybersecurity relies on zero-trust isolation: never retain raw audio, purge patient identifiers immediately after dispatch, and lock every clinic in its own encrypted vault.",
+              "An intelligent defense never waits for damage; the instant anomalous input appears, credentials rotate and the vault seals automatically."
+            ]
+          }},
+          {{
+            tags: ['hello', 'hi', 'namaste', 'kaise ho', 'how are you', 'kya haal', 'who are you', 'tum kaun'],
+            hi: [
+              "आपकी आवाज़ सुनकर प्रसन्नता हुई। मैं Dr. Atlas हूँ—आपका कार्यकारी सहायक और विचार-विमर्श सहयोगी। बताइए आज किस विषय पर गहराई से चर्चा करें?",
+              "सदैव आपकी सेवा में तत्पर हूँ। मेरा संपूर्ण विश्लेषण तंत्र सक्रिय है—कृपया अपना विचार या प्रश्न साझा करें।"
+            ],
+            en: [
+              "Always a privilege to speak with you. I am Dr. Atlas, your executive Chief of Staff—where shall we direct our analytical focus today?",
+              "Good to hear your voice. My reasoning faculties are sharp and ready; tell me what is on your mind."
+            ]
+          }}
+        ];
+
+        for (const item of concepts) {{
+          if (item.tags.some(t => q.includes(t))) {{
+            return isHi ? item.hi[variantFlip] : item.en[variantFlip];
+          }}
+        }}
+
         try {{
           const cleanTopic = said.replace(/what is|who is|tell me about|kya hota hai|kaun the|kaun hai|ke bare mein batao|batao/gi, '').trim();
           if (cleanTopic.length > 2) {{
@@ -152,56 +257,92 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
                 const wData = await wRes.json();
                 if (wData.extract) {{
                   const shortSummary = wData.extract.split('. ').slice(0, 2).join('. ') + '.';
-                  return isHi ? `बॉस, विश्व ज्ञानकोष के अनुसार: ${{shortSummary}}` : `Boss, according to my world knowledge base: ${{shortSummary}}`;
+                  return isHi ? `विश्व ज्ञानकोष के प्रामाणिक संदर्भ के अनुसार: ${{shortSummary}}` : `According to verified encyclopedic synthesis: ${{shortSummary}}`;
                 }}
               }}
             }}
           }}
         }} catch (e) {{}}
-        return isHi
-          ? `जी बॉस, आपने "${{said}}" के बारे में पूछा है। आप मुझसे दुनिया के किसी भी विषय, मौसम, समय, गणित, या क्लिनिक रिपोर्ट के बारे में पूछ सकते हैं!`
-          : `I hear you, Boss, regarding "${{said}}". Ask me about any world topic, live weather, calculations, or clinic reports!`;
+
+        const fallbacksHi = [
+          "यह एक अत्यंत विचारणीय दृष्टिकोण है। किसी भी जटिल विषय को समझने का सर्वोत्तम मार्ग उसके मूल सिद्धांत और व्यावहारिक परिणामों का संतुलन देखना है।",
+          "आपकी जिज्ञासा अत्यंत सार्थक है। प्रत्येक सुदृढ़ निर्णय स्पष्ट तर्क, प्रमाणित तथ्यों और दीर्घकालिक दूरदर्शिता पर टिकता है।"
+        ];
+        const fallbacksEn = [
+          "That is a deeply perceptive line of inquiry. The soundest way to evaluate any complex question is to weigh its first principles against real-world outcomes.",
+          "A compelling point to examine. Every enduring decision rests on clear reasoning, empirical evidence, and disciplined foresight."
+        ];
+        return isHi ? fallbacksHi[variantFlip] : fallbacksEn[variantFlip];
       }}
-function autoListen() {{
+function startContinuousBargeInListener() {{
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR || !activeLoop) return;
-        setOrbWave(true);
-        const rec = new SR();
-        rec.lang = 'en-US';
-        rec.interimResults = false;
-        rec.onresult = async function(e) {{
-          const heard = e.results[0][0].transcript.trim();
+        if (recognizer) {{
+          try {{ recognizer.abort(); }} catch (e) {{}}
+        }}
+        recognizer = new SR();
+        recognizer.lang = 'en-US';
+        recognizer.continuous = true;
+        recognizer.interimResults = false;
+
+        recognizer.onspeechstart = function() {{
+          if (window.speechSynthesis && window.speechSynthesis.speaking) {{
+            window.speechSynthesis.cancel();
+          }}
+          setOrbWave(true);
+        }};
+
+        recognizer.onresult = async function(e) {{
+          const lastIdx = e.results.length - 1;
+          if (!e.results[lastIdx].isFinal) return;
+          const heard = e.results[lastIdx][0].transcript.trim();
+          if (!heard) return;
+
           const low = heard.toLowerCase();
-          const isHi = /hindi|kya|kitne|batao|namaste|kaise|tum|samay|tarikh|shukriya|dhanyawad|mausam|mosham|tapman|band/.test(low);
+          const isHi = /hindi|kya|kitne|batao|namaste|kaise|tum|samay|tarikh|shukriya|dhanyawad|mausam|mosham|tapman|band|dikhao|mariz/.test(low);
+
           if (low.includes('bye') || low.includes('stop listening') || low.includes('band karo')) {{
-            speakAndThenListen(isHi ? "जी ठीक है, मैं विश्राम लेता हूँ।" : "Very well, standing by.", isHi ? 'hi-IN' : 'en-US');
-            setTimeout(stopDrAtlas, 2200);
+            speakWithBargeIn(isHi ? "जी ठीक है, मैं विश्राम लेता हूँ।" : "Very well, standing by.", isHi ? 'hi-IN' : 'en-US');
+            setTimeout(stopDrAtlas, 2000);
             return;
           }}
+
           if (!unlocked) {{
             const cleaned = heard.replace(/\\s+/g, '');
             const h1 = await sha256Hex(heard);
             const h2 = await sha256Hex(cleaned);
             if (TARGET_HASH && (h1 === TARGET_HASH || h2 === TARGET_HASH)) {{
               unlocked = true;
-              speakAndThenListen(isHi ? ("शाबाश! कोड मैच हो गया। " + STATS_HI) : ("Access verified! " + STATS_EN), isHi ? 'hi-IN' : 'en-US');
+              renderLuxuryAppointments();
+              speakWithBargeIn(isHi ? ("शाबाश! कोड मैच हो गया। " + STATS_HI) : ("Access verified! " + STATS_EN), isHi ? 'hi-IN' : 'en-US');
             }} else {{
               wrongCount += 1;
               const tease = isHi ? "अरे वाह! बिना असली चाबी के Dr. Atlas से सीक्रेट निकलवाने आए हैं? सही कोड बोलिए!" : "Nice try! Wrong code — speak the exact Manager Code first!";
-              speakAndThenListen(tease, isHi ? 'hi-IN' : 'en-US');
+              speakWithBargeIn(tease, isHi ? 'hi-IN' : 'en-US');
             }}
             return;
           }}
+
           if (ROLE !== 'boss') {{
+            if (low.includes('appointment') || low.includes('booking') || low.includes('detail') || low.includes('dikhao') || low.includes('list')) {{
+              renderLuxuryAppointments();
+            }}
             const senapatiReply = isHi ? ("जी डॉक्टर साहब, " + STATS_HI) : ("At your service Doctor. " + STATS_EN);
-            speakAndThenListen(senapatiReply, isHi ? 'hi-IN' : 'en-US');
+            speakWithBargeIn(senapatiReply, isHi ? 'hi-IN' : 'en-US');
             return;
           }}
+
           const bossReply = await bossFullBrainReply(heard, isHi);
-          speakAndThenListen(bossReply, isHi ? 'hi-IN' : 'en-US');
+          speakWithBargeIn(bossReply, isHi ? 'hi-IN' : 'en-US');
         }};
-        rec.onerror = function() {{ if (activeLoop) setTimeout(autoListen, 900); }};
-        rec.start();
+
+        recognizer.onend = function() {{
+          if (activeLoop) setTimeout(startContinuousBargeInListener, 250);
+        }};
+        recognizer.onerror = function() {{
+          if (activeLoop) setTimeout(startContinuousBargeInListener, 600);
+        }};
+        try {{ recognizer.start(); }} catch (e) {{}}
       }}
 
       function toggleDrAtlas() {{
@@ -209,28 +350,29 @@ function autoListen() {{
           stopDrAtlas();
         }} else {{
           activeLoop = true;
-          speakAndThenListen(GREET_HI, 'hi-IN');
+          startContinuousBargeInListener();
+          speakWithBargeIn(GREET_HI, 'hi-IN');
         }}
       }}
 
       function stopDrAtlas() {{
         activeLoop = false;
         setOrbWave(false);
+        if (recognizer) {{ try {{ recognizer.abort(); }} catch (e) {{}} }}
         if (window.speechSynthesis) window.speechSynthesis.cancel();
         document.getElementById('atlasSubtitle').innerText = "शांत अवस्था — दोबारा बात करने के लिए काले गोले को दबाएं।";
       }}
     </script>
     """
-    components.html(html_code, height=96)
-
+    components.html(html_code, height=260)
 def render_boss_manager_security_panel(shops_db, save_fn, shops_file):
     boss_greet_en = build_time_aware_greeting("boss", "Asia/Kolkata", "en")
     boss_greet_hi = build_time_aware_greeting("boss", "Asia/Kolkata", "hi")
     total_clinics = len(shops_db) if isinstance(shops_db, dict) else 0
-    boss_stats_en = f"All {total_clinics} clinics are isolated and protected under Dr. Atlas Security Shield. Which clinic code shall we configure, Boss?"
-    boss_stats_hi = f"बॉस, सभी {total_clinics} क्लिनिक पूरी तरह अलग और सुरक्षित हैं। बताइए किस क्लिनिक का कोड सेट करना है?"
+    boss_stats_en = f"All {total_clinics} clinics are isolated and protected under Dr. Atlas Security Shield."
+    boss_stats_hi = f"बॉस, सभी {total_clinics} क्लिनिक पूरी तरह अलग और सुरक्षित हैं।"
 
-    _render_handsfree_dr_atlas_orb("boss", "Headquarters", boss_greet_en, boss_greet_hi, "", boss_stats_en, boss_stats_hi)
+    _render_handsfree_dr_atlas_orb("boss", "Headquarters", boss_greet_en, boss_greet_hi, "", boss_stats_en, boss_stats_hi, [])
 
     st.markdown(
         f"""
@@ -257,7 +399,7 @@ def render_boss_manager_security_panel(shops_db, save_fn, shops_file):
         st.error(f"LOCKED (24h Hard Lockout Active — Remaining: {rem_str})")
         if st.button("Instant Boss Unlock (Remove 24h Lock Now)", key=f"boss_unlock_{sel_cid}", use_container_width=True):
             reset_clinic_lock_by_boss(sel_cid)
-            st.success("Clinic unlocked immediately! Doctor portal & Dr. Atlas restored.")
+            st.success("Clinic unlocked immediately!")
             st.rerun()
     else:
         st.success("Status: Active & Secure (0 Active Lockouts)")
@@ -283,10 +425,7 @@ def render_doctor_voice_and_roi(shops_db, manage_shop_id, bookings_db, emergency
 
     locked, rem_str = is_clinic_locked(manage_shop_id)
     if locked:
-        st.error(
-            f"SECURITY LOCKOUT ACTIVE (24-Hour Hard Lock): Too many wrong attempts. "
-            f"Portal & Dr. Atlas are locked for **{rem_str}**. Contact Super-Admin Manager Portal for instant unlock."
-        )
+        st.error(f"SECURITY LOCKOUT ACTIVE (24-Hour Hard Lock): Locked for **{rem_str}**. Contact Super-Admin Manager Portal.")
         return
 
     clk = get_us_local_clock_and_calendar(tz_name)
@@ -302,7 +441,7 @@ def render_doctor_voice_and_roi(shops_db, manage_shop_id, bookings_db, emergency
 
     is_active = bool(cfg.get("persistent_assistant_active", False))
     act_toggle = st.toggle(
-        "Activate Persistent Dr. Atlas Hands-Free Assistant (Remains active across sessions until turned off)",
+        "Activate Persistent Dr. Atlas Hands-Free Assistant",
         value=is_active,
         key=f"persist_asst_{manage_shop_id}",
     )
@@ -327,21 +466,30 @@ def render_doctor_voice_and_roi(shops_db, manage_shop_id, bookings_db, emergency
     c3.metric("Emergency Clashes Rescued", f"{rescued_clashes}", "Zero Lost Patients")
 
     if not act_toggle:
-        st.info("Dr. Atlas is in standby. Turn ON the switch above after login to launch the black liquid voice orb.")
+        st.info("Dr. Atlas is in standby. Turn ON the switch above to launch the black liquid voice orb.")
         return
+
+    preview_list = [
+        {
+            "patient": b.get("customer_name") or b.get("name") or "VIP Patient",
+            "service": b.get("service") or "Consultation",
+            "date": b.get("date") or "",
+            "time": b.get("time") or "",
+        }
+        for b in clinic_bookings
+    ]
 
     greet_en = build_time_aware_greeting("doctor", tz_name, "en", clinic_name)
     greet_hi = build_time_aware_greeting("doctor", tz_name, "hi", clinic_name)
     stats_en = (
         f"{clk['phase_en']} Doctor. Local time is {clk['time_12h']} on {clk['date_human']}. "
         f"You have {saved_calls} confirmed appointments worth approximately {est_value} dollars, "
-        f"with {rescued_clashes} rescheduled visits, and emergency blocked hours are: {em_str}. "
-        f"How else may I assist you?"
+        f"with {rescued_clashes} rescheduled visits, and emergency blocked hours are: {em_str}."
     )
     stats_hi = (
         f"{clk['phase_hi']} डॉक्टर साहब। अभी समय {clk['time_12h']} ({clk['date_human']}) है। "
         f"कुल {saved_calls} अपॉइंटमेंट बुक हैं, लगभग {est_value} डॉलर का रेवेन्यू सुरक्षित है, "
-        f"और इमरजेंसी ब्लॉक घंटे: {em_str} हैं। बताइए और क्या सहायता करूँ?"
+        f"और इमरजेंसी ब्लॉक घंटे: {em_str} हैं।"
     )
 
     _render_handsfree_dr_atlas_orb(
@@ -352,4 +500,6 @@ def render_doctor_voice_and_roi(shops_db, manage_shop_id, bookings_db, emergency
         cfg.get("assistant_code_hash", ""),
         stats_en,
         stats_hi,
-    )      
+        preview_list,
+    )    
+      
