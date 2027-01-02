@@ -274,7 +274,9 @@ async function bossFullBrainReply(said, isHi) {{
         ];
         return isHi ? fallbacksHi[variantFlip] : fallbacksEn[variantFlip];
       }}
-function startContinuousBargeInListener() {{
+let awakeSession = false;
+
+      function startContinuousBargeInListener() {{
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR || !activeLoop) return;
         if (recognizer) {{
@@ -289,7 +291,6 @@ function startContinuousBargeInListener() {{
           if (window.speechSynthesis && window.speechSynthesis.speaking) {{
             window.speechSynthesis.cancel();
           }}
-          setOrbWave(true);
         }};
 
         recognizer.onresult = async function(e) {{
@@ -299,17 +300,29 @@ function startContinuousBargeInListener() {{
           if (!heard) return;
 
           const low = heard.toLowerCase();
-          const isHi = /hindi|kya|kitne|batao|namaste|kaise|tum|samay|tarikh|shukriya|dhanyawad|mausam|mosham|tapman|band|dikhao|mariz/.test(low);
+          const hasWakeWord = low.includes('atlas') || low.includes('doctor atlas') || low.includes('dr atlas');
 
-          if (low.includes('bye') || low.includes('stop listening') || low.includes('band karo')) {{
-            speakWithBargeIn(isHi ? "जी ठीक है, मैं विश्राम लेता हूँ।" : "Very well, standing by.", isHi ? 'hi-IN' : 'en-US');
-            setTimeout(stopDrAtlas, 2000);
+          // Wake-Word Gate: If sleeping, wakes up the instant you say "Dr. Atlas" or "Atlas"!
+          if (!awakeSession && !hasWakeWord) {{
+            return;
+          }}
+          awakeSession = true;
+          setOrbWave(true);
+
+          const cleanCommand = heard.replace(/doctor atlas|dr\.?\s*atlas|atlas/gi, '').trim() || 'hello';
+          const cmdLow = cleanCommand.toLowerCase();
+          const isHi = /hindi|kya|kitne|batao|namaste|kaise|tum|samay|tarikh|shukriya|dhanyawad|mausam|mosham|tapman|band|dikhao|mariz|so jao/.test(cmdLow);
+
+          if (cmdLow.includes('sleep') || cmdLow.includes('so jao') || cmdLow.includes('standby')) {{
+            awakeSession = false;
+            setOrbWave(false);
+            speakWithBargeIn(isHi ? "जी बॉस, मैं स्टैंडबाय पर हूँ। बस 'Dr. Atlas' बोलिएगा, मैं तुरंत हाज़िर हो जाऊँगा।" : "Standing by, Boss. Just say 'Dr. Atlas' anytime to wake me.", isHi ? 'hi-IN' : 'en-US');
             return;
           }}
 
           if (!unlocked) {{
-            const cleaned = heard.replace(/\\s+/g, '');
-            const h1 = await sha256Hex(heard);
+            const cleaned = cleanCommand.replace(/\\s+/g, '');
+            const h1 = await sha256Hex(cleanCommand);
             const h2 = await sha256Hex(cleaned);
             if (TARGET_HASH && (h1 === TARGET_HASH || h2 === TARGET_HASH)) {{
               unlocked = true;
@@ -324,7 +337,7 @@ function startContinuousBargeInListener() {{
           }}
 
           if (ROLE !== 'boss') {{
-            if (low.includes('appointment') || low.includes('booking') || low.includes('detail') || low.includes('dikhao') || low.includes('list')) {{
+            if (cmdLow.includes('appointment') || cmdLow.includes('booking') || cmdLow.includes('detail') || cmdLow.includes('dikhao') || cmdLow.includes('list')) {{
               renderLuxuryAppointments();
             }}
             const senapatiReply = isHi ? ("जी डॉक्टर साहब, " + STATS_HI) : ("At your service Doctor. " + STATS_EN);
@@ -332,7 +345,7 @@ function startContinuousBargeInListener() {{
             return;
           }}
 
-          const bossReply = await bossFullBrainReply(heard, isHi);
+          const bossReply = await bossFullBrainReply(cleanCommand, isHi);
           speakWithBargeIn(bossReply, isHi ? 'hi-IN' : 'en-US');
         }};
 
@@ -350,6 +363,7 @@ function startContinuousBargeInListener() {{
           stopDrAtlas();
         }} else {{
           activeLoop = true;
+          awakeSession = true;
           startContinuousBargeInListener();
           speakWithBargeIn(GREET_HI, 'hi-IN');
         }}
@@ -357,11 +371,13 @@ function startContinuousBargeInListener() {{
 
       function stopDrAtlas() {{
         activeLoop = false;
+        awakeSession = false;
         setOrbWave(false);
         if (recognizer) {{ try {{ recognizer.abort(); }} catch (e) {{}} }}
         if (window.speechSynthesis) window.speechSynthesis.cancel();
-        document.getElementById('atlasSubtitle').innerText = "शांत अवस्था — दोबारा बात करने के लिए काले गोले को दबाएं।";
+        document.getElementById('atlasSubtitle').innerText = "1 बार काला गोला दबाकर Always-On चालू करें — फिर बस 'Dr. Atlas' बोलिए।";
       }}
+      
     </script>
     """
     components.html(html_code, height=260)
