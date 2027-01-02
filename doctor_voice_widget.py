@@ -54,27 +54,27 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
         line-height: 1.45;
         font-weight: 500;
       }}
-      ..lux-appt-board {{
+       .lux-appt-board {{
         display: none;
-        margin-top: 14px;
-        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-        border: 1.5px solid #E2C07D;
-        border-radius: 18px;
-        padding: 16px 18px;
+        margin-top: 12px;
+        background: linear-gradient(145deg, #0B1120 0%, #162033 100%);
+        border: 1.5px solid #D4AF37;
+        border-radius: 16px;
+        padding: 14px 16px;
         color: #F8FAFC;
-        box-shadow: 0 16px 36px rgba(15,23,42,0.34);
+        box-shadow: 0 12px 28px rgba(11, 17, 32, 0.25);
       }}
       #luxApptRows {{
-        max-height: 215px;
+        max-height: 190px;
         overflow-y: auto;
         padding-right: 4px;
-        margin-top: 8px;
+        margin-top: 6px;
       }}
       #luxApptRows::-webkit-scrollbar {{
-        width: 5px;
+        width: 4px;
       }}
       #luxApptRows::-webkit-scrollbar-thumb {{
-        background: #E2C07D;
+        background: #D4AF37;
         border-radius: 99px;
       }}
       .lux-row {{
@@ -83,10 +83,11 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
         align-items: center;
         padding: 10px 12px;
         margin-top: 8px;
-        background: rgba(255,255,255,0.06);
-        border: 1px solid rgba(226,192,125,0.28);
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(212, 175, 55, 0.22);
         border-radius: 10px;
         font-size: 12.5px;
+        color: #F8FAFC;
       }}
     </style>
 <div class="atlas-shell">
@@ -139,7 +140,7 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
           rows.innerHTML = '<div class="lux-row"><span>No active appointments scheduled yet.</span><span style="color:#E2C07D;">OPEN</span></div>';
         }} else {{
           rows.innerHTML = APPTS_DATA.map((a, i) =>
-            `<div class="lux-row"><div><b style="color:#E2C07D;">#${{i+1}} ${{a.patient || 'VIP Guest'}}</b><br><span style="color:#CBD5E1;">${{a.service || 'Consultation'}}</span></div><div style="text-align:right;"><b>${{a.date || ''}}</b><br><span style="color:#E2C07D;">${{a.time || ''}}</span></div></div>`
+            `<div class="lux-row"><div><span style="display:inline-block;background:#064E3B;color:#6EE7B7;border:1px solid #10B981;border-radius:6px;padding:2px 8px;font-weight:700;letter-spacing:0.3px;">#${{i+1}} ${{a.patient || 'VIP Guest'}}</span><br><span style="color:#CBD5E1;font-size:11.5px;display:inline-block;margin-top:4px;">${{a.service || 'Consultation'}}</span></div><div style="text-align:right;"><b style="color:#F8FAFC;">${{a.date || ''}}</b><br><span style="color:#E2C07D;">${{a.time || ''}}</span></div></div>`
           ).join('');
         }}
         board.style.display = 'block';
