@@ -13,5 +13,20 @@
     "date": "Dec 31, 2026",
     "time": "11:00 AM",
     "created_at": "2026-12-31 14:39:00"
+  },
+  {
+    "booking_id": "CLN-7281CF",
+    "token_no": "TKN-002",
+    "shop_id": "Shop 1",
+    "shop_name": "Aurelia Medical",
+    "issue": "Dermatology, Aesthetic & Plastic Surgery",
+    "department": "Skin, Laser & Aesthetic Suite",
+    "doctor": "Dr. Ethan Sterling, MD (Dermatologist & Plastic Surgeon)",
+    "name": "Riya",
+    "age_gender": "Female 20",
+    "phone": "(382) 837-4474",
+    "date": "Jan 02, 2027",
+    "time": "10:00 AM",
+    "created_at": "2027-01-02 03:24:03"
   }
 ]
