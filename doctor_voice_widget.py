@@ -393,7 +393,7 @@ let awakeSession = false;
       
     </script>
     """
-    components.html(html_code, height=260)
+    components.html(html_code, height=420)
 def render_boss_manager_security_panel(shops_db, save_fn, shops_file):
     boss_greet_en = build_time_aware_greeting("boss", "Asia/Kolkata", "en")
     boss_greet_hi = build_time_aware_greeting("boss", "Asia/Kolkata", "hi")
