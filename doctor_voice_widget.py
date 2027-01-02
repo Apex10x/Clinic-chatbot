@@ -54,21 +54,34 @@ def _render_handsfree_dr_atlas_orb(role: str, clinic_name: str, greet_en: str, g
         line-height: 1.45;
         font-weight: 500;
       }}
-      .lux-appt-board {{
+      ..lux-appt-board {{
         display: none;
-        margin-top: 12px;
+        margin-top: 14px;
         background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
         border: 1.5px solid #E2C07D;
-        border-radius: 16px;
+        border-radius: 18px;
         padding: 16px 18px;
         color: #F8FAFC;
-        box-shadow: 0 14px 32px rgba(15,23,42,0.28);
+        box-shadow: 0 16px 36px rgba(15,23,42,0.34);
+      }}
+      #luxApptRows {{
+        max-height: 215px;
+        overflow-y: auto;
+        padding-right: 4px;
+        margin-top: 8px;
+      }}
+      #luxApptRows::-webkit-scrollbar {{
+        width: 5px;
+      }}
+      #luxApptRows::-webkit-scrollbar-thumb {{
+        background: #E2C07D;
+        border-radius: 99px;
       }}
       .lux-row {{
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 9px 12px;
+        padding: 10px 12px;
         margin-top: 8px;
         background: rgba(255,255,255,0.06);
         border: 1px solid rgba(226,192,125,0.28);
